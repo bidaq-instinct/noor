@@ -100,33 +100,33 @@ export function TasbihPage() {
               <span
                 className={
                   'num block font-bold leading-none text-accent ' +
-                  (tasbih.count === 0 ? 'text-[24px]' : 'text-[44px]')
+                  (tasbih.count === 0 ? 'text-[var(--text-xl)]' : 'text-[44px]')
                 }
               >
                 {tasbih.count === 0 ? 'ابدأ' : toArabicDigits(tasbih.count)}
               </span>
-              <span className="num mt-1 block text-[11.5px] text-muted">
+              <span className="num mt-1 block text-[var(--text-xs)] text-muted">
                 من {toArabicDigits(tasbih.target)}
               </span>
             </span>
           </span>
         </button>
 
-        <p className="mt-1 text-[12px] text-muted">
+        <p className="mt-1 text-[var(--text-sm)] text-muted">
           {rounds > 0 ? `خلّصت ${toArabicDigits(rounds)} دورة · ` : ''}دوس في أي مكان في الدايرة
         </p>
 
         <div className="mt-2.5 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-[11.5px] font-semibold">هدف النهارده</p>
-            <p className="num text-[12px] text-accent">
+            <p className="text-[var(--text-xs)] font-semibold">هدف النهارده</p>
+            <p className="num text-[var(--text-sm)] text-accent">
               {toArabicDigits(tasbih.count)} / {toArabicDigits(goal.goal)}
             </p>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/60">
             <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(goalProgress * 100)}%` }} />
           </div>
-          <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">{goalNote(goal)}</p>
+          <p className="mt-1.5 text-[var(--text-2xs)] leading-relaxed text-muted">{goalNote(goal)}</p>
         </div>
 
         <div className="mt-4">
@@ -141,9 +141,9 @@ export function TasbihPage() {
 
         <div className="mt-3 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-[11.5px] font-semibold">جلسة</p>
+            <p className="text-[var(--text-xs)] font-semibold">جلسة</p>
             {session.startedAt > 0 && session.minutes > 0 && (
-              <p className={'num text-[12px] ' + (sessionOver ? 'text-gold-ink' : 'text-accent')}>
+              <p className={'num text-[var(--text-sm)] ' + (sessionOver ? 'text-gold-ink' : 'text-accent')}>
                 {sessionOver ? 'خلصت الجلسة' : formatSession(sessionLeft)}
               </p>
             )}
@@ -156,7 +156,7 @@ export function TasbihPage() {
                 aria-pressed={session.minutes === minutes && session.startedAt > 0}
                 onClick={() => chooseSession(minutes)}
                 className={
-                  'inline-flex min-h-[44px] items-center rounded-full border px-3 text-[11.5px] ' +
+                  'inline-flex min-h-[44px] items-center rounded-full border px-3 text-[var(--text-xs)] ' +
                   (session.minutes === minutes && session.startedAt > 0
                     ? 'border-accent bg-accent-soft font-semibold text-accent'
                     : 'border-line text-muted')
@@ -170,7 +170,7 @@ export function TasbihPage() {
               aria-pressed={session.startedAt > 0 && session.minutes === 0}
               onClick={() => chooseSession(0)}
               className={
-                'inline-flex min-h-[44px] items-center rounded-full border px-3 text-[11.5px] ' +
+                'inline-flex min-h-[44px] items-center rounded-full border px-3 text-[var(--text-xs)] ' +
                 (session.startedAt > 0 && session.minutes === 0
                   ? 'border-accent bg-accent-soft font-semibold text-accent'
                   : 'border-line text-muted')
@@ -181,11 +181,11 @@ export function TasbihPage() {
           </div>
           {session.startedAt > 0 && (
             <div className="mt-2 flex items-center justify-between">
-              <p className="text-[10.5px] text-muted">
+              <p className="text-[var(--text-2xs)] text-muted">
                 في الجلسة: {toArabicDigits(session.beads)} تسبيحة
                 {session.minutes > 0 ? ` · ${toArabicDigits(Math.round(sessionProgress(session, now) * 100))}٪` : ''}
               </p>
-              <button type="button" onClick={() => setSession(EMPTY_SESSION)} className="inline-flex min-h-[44px] items-center text-[11px] text-muted underline">
+              <button type="button" onClick={() => setSession(EMPTY_SESSION)} className="inline-flex min-h-[44px] items-center text-[var(--text-xs)] text-muted underline">
                 اقفل الجلسة
               </button>
             </div>
@@ -195,7 +195,7 @@ export function TasbihPage() {
         <button
           type="button"
           onClick={resetTasbih}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-4 text-[12px] text-muted active:bg-surface-2"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-4 text-[var(--text-sm)] text-muted active:bg-surface-2"
         >
           <Icon name="refresh" size={15} />
           ابدأ من جديد
@@ -204,7 +204,7 @@ export function TasbihPage() {
 
       <div>
         <SectionTitle>بعد الصلاة</SectionTitle>
-        <Card className="text-[12.5px] leading-relaxed text-muted">
+        <Card className="text-[var(--text-sm)] leading-relaxed text-muted">
           <p className="mb-1 font-semibold text-ink">أذكار بعد الصلاة</p>
           <p>سبحان الله (٣٣) · الحمد لله (٣٣) · الله أكبر (٣٣) — اجمعهم في دورة واحدة باختيار ٩٩.</p>
         </Card>
