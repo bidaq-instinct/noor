@@ -10,7 +10,7 @@ import { portionFor } from '../../lib/khatma';
 import { hijriDate, weekdayName } from '../../lib/hijri';
 import { isRamadan, nextRamadanEvent, normaliseRamadan, ramadanDay, ramadanTimes } from '../../lib/ramadan';
 import { travelSuggestion } from '../../lib/travel';
-import { daySlots, nextPrayer } from '../../lib/prayer';
+import { currentPrayerIndex, daySlots, nextPrayer } from '../../lib/prayer';
 import { todayKey, useSettings } from '../../app/store';
 import { markFor } from '../../lib/prayerLog';
 import { dayScore, prayerStreak, prayerTotals } from '../../lib/stats';
@@ -84,7 +84,12 @@ export function HomePage() {
   const cd = countdown(next.remaining);
   const hijri = hijriDate(now, hijriOffset);
 
-  const currentIndex = slots.reduce((acc, slot, i) => (slot.at.getTime() <= now.getTime() ? i : acc), -1);
+  /**
+   * «دلوقتي» belongs to the last prayer whose time has passed, and it keeps that
+   * place until the next prayer starts. Sunrise sits in the same slot list but is
+   * not a prayer, so it can never carry the label.
+   */
+  const currentIndex = currentPrayerIndex(slots, now);
   const todayPortion = khatma ? portionFor(khatma, todayKey(now)) : null;
   const today = todayKey(now);
   const streak = prayerStreak(prayerLog, today);
@@ -147,7 +152,7 @@ export function HomePage() {
       {inRamadan && ramadanTimesToday && ramadanEvent && (
         <Card className="space-y-1.5 border-gold/40 p-3">
           <div className="flex items-center justify-between">
-            <p className="text-[12.5px] font-semibold text-gold">
+            <p className="text-[12.5px] font-semibold text-gold-ink">
               رمضان {toArabicDigits(ramadanDay(now, hijriOffset))}
             </p>
             <p className="num text-[11px] text-muted">
@@ -202,12 +207,12 @@ export function HomePage() {
       </section>
 
       <Card className="flex items-start gap-2.5 border-gold/30 p-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-gold/15 text-gold">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-gold/15 text-gold-ink">
           <Icon name="book" size={16} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11.5px] font-semibold text-gold">حديث اليوم</p>
+            <p className="text-[11.5px] font-semibold text-gold-ink">حديث اليوم</p>
             <button
               type="button"
               onClick={() =>
@@ -251,34 +256,28 @@ export function HomePage() {
           </Link>
         </div>
         <div className="space-y-2 px-4 pb-3.5 pt-2">
+          {/* one resume card: the position he marked on purpose wins, the last page
+              he opened is the fallback, and with neither there is one plain line */}
           <Link
-            to={lastRead ? ayahHref(lastRead.surah, lastRead.ayah) : '/quran/1'}
+            to={lastRead ? ayahHref(lastRead.surah, lastRead.ayah) : mushafPage > 1 ? `/mushaf/${mushafPage}` : '/quran/1'}
             className="flex items-center gap-2.5 rounded-[14px] border border-line bg-card px-3 py-2.5"
           >
-            <Icon name="bookmark" size={16} className="shrink-0 text-accent" />
+            <Icon name={lastRead ? 'bookmark' : 'book'} size={16} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1">
               <span className="block break-words text-[13px] font-semibold">
                 {lastRead
                   ? `سورة ${lastRead.name ?? toArabicDigits(lastRead.surah)} · آية ${toArabicDigits(lastRead.ayah)}`
-                  : 'لسه ما علّمتش موضع'}
+                  : mushafPage > 1
+                    ? `آخر صفحة فتحتها: ${toArabicDigits(mushafPage)}`
+                    : 'لسه ما علّمتش موضع'}
               </span>
               <span className="block text-[11px] text-muted">
-                {lastRead ? 'آخر موضع قراءة — دوس تكمّل منه' : 'افتح سورة ودوس على العلامة تحفظ موضعك'}
+                {lastRead
+                  ? 'الموضع اللي علّمته — دوس تكمّل منه'
+                  : mushafPage > 1
+                    ? 'ارجع لنفس الصفحة في المصحف'
+                    : 'افتح سورة ودوس على العلامة تحفظ موضعك'}
               </span>
-            </span>
-            <Icon name="back" size={14} className="rotate-180 text-muted" />
-          </Link>
-
-          <Link
-            to={`/mushaf/${mushafPage}`}
-            className="flex items-center gap-2.5 rounded-[14px] border border-line bg-card px-3 py-2.5"
-          >
-            <Icon name="book" size={16} className="shrink-0 text-accent" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold">
-                آخر صفحة فتحتها: {toArabicDigits(mushafPage)}
-              </span>
-              <span className="block text-[11px] text-muted">ارجع لنفس الصفحة في المصحف</span>
             </span>
             <Icon name="back" size={14} className="rotate-180 text-muted" />
           </Link>
@@ -412,7 +411,7 @@ export function HomePage() {
                     : `${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
                 </p>
                 {goldStreak > 0 && (
-                  <p className="mt-0.5 text-[11px] text-gold">
+                  <p className="mt-0.5 text-[11px] text-gold-ink">
                     سلسلة {toArabicDigits(goldStreak)} يوم ذهبي
                   </p>
                 )}

@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DATA_DEFAULTS, useSettings } from './store';
 import { migrateState } from '../lib/migrate';
+import { todayKey } from './store';
+import { addDaysToKey } from '../lib/dayKey';
 
 beforeEach(() => {
   localStorage.clear();
@@ -104,5 +106,16 @@ describe('migrating an older payload', () => {
     );
     expect((out.habits as unknown[]).length).toBe(1);
     expect(out.habitLog).toEqual({ '2026-12-26': { a: 'done' } });
+  });
+
+  it('refuses to mark a day that has not come, in the store itself', () => {
+    useSettings.getState().addHabit('قرآن');
+    const id = useSettings.getState().habits[0].id;
+    const tomorrow = addDaysToKey(todayKey(), 1);
+    useSettings.getState().cycleHabit(tomorrow, id);
+    expect(useSettings.getState().habitLog[tomorrow]).toBeUndefined();
+    // and today still works
+    useSettings.getState().cycleHabit(todayKey(), id);
+    expect(useSettings.getState().habitLog[todayKey()][id]).toBe('done');
   });
 });

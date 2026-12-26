@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { toArabicDigits } from '../../lib/format';
+import { formatDayMonth, toArabicDigits } from '../../lib/format';
 import { addDaysToKey } from '../../lib/dayKey';
 import { todayKey, useSettings } from '../../app/store';
 import { habitStats, prayerRate, weekdayStrength } from '../../lib/analysis';
@@ -11,6 +11,7 @@ import { Flame } from '../../components/ui/Flame';
 import { goldenDay } from '../../lib/habits';
 import { canProtect, isProtected, sabrDayUsedIn } from '../../lib/sabrDay';
 import { xpSummary } from '../../lib/xp';
+import { announce } from '../../lib/feedback';
 
 const WEEKDAY = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 /** the labels under the weekday bars: short enough to fit, still readable */
@@ -28,6 +29,8 @@ export function AnalysisPage() {
   const sabrDays = useSettings((s) => s.sabrDays);
   const protectSabrDay = useSettings((s) => s.protectSabrDay);
   const clearSabrDay = useSettings((s) => s.clearSabrDay);
+  /** the day waiting for its second tap: the allowance is one a month, so one tap is not enough */
+  const [confirmDay, setConfirmDay] = useState<string | null>(null);
 
   const today = todayKey();
   const xp = useMemo(() => xpSummary(habits, habitLog, prayerLog), [habits, habitLog, prayerLog]);
@@ -56,7 +59,7 @@ export function AnalysisPage() {
       <Card className="border-gold/50 bg-gold/10">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-[12.5px] font-semibold">
-            المستوى <span className="num text-[22px] font-bold text-gold">{toArabicDigits(xp.level)}</span>
+            المستوى <span className="num text-[22px] font-bold text-gold-ink">{toArabicDigits(xp.level)}</span>
           </p>
           <p className="num text-[12.5px] text-muted">
             {toArabicDigits(xp.xp)} XP · فاضل {toArabicDigits(Math.max(0, xp.nextAt - xp.xp))} للمستوى{' '}
@@ -79,7 +82,8 @@ export function AnalysisPage() {
           </span>
         </div>
         <p className="mt-1 text-[11px] leading-relaxed text-muted">
-          يوم واحد في الشهر تحميه: السلسلة بتفضل شغالة واليوم مبيتحسبش ذهبي. دوس على يوم من آخر أسبوع.
+          يوم واحد في الشهر تحميه: السلسلة بتفضل شغالة واليوم مبيتحسبش ذهبي. اختار يوم من آخر أسبوع،
+          ودوس تاني للتأكيد — وعندك «تراجع» بعدها.
         </p>
         <div className="mt-2 flex items-center justify-between gap-1">
           {lastSeven.map((day) => {
@@ -93,11 +97,32 @@ export function AnalysisPage() {
                 aria-label={`يوم الصبر ${day}`}
                 aria-pressed={protectedDay}
                 disabled={!protectedDay && (!allowed || golden)}
-                onClick={() => (protectedDay ? clearSabrDay(day) : protectSabrDay(day))}
+                onClick={() => {
+                  if (protectedDay) {
+                    clearSabrDay(day);
+                    announce(`اتشال حماية ${formatDayMonth(day)} — اليوم رجع عادي`, {
+                      undo: () => protectSabrDay(day),
+                    });
+                    return;
+                  }
+                  if (confirmDay !== day) {
+                    setConfirmDay(day);
+                    announce(
+                      `هتحمي ${formatDayMonth(day)}؟ عندك يوم واحد في الشهر — دوس تاني للتأكيد`,
+                    );
+                    return;
+                  }
+                  setConfirmDay(null);
+                  protectSabrDay(day);
+                  announce(`اتحمى ${formatDayMonth(day)} — السلسلة بتفضل شغالة`, {
+                    undo: () => clearSabrDay(day),
+                  });
+                }}
                 className={
                   'num grid h-9 flex-1 place-items-center rounded-[9px] border text-[11px] ' +
+                  (confirmDay === day && !protectedDay ? 'border-accent bg-accent-soft font-bold text-accent ' : '') +
                   (protectedDay
-                    ? 'border-gold bg-gold/20 font-bold text-gold'
+                    ? 'border-gold bg-gold/20 font-bold text-gold-ink'
                     : golden
                       ? 'border-line text-muted/50'
                       : allowed
@@ -112,8 +137,7 @@ export function AnalysisPage() {
         </div>
         {usedThisMonth && (
           <p className="mt-1.5 text-[10.5px] text-muted">
-            محمي: {toArabicDigits(Number(usedThisMonth.slice(8, 10)))} /{' '}
-            {toArabicDigits(Number(usedThisMonth.slice(5, 7)))}
+            محمي: {formatDayMonth(usedThisMonth)}
           </p>
         )}
       </Card>
@@ -164,7 +188,7 @@ export function AnalysisPage() {
             const height = day.goldenDays === 0 ? 2 : Math.max(10, Math.round((day.goldenDays / maxGolden) * 64));
             return (
               <div key={day.index} className="flex flex-1 flex-col items-center gap-1">
-                <span className={'num text-[10px] ' + (isBest ? 'font-bold text-gold' : 'text-muted')}>
+                <span className={'num text-[10px] ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')}>
                   {toArabicDigits(day.goldenDays)}
                 </span>
                 <div className="flex h-[64px] w-full items-end justify-center">
@@ -176,7 +200,7 @@ export function AnalysisPage() {
                 </div>
                 <span
                   className={
-                    'whitespace-nowrap text-[8.5px] leading-none ' + (isBest ? 'font-bold text-gold' : 'text-muted')
+                    'whitespace-nowrap text-[8.5px] leading-none ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')
                   }
                 >
                   {SHORT_WEEKDAY[day.index]}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { toArabicDigits } from '../../lib/format';
+import { formatDayMonth, toArabicDigits } from '../../lib/format';
 import { todayKey, useSettings } from '../../app/store';
 import {
   adhkarProgress,
@@ -69,7 +69,7 @@ export function StatsPage() {
         <ul className="divide-y divide-line rounded-[12px] border border-line">
           {days.map((day) => (
             <li key={day.day} className="flex items-center justify-between px-3 py-2 text-[12.5px]">
-              <span className="num text-muted">{toArabicDigits(day.day.slice(5).replace('-', '/'))}</span>
+              <span className="num text-muted">{formatDayMonth(day.day)}</span>
               <span className="flex items-center gap-1.5">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <span

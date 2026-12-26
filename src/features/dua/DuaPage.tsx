@@ -142,7 +142,7 @@ export function DuaPage() {
                         aria-label={isFav ? 'شيل من المفضلة' : 'ضيف للمفضلة'}
                         aria-pressed={isFav}
                         onClick={() => toggleFavorite(item.key)}
-                        className={'grid h-9 w-9 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold' : 'text-muted')}
+                        className={'grid h-9 w-9 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold-ink' : 'text-muted')}
                       >
                         <Icon name={isFav ? 'bookmark' : 'plus'} size={14} />
                       </button>

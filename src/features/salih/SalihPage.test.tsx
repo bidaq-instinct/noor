@@ -58,4 +58,11 @@ describe('صالح', () => {
     expect(screen.getByText(/من غير أي نموذج ذكاء اصطناعي/)).toBeTruthy();
     expect(screen.getByText('اكتب خاطرة في يومياتي')).toBeTruthy();
   });
+
+  it('sets the verse in the Qurʾan face, not the interface face', () => {
+    renderPage();
+    const verse = document.querySelector('p[dir="rtl"]') as HTMLElement;
+    expect(verse).toBeTruthy();
+    expect(verse.style.fontFamily).toContain('Amiri Quran');
+  });
 });

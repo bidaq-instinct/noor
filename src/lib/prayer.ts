@@ -86,6 +86,16 @@ export function daySlots(date: Date, city: City, options: PrayerOptions = {}): P
   }));
 }
 
+/**
+ * The index of the prayer that is "now" in `slots`: the last prayer whose time
+ * has passed, which keeps that place until the next one starts. Sunrise is in
+ * the same list but is not a prayer, so it can never be current. -1 before
+ * Fajr, when nothing of today's has happened yet.
+ */
+export function currentPrayerIndex(slots: PrayerSlot[], now: Date): number {
+  return slots.reduce((acc, slot, i) => (slot.isPrayer && slot.at.getTime() <= now.getTime() ? i : acc), -1);
+}
+
 export interface NextPrayer {
   slot: PrayerSlot;
   /** true when the next prayer is tomorrow's fajr */

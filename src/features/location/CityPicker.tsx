@@ -50,6 +50,8 @@ async function reverseGeocode(lat: number, lng: number): Promise<string> {
 }
 
 export function CityPicker({ onClose }: { onClose: () => void }) {
+  // Escape closes it, and the search box takes the focus, so the sheet is usable
+  // with a keyboard and not only with a finger
   const city = useSettings((s) => s.city);
   const setCity = useSettings((s) => s.setCity);
   const [query, setQuery] = useState('');
@@ -57,6 +59,14 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
   const [remote, setRemote] = useState<City[]>([]);
   const [status, setStatus] = useState<'idle' | 'searching' | 'locating' | 'error'>('idle');
   const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/cities.json`)
@@ -140,6 +150,9 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="اختار المدينة"
         className="max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-t-[22px] bg-card p-4 pb-6"
         onClick={(e) => e.stopPropagation()}
       >
@@ -167,6 +180,8 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="اسم المدينة…"
+            aria-label="اسم المدينة"
+            autoFocus
             className="w-full bg-transparent text-[14px] outline-none placeholder:text-muted"
           />
         </label>

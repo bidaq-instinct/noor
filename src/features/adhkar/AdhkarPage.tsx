@@ -175,7 +175,7 @@ export function AdhkarPage() {
               type="button"
               onClick={() => toggleFavorite(row.id)}
               aria-label="مفضلة"
-              className={'grid h-11 w-11 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold' : 'text-muted')}
+              className={'grid h-11 w-11 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold-ink' : 'text-muted')}
             >
               <Icon name="bookmark" size={16} />
             </button>

@@ -460,9 +460,14 @@ export const useSettings = create<SettingsState>()(
           return { habits: swapped.map((h, i) => ({ ...h, order: i + 1 })) };
         }),
       cycleHabit: (day, id) =>
-        set((state) => ({
-          habitLog: setHabitMark(state.habitLog, day, id, nextMark(markOf(state.habitLog, day, id))),
-        })),
+        set((state) => {
+          // a day that has not happened cannot be marked: the grid disables it, and
+          // the store refuses it too, so no other caller can corrupt the log
+          if (day > todayKey()) return {};
+          return {
+            habitLog: setHabitMark(state.habitLog, day, id, nextMark(markOf(state.habitLog, day, id))),
+          };
+        }),
       setHabitReminderOn: (habitReminderOn) => set({ habitReminderOn }),
       setHabitReminder: (id, time) =>
         set((state) => ({

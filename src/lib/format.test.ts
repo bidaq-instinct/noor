@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, formatClock, parseArabicNumber, toArabicDigits, toLatinDigits } from './format';
+import { countdown, formatClock, formatDayMonth, parseArabicNumber, toArabicDigits, toLatinDigits } from './format';
 
 describe('Arabic numbers', () => {
   it('reads a page number typed on an Arabic keyboard', () => {
@@ -65,5 +65,16 @@ describe('countdown', () => {
 
   it('never goes negative', () => {
     expect(countdown(-5000).text).toBe('\u2066٠٠:٠٠:٠٠\u2069');
+  });
+});
+
+describe('formatDayMonth', () => {
+  it('reads day then month name, the Egyptian way', () => {
+    expect(formatDayMonth('2026-12-26')).toBe('٢٦ ديسمبر');
+    expect(formatDayMonth('2026-01-05')).toBe('٥ يناير');
+  });
+
+  it('never prints a bare pair of numbers that could be read either way', () => {
+    expect(formatDayMonth('2026-03-04')).not.toContain('/');
   });
 });

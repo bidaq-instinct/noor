@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Icon } from '../../components/ui/Icon';
+import { announce } from '../../lib/feedback';
 import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
 import { ayahFromHash } from '../../lib/links';
@@ -176,7 +177,7 @@ export function SurahPage() {
                 >
                   {text}
                 </span>
-                <span className="mx-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/50 align-middle text-[11px] leading-none text-gold">
+                <span className="mx-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/50 align-middle text-[11px] leading-none text-gold-ink">
                   {toArabicDigits(ayahNo)}
                 </span>{' '}
               </span>
@@ -226,13 +227,11 @@ export function SurahPage() {
           )}
           <button
             type="button"
-            onClick={() =>
-              setLastRead({
-                surah: current.n,
-                ayah: lastRead?.surah === current.n ? lastRead.ayah : 1,
-                name: current.name,
-              })
-            }
+            onClick={() => {
+              const ayah = lastRead?.surah === current.n ? lastRead.ayah : 1;
+              setLastRead({ surah: current.n, ayah, name: current.name });
+              announce(`اتحفظ موضعك: ${current.name} · آية ${toArabicDigits(ayah)}`);
+            }}
             aria-label="علّم موضعي"
             className="grid h-11 w-11 place-items-center rounded-[var(--radius-md)] border border-line text-accent"
           >
