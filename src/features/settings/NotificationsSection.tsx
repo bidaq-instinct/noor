@@ -69,14 +69,26 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
     setNotif({ enabled });
   };
 
-  const row = (label: string, on: boolean, onChange: (v: boolean) => void) => (
+  /**
+   * A switch that cannot do anything says so instead of looking available.
+   * On the web there is no notification channel at all, so the master switch and
+   * everything under it are disabled with a reason, and the native app keeps
+   * them exactly as they were.
+   */
+  const row = (label: string, on: boolean, onChange: (v: boolean) => void, disabled = false) => (
     <li>
-      <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 px-3">
+      <label
+        className={
+          'flex min-h-[44px] items-center justify-between gap-3 px-3 ' +
+          (disabled ? 'opacity-50' : 'cursor-pointer')
+        }
+      >
         <span className="text-[13px]">{label}</span>
         <span className="relative inline-flex h-6 w-11 shrink-0 items-center">
           <input
             type="checkbox"
             checked={on}
+            disabled={disabled}
             onChange={(e) => onChange(e.target.checked)}
             className="peer sr-only"
           />
@@ -98,21 +110,22 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
       {!bare && <SectionTitle>الإشعارات والأذان</SectionTitle>}
       <Card className="space-y-3">
         {!native && (
-          <p className="rounded-[12px] bg-gold/10 p-2.5 text-[12px] text-muted">
-            إشعارات الأذان بتشتغل في تطبيق الأندرويد (APK) بس. من المتصفح مش هتظهر والتطبيق مقفول.
+          <p className="rounded-[12px] bg-gold/10 p-2.5 text-[12px] leading-relaxed text-muted">
+            إشعارات الأذان بتشتغل في تطبيق الأندرويد (APK) بس. من المتصفح مفيش إشعارات خالص، عشان كده
+            المفاتيح تحت مقفولة ومش هتوهمك إنها شغالة.
           </p>
         )}
         <ul className="divide-y divide-line rounded-[12px] border border-line">
-          {row('تفعيل إشعارات الصلاة والأذكار', notif.enabled, toggleAll)}
-          {row('صوت الأذان (نصر الدين طوبار)', notif.adhanSound, (v) => setNotif({ adhanSound: v }))}
+          {row('تفعيل إشعارات الصلاة والأذكار', notif.enabled, toggleAll, !native)}
+          {row('صوت الأذان (نصر الدين طوبار)', notif.adhanSound, (v) => setNotif({ adhanSound: v }), !native || !notif.enabled)}
           {row('تذكيرات الأذكار', notif.adhkar, (v) => {
             setNotif({ adhkar: v });
             void resync();
-          })}
+          }, !native || !notif.enabled)}
           {row('تذكير ورد الختمة', khatma.enabled, (v) => {
             setNotif({ khatma: { ...khatma, enabled: v } });
             void resync();
-          })}
+          }, !native || !notif.enabled)}
           {khatma.enabled && (
             <li className="flex min-h-[44px] items-center justify-between gap-3 px-3">
               <span className="text-[13px]">وقت التذكير</span>
