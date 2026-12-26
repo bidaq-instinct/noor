@@ -107,7 +107,7 @@ export function HabitsPage() {
               {toArabicDigits(stats.goldenDays)} يوم ذهبي من {toArabicDigits(stats.days)}
             </p>
           </div>
-          <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-gold/60 text-[13px] font-bold text-gold">
+          <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-gold/60 text-[13px] font-bold text-gold-ink">
             {toArabicDigits(stats.percent)}٪
           </div>
         </div>
@@ -166,7 +166,7 @@ export function HabitsPage() {
                       <span
                         className={
                           'num mx-auto mt-0.5 grid h-6 w-6 place-items-center rounded-full text-[11px] ' +
-                          (isToday ? 'bg-accent text-white' : golden ? 'text-gold' : 'text-muted')
+                          (isToday ? 'bg-accent text-white' : golden ? 'text-gold-ink' : 'text-muted')
                         }
                       >
                         {toArabicDigits(Number(day.slice(8, 10)))}
@@ -189,7 +189,7 @@ export function HabitsPage() {
                   const done = prayersDone(prayerLog, day);
                   const box =
                     'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
-                    (done ? 'border-gold bg-gold/20 text-gold' : 'border-line text-muted/40');
+                    (done ? 'border-gold bg-gold/20 text-gold-ink' : 'border-line text-muted/40');
                   // only today leads anywhere: the prayers are marked on the home screen,
                   // and a day that has not happened yet cannot be marked at all
                   if (!isToday) {
