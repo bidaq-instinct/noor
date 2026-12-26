@@ -1,0 +1,26 @@
+Noor — personal Qur'an app
+Copyright (C) 2026 Mohamed Elasy
+
+Third-party content and licences
+--------------------------------
+Qur'an text (public/data/quran.json)
+  Tanzil Quran Text (Uthmani), Copyright (C) 2007-2021 Tanzil Project.
+  Licensed under Creative Commons Attribution 3.0.
+  You may copy and distribute this text verbatim. You may not modify or use this
+  text for any commercial purpose without prior written permission from the Tanzil
+  Project. CHANGING IT IS NOT ALLOWED.
+  Source: https://tanzil.net  License: https://tanzil.net/docs/text_license
+  Full notice: public/data/quran-text-LICENSE.txt
+
+Mushaf page layout (public/data/mushaf.json)
+  Page and line division follows the Madinah mushaf (QPC2) as published by
+  Quran.com. The glyphs are drawn with Amiri Quran (SIL Open Font License 1.1).
+
+Cities (public/data/cities.json)
+  GeoNames — Creative Commons Attribution 4.0.
+
+Tafsir, hadith and adhkar texts keep the attributions recorded in
+docs/DATA_SOURCES.md and on the app's "عن التطبيق" screen.
+
+The application code is personal, non-commercial work. All rights in the
+third-party content above remain with their owners.
