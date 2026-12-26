@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/ui/Icon';
-import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
 import type { City } from '../../types';
 
@@ -194,9 +193,7 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
                 }
               >
                 <span className="text-[13.5px]">{c.name}</span>
-                <span className="num text-[11px] text-muted">
-                  {toArabicDigits(c.lat.toFixed(2))} · {toArabicDigits(c.lng.toFixed(2))}
-                </span>
+                {c.name === city.name && <span className="text-[10.5px] text-accent">مدينتك الحالية</span>}
               </button>
             </li>
           ))}
