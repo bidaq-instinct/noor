@@ -1,10 +1,18 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { DATA_CACHE, SW_AUDIO_CACHE } from './src/lib/cacheNames';
 
 export default defineConfig({
+  /**
+   * The tests are about prayer times in an Egyptian city, so they run in Cairo's
+   * zone everywhere: a CI runner in UTC and a laptop in Cairo now compute the
+   * same wall clock instead of drifting two hours apart.
+   */
+  test: {
+    env: { TZ: 'Africa/Cairo' },
+  },
   plugins: [
     react(),
     tailwindcss(),
