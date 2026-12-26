@@ -82,7 +82,7 @@ export function StatsPage() {
                 ))}
               </span>
               <span className="text-[11px] text-muted">
-                {toArabicDigits(day.prayed)} مصلّية
+                {toArabicDigits(day.prayed)} صلوات معلّمة
                 {day.missed > 0 ? ` · ${toArabicDigits(day.missed)} فايتة` : ''}
               </span>
             </li>
