@@ -11,11 +11,13 @@ export type NotifDest =
   | { dest: 'home' }
   | { dest: 'adhkar'; sectionIndex: number }
   | { dest: 'khatma' }
-  | { dest: 'calendar' };
+  | { dest: 'calendar' }
+  | { dest: 'habits' };
 
 export const HOME_DEST: NotifDest = { dest: 'home' };
 export const KHATMA_DEST: NotifDest = { dest: 'khatma' };
 export const CALENDAR_DEST: NotifDest = { dest: 'calendar' };
+export const HABITS_DEST: NotifDest = { dest: 'habits' };
 
 /** The adhkar screen, opened on one section (`DHIKR_REMINDERS[id].sectionIndex`). */
 export function adhkarDest(sectionIndex: number): NotifDest {
@@ -35,6 +37,7 @@ export function parseNotifDest(extra: unknown): NotifDest {
   }
   if (raw.dest === 'khatma') return KHATMA_DEST;
   if (raw.dest === 'calendar') return CALENDAR_DEST;
+  if (raw.dest === 'habits') return HABITS_DEST;
   return HOME_DEST;
 }
 
@@ -47,6 +50,8 @@ export function destPath(dest: NotifDest | null | undefined): string {
       return '/khatma';
     case 'calendar':
       return '/calendar';
+    case 'habits':
+      return '/habits';
     default:
       return '/';
   }
