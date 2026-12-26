@@ -1,0 +1,55 @@
+name: Android debug APK
+permissions:
+  contents: write
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Use a fixed debug keystore (so new APKs install over the old one)
+        run: |
+          mkdir -p ~/.android
+          cp scripts/noor-debug.keystore ~/.android/debug.keystore
+      - name: Noor launcher icons (replace the default Capacitor ones)
+        continue-on-error: true
+        run: bash scripts/android-icons.sh android/app/src/main/res
+      - name: Declare permissions (location, notifications, exact alarms)
+        run: node scripts/android-manifest.mjs android/app/src/main/AndroidManifest.xml
+      - name: Bundle adhan sound as a notification sound
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp public/audio/adhan-tobar.mp3 android/app/src/main/res/raw/adhan_tobar.mp3
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noor-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to the debug-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk noor-debug.apk
+          gh release delete debug-latest --yes --cleanup-tag || true
+          gh release create debug-latest noor-debug.apk --title "Noor debug (latest build)" --notes "Auto-built from main: ${GITHUB_SHA::7}" --prerelease
