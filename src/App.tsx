@@ -26,6 +26,7 @@ const MonthTimesPage = lazy(() => import('./features/times/MonthTimesPage').then
 const StatsPage = lazy(() => import('./features/stats/StatsPage').then((m) => ({ default: m.StatsPage })));
 const HabitsPage = lazy(() => import('./features/habits/HabitsPage').then((m) => ({ default: m.HabitsPage })));
 const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
+const TawbaPage = lazy(() => import('./features/tawba/TawbaPage').then((m) => ({ default: m.TawbaPage })));
 const HifzPage = lazy(() => import('./features/hifz/HifzPage').then((m) => ({ default: m.HifzPage })));
 const AsmasPage = lazy(() => import('./features/asmas/AsmasPage').then((m) => ({ default: m.AsmasPage })));
 
@@ -135,6 +136,7 @@ export default function App() {
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="habits" element={<HabitsPage />} />
         <Route path="analysis" element={<AnalysisPage />} />
+        <Route path="tawba" element={<TawbaPage />} />
         <Route path="stats" element={<StatsPage />} />
         <Route path="hifz" element={<HifzPage />} />
         <Route path="asmas" element={<AsmasPage />} />
