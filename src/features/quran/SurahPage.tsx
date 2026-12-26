@@ -110,8 +110,8 @@ export function SurahPage() {
             <Icon name="back" size={18} />
           </Link>
           <div>
-            <h1 className="text-[16.5px] font-bold">سورة {current.name}</h1>
-            <p className="text-[11px] text-muted">
+            <h1 className="text-[var(--text-md)] font-bold">سورة {current.name}</h1>
+            <p className="text-[var(--text-xs)] text-muted">
               {current.type} · {toArabicDigits(current.ayahs.length)} آية
             </p>
           </div>
@@ -121,7 +121,7 @@ export function SurahPage() {
             type="button"
             onClick={() => setFontPx(Math.max(20, fontPx - 2))}
             aria-label="تصغير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-card text-[13px]"
+            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-card text-[var(--text-sm)]"
           >
             أ−
           </button>
@@ -129,7 +129,7 @@ export function SurahPage() {
             type="button"
             onClick={() => setFontPx(Math.min(44, fontPx + 2))}
             aria-label="تكبير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-card text-[13px]"
+            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-card text-[var(--text-sm)]"
           >
             أ+
           </button>
@@ -137,7 +137,7 @@ export function SurahPage() {
       </div>
 
       {current.n !== 1 && current.n !== 9 && (
-        <p className="py-1 text-center text-[17px] text-muted">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p className="py-1 text-center text-[var(--text-md)] text-muted">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       )}
 
       <div className="rounded-[18px] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
@@ -177,7 +177,7 @@ export function SurahPage() {
                 >
                   {text}
                 </span>
-                <span className="mx-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/50 align-middle text-[11px] leading-none text-gold-ink">
+                <span className="mx-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/50 align-middle text-[var(--text-xs)] leading-none text-gold-ink">
                   {toArabicDigits(ayahNo)}
                 </span>{' '}
               </span>
@@ -188,14 +188,14 @@ export function SurahPage() {
       </div>
 
       <div className="flex items-center justify-between gap-2 rounded-[14px] border border-line bg-card px-3 py-2">
-        <span className="text-[11px] text-muted">
+        <span className="text-[var(--text-xs)] text-muted">
           دوس مطول على أي آية للخيارات
         </span>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => audio.playFrom(audio.ayah ?? 1)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-2.5 text-[12px] text-accent"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-2.5 text-[var(--text-sm)] text-accent"
           >
             <Icon name="play" size={14} />
             اسمع
@@ -204,7 +204,7 @@ export function SurahPage() {
             <button
               type="button"
               onClick={download.cancel}
-              className="num inline-flex min-h-[44px] items-center px-1.5 text-[11.5px] text-muted"
+              className="num inline-flex min-h-[44px] items-center px-1.5 text-[var(--text-xs)] text-muted"
             >
               {toArabicDigits(download.progress.done)}/{toArabicDigits(download.progress.total)} · وقّف
             </button>
@@ -212,7 +212,7 @@ export function SurahPage() {
             <button
               type="button"
               onClick={download.remove}
-              className="inline-flex min-h-[44px] items-center px-1.5 text-[11.5px] text-accent"
+              className="inline-flex min-h-[44px] items-center px-1.5 text-[var(--text-xs)] text-accent"
             >
               محمّلة ✓
             </button>
@@ -220,7 +220,7 @@ export function SurahPage() {
             <button
               type="button"
               onClick={download.download}
-              className="inline-flex min-h-[44px] items-center px-1.5 text-[11.5px] text-muted"
+              className="inline-flex min-h-[44px] items-center px-1.5 text-[var(--text-xs)] text-muted"
             >
               تحميل السورة
             </button>
@@ -240,7 +240,7 @@ export function SurahPage() {
         </div>
       </div>
 
-      {download.error && <p className="px-1 text-[11px] text-danger">{download.error}</p>}
+      {download.error && <p className="px-1 text-[var(--text-xs)] text-danger">{download.error}</p>}
 
       {menuAyah !== null && (
         <AyahMenu
@@ -290,7 +290,7 @@ export function SurahPage() {
 
       {toast && (
         <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center">
-          <span className="rounded-full bg-ink/90 px-4 py-2 text-[12px] text-bg">{toast}</span>
+          <span className="rounded-full bg-ink/90 px-4 py-2 text-[var(--text-sm)] text-bg">{toast}</span>
         </div>
       )}
     </div>
