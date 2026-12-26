@@ -12,13 +12,16 @@ export const STORE_KEY = 'noor-settings';
  * days marked, and nothing else is touched.
  * 8 -> 9 added hifz (the memorisation plan, its progress and the hidden words);
  * an older payload starts with an empty plan and nothing hidden.
+ * 9 -> 10 added habits and habitLog (the habit tracker and the golden day);
+ * an older payload starts with no habits and no marks, nothing else changes.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
  */
-export const STORE_VERSION = 9;
+export const STORE_VERSION = 10;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
+import { normaliseHabitLog, normaliseHabits } from './habits';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -72,6 +75,12 @@ export function migrateState<T extends Record<string, unknown>>(
         break;
       case 'hifz':
         base[key] = normaliseHifz(value);
+        break;
+      case 'habits':
+        base[key] = normaliseHabits(value);
+        break;
+      case 'habitLog':
+        base[key] = normaliseHabitLog(value);
         break;
       case 'notif':
         base[key] = isObject(value)

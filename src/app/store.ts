@@ -13,6 +13,16 @@ import {
   type HifzPlan,
   type HifzState,
 } from '../lib/hifz';
+import {
+  EMPTY_HABITS,
+  EMPTY_HABIT_LOG,
+  markOf,
+  newHabitId,
+  nextMark,
+  setHabitMark,
+  type Habit,
+  type HabitLog,
+} from '../lib/habits';
 import { dateKey } from '../lib/dayKey';
 import { STORE_KEY, STORE_VERSION, migrateState } from '../lib/migrate';
 
@@ -91,6 +101,15 @@ interface SettingsState {
   toggleHifzAyah: (surah: number, ayah: number) => void;
   setHifzHideMode: (on: boolean) => void;
   markPrayer: (day: string, prayer: PrayerKey, mark: 'prayed' | 'missed') => void;
+  /** the habit tracker: the habits kept, and every habit's mark on every day */
+  habits: Habit[];
+  habitLog: HabitLog;
+  addHabit: (name: string) => void;
+  renameHabit: (id: string, name: string) => void;
+  removeHabit: (id: string) => void;
+  moveHabit: (id: string, dir: -1 | 1) => void;
+  /** taps a cell through empty -> done -> skipped -> empty */
+  cycleHabit: (day: string, id: string) => void;
   custom: CustomDhikr[];
   tasbih: TasbihState;
   reciter: string;
@@ -152,6 +171,8 @@ export const DATA_DEFAULTS = {
   adhkarRulings: true,
   favorites: [] as string[],
   prayerLog: EMPTY_PRAYER_LOG,
+  habits: EMPTY_HABITS,
+  habitLog: EMPTY_HABIT_LOG,
   hifz: EMPTY_HIFZ,
   custom: [] as CustomDhikr[],
   tasbih: { count: 0, total: 0, target: 33, day: todayKey() } as TasbihState,
@@ -276,6 +297,47 @@ export const useSettings = create<SettingsState>()(
       setHifzHideMode: (on) => set((state) => ({ hifz: { ...state.hifz, hideMode: on } })),
       markPrayer: (day, prayer, mark) =>
         set((state) => ({ prayerLog: setMark(state.prayerLog, day, prayer, mark) })),
+
+      addHabit: (name) =>
+        set((state) => {
+          const clean = name.trim().slice(0, 40);
+          if (!clean) return {};
+          const order = state.habits.reduce((max, h) => Math.max(max, h.order), 0) + 1;
+          return {
+            habits: [...state.habits, { id: newHabitId(state.habits), name: clean, order, createdAt: todayKey() }],
+          };
+        }),
+      renameHabit: (id, name) =>
+        set((state) => {
+          const clean = name.trim().slice(0, 40);
+          if (!clean) return {};
+          return { habits: state.habits.map((h) => (h.id === id ? { ...h, name: clean } : h)) };
+        }),
+      /** Removing a habit also drops its marks, so no orphan data is left behind. */
+      removeHabit: (id) =>
+        set((state) => {
+          const habitLog: HabitLog = {};
+          for (const [day, marks] of Object.entries(state.habitLog)) {
+            const rest = { ...marks };
+            delete rest[id];
+            if (Object.keys(rest).length) habitLog[day] = rest;
+          }
+          return { habits: state.habits.filter((h) => h.id !== id), habitLog };
+        }),
+      moveHabit: (id, dir) =>
+        set((state) => {
+          const ordered = [...state.habits].sort((a, b) => a.order - b.order);
+          const at = ordered.findIndex((h) => h.id === id);
+          const to = at + dir;
+          if (at < 0 || to < 0 || to >= ordered.length) return {};
+          const swapped = [...ordered];
+          [swapped[at], swapped[to]] = [swapped[to], swapped[at]];
+          return { habits: swapped.map((h, i) => ({ ...h, order: i + 1 })) };
+        }),
+      cycleHabit: (day, id) =>
+        set((state) => ({
+          habitLog: setHabitMark(state.habitLog, day, id, nextMark(markOf(state.habitLog, day, id))),
+        })),
       toggleFavorite: (id) =>
         set((state) => ({
           favorites: state.favorites.includes(id)
