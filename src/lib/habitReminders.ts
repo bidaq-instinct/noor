@@ -124,7 +124,10 @@ export async function syncHabitReminders(
 
 /** "٢١:٣٠" from a stored time, the way the rest of the app prints clocks. */
 export function reminderLabel(time: HabitReminderTime): string {
-  return `${toArabicDigits(String(time.hour).padStart(2, '0'))}:${toArabicDigits(String(time.minute).padStart(2, '0'))}`;
+  // LRI … PDI around the digits only: without it an RTL paragraph renders
+  // «٠٦:٠٠» as «٠٠:٦٠» and the reader plans the wrong hour
+  const digits = `${toArabicDigits(String(time.hour).padStart(2, '0'))}:${toArabicDigits(String(time.minute).padStart(2, '0'))}`;
+  return `\u2066${digits}\u2069`;
 }
 
 /** "21:30" for an <input type="time"> value, which only speaks latin digits. */
