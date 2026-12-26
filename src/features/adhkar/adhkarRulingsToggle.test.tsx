@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AdhkarPage } from './AdhkarPage';
 import { DATA_DEFAULTS, useSettings } from '../../app/store';
 import { STORE_VERSION, migrateState } from '../../lib/migrate';
@@ -33,11 +33,14 @@ describe('adhkar status line preference', () => {
   it('is on by default and the line is on the screen', async () => {
     expect(useSettings.getState().adhkarRulings).toBe(true);
     render(<AdhkarPage />);
+    // sections start closed, so the reader opens one to see the line
+    fireEvent.click(await screen.findByText('الصباح والمساء'));
     await waitFor(() => expect(screen.getAllByText('حديث حسن').length).toBeGreaterThan(0));
   });
 
   it('hides every line when it is turned off', async () => {
     render(<AdhkarPage />);
+    fireEvent.click(await screen.findByText('الصباح والمساء'));
     await waitFor(() => expect(screen.getAllByText('حديث حسن').length).toBeGreaterThan(0));
     useSettings.getState().setAdhkarRulings(false);
     await waitFor(() => expect(screen.queryAllByText('حديث حسن')).toHaveLength(0));
