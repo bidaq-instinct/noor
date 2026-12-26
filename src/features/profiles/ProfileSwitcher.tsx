@@ -1,0 +1,176 @@
+import { useState } from 'react';
+import { Icon } from '../../components/ui/Icon';
+import { useSettings } from '../../app/store';
+import { MAX_PROFILES } from '../../lib/profiles';
+
+/**
+ * أفراد البيت: the sheet that switches between the people sharing this phone.
+ *
+ * Everything it does is local — a name, a switch, a rename, a delete. The data
+ * each person keeps never leaves the device and never meets the other person's.
+ */
+export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
+  const profiles = useSettings((s) => s.profiles);
+  const activeId = useSettings((s) => s.activeProfileId);
+  const switchProfile = useSettings((s) => s.switchProfile);
+  const addProfile = useSettings((s) => s.addProfile);
+  const renameProfile = useSettings((s) => s.renameProfile);
+  const removeProfile = useSettings((s) => s.removeProfile);
+
+  const [name, setName] = useState('');
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const [confirming, setConfirming] = useState<string | null>(null);
+
+  const canAdd = profiles.length < MAX_PROFILES;
+  const canRemove = profiles.length > 1;
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-label="أفراد البيت"
+        onClick={(e) => e.stopPropagation()}
+        className="safe-b w-full max-w-[560px] rounded-t-[var(--radius-xl)] border-t border-line bg-card p-4 shadow-[var(--shadow-2)]"
+      >
+        <div className="flex items-center justify-between">
+          <p className="text-[14px] font-bold">أفراد البيت</p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted"
+          >
+            <Icon name="close" size={14} />
+          </button>
+        </div>
+        <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+          كل فرد له عاداته وصلواته وأيامه الذهبية. كل حاجة على الجهاز، مفيش حسابات ولا مزامنة.
+        </p>
+
+        <ul className="mt-3 space-y-1.5">
+          {profiles.map((profile) => {
+            const active = profile.id === activeId;
+            return (
+              <li
+                key={profile.id}
+                className={
+                  'rounded-[var(--radius-md)] border px-3 py-2 ' +
+                  (active ? 'border-accent bg-accent/10' : 'border-line')
+                }
+              >
+                {renaming === profile.id ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={renameValue}
+                      autoFocus
+                      aria-label="اسم الفرد"
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        renameProfile(profile.id, renameValue);
+                        setRenaming(null);
+                      }}
+                      className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white"
+                    >
+                      حفظ
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchProfile(profile.id);
+                        onClose();
+                      }}
+                      className="min-w-0 flex-1 text-start"
+                    >
+                      <span className="block truncate text-[13px] font-semibold">{profile.name}</span>
+                      <span className="mt-0.5 block text-[10.5px] text-muted">
+                        {active ? 'الفرد الحالي' : 'دوس للتبديل'}
+                      </span>
+                    </button>
+                    {active && <Icon name="check" size={15} className="shrink-0 text-accent" />}
+                    <button
+                      type="button"
+                      aria-label={`غيّر اسم ${profile.name}`}
+                      onClick={() => {
+                        setRenaming(profile.id);
+                        setRenameValue(profile.name);
+                      }}
+                      className="shrink-0 rounded-[10px] border border-line px-2 py-1.5 text-[11px] text-muted"
+                    >
+                      اسم
+                    </button>
+                    {canRemove && (
+                      <button
+                        type="button"
+                        aria-label={`امسح ${profile.name}`}
+                        onClick={() => setConfirming(confirming === profile.id ? null : profile.id)}
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] border border-danger/50 text-danger"
+                      >
+                        <Icon name="trash" size={13} />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {confirming === profile.id && (
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2">
+                    <span className="text-[11px] text-muted">
+                      هتمسح بيانات {profile.name} من الجهاز. مش هينفع نرجّعها.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeProfile(profile.id);
+                        setConfirming(null);
+                      }}
+                      className="shrink-0 rounded-[10px] bg-danger px-2.5 py-1.5 text-[11.5px] font-semibold text-white"
+                    >
+                      امسح
+                    </button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        {canAdd && (
+          <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || !name.trim()) return;
+                addProfile(name);
+                setName('');
+                onClose();
+              }}
+              placeholder="اسم فرد جديد، مثلاً: ماما"
+              aria-label="اسم فرد جديد"
+              className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[12.5px]"
+            />
+            <button
+              type="button"
+              aria-label="أضف فرد"
+              onClick={() => {
+                addProfile(name);
+                setName('');
+                onClose();
+              }}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-accent text-white"
+            >
+              <Icon name="plus" size={16} />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

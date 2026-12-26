@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
 import { useSettings } from '../../app/store';
+import { ProfileSwitcher } from '../../features/profiles/ProfileSwitcher';
 
 const TITLES: Record<string, string> = {
   '/': 'مواقيت وأذكار ومصحف',
@@ -13,10 +15,15 @@ const TITLES: Record<string, string> = {
 export function TopBar() {
   const { pathname } = useLocation();
   const toggleTheme = useSettings((s) => s.toggleTheme);
+  const profiles = useSettings((s) => s.profiles);
+  const activeProfileId = useSettings((s) => s.activeProfileId);
+  const [switcher, setSwitcher] = useState(false);
+  const activeName = profiles.find((p) => p.id === activeProfileId)?.name ?? 'أنا';
   const isDark = document.documentElement.dataset.theme === 'dark';
   const subtitle = pathname.startsWith('/quran/') ? 'المصحف' : (TITLES[pathname] ?? 'نور');
 
   return (
+    <>
     <header className="sticky top-0 z-20 rounded-b-[var(--radius-xl)] bg-gradient-to-b from-hero-from to-hero-to px-4 pb-3.5 pt-[calc(10px+env(safe-area-inset-top))] text-white shadow-[var(--shadow-2)]">
       <div className="mx-auto flex w-full max-w-[600px] items-center justify-between gap-3">
         <Link to="/" className="tap flex items-center gap-2.5 rounded-[var(--radius-md)]">
@@ -29,6 +36,15 @@ export function TopBar() {
           </span>
         </Link>
         <div className="flex gap-2">
+          {/* وضع العيلة: whose data is on screen right now */}
+          <button
+            type="button"
+            onClick={() => setSwitcher(true)}
+            aria-label={`أفراد البيت — الحالي: ${activeName}`}
+            className="tap flex h-11 max-w-[104px] items-center gap-1 rounded-full bg-white/12 px-3 text-[12px] font-semibold transition-colors active:bg-white/25"
+          >
+            <span className="truncate">{activeName}</span>
+          </button>
           <button
             type="button"
             onClick={toggleTheme}
@@ -47,5 +63,8 @@ export function TopBar() {
         </div>
       </div>
     </header>
+    {/* outside the header: the sheet must not inherit the bar's white text or its stacking */}
+    {switcher && <ProfileSwitcher onClose={() => setSwitcher(false)} />}
+    </>
   );
 }

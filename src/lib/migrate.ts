@@ -18,13 +18,16 @@ export const STORE_KEY = 'noor-settings';
  * payload starts with none protected and every streak is unchanged.
  * 11 -> 12 added habitReminderOn (the habit reminder switch); an older payload
  * starts with it off, and habits carry their own optional reminder time.
+ * 13 -> 14 added وضع العيلة: profiles, activeProfileId and profileData. An
+ * older payload becomes the first profile and keeps every byte it already had;
+ * the person's own fields stay exactly where they were, so nothing moves.
  * 12 -> 13 added tawba (the mood and the private journal), sunan (the daily
  * checklist) and tasbih.history (the beads per day the growing goal reads); an
  * older payload starts with all three empty.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
  */
-export const STORE_VERSION = 13;
+export const STORE_VERSION = 14;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
@@ -33,6 +36,7 @@ import { normaliseSabrDays } from './sabrDay';
 import { normaliseTawba } from './tawba';
 import { normaliseSunanLog } from './sunan';
 import { normaliseBeadHistory } from './tasbihGoal';
+import { firstProfile, normaliseProfileData, normaliseProfiles } from './profiles';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -161,6 +165,14 @@ export function migrateState<T extends Record<string, unknown>>(
             )
           : fallback;
         break;
+      case 'profiles':
+        base[key] = normaliseProfiles(value);
+        break;
+      case 'profileData': {
+        const profiles = (base.profiles as { id: string }[] | undefined) ?? [];
+        base[key] = normaliseProfileData(value, profiles as never);
+        break;
+      }
       case 'favorites':
         base[key] = Array.isArray(value) ? value.filter((f): f is string => typeof f === 'string') : fallback;
         break;
@@ -176,5 +188,18 @@ export function migrateState<T extends Record<string, unknown>>(
         base[key] = typeof value === typeof fallback ? value : fallback;
     }
   }
+
+  // وضع العيلة: there is always at least one profile, the active one is one of
+  // them, and the active one is never also parked in profileData (its data is
+  // the flat state itself). This runs on a stored payload and on an imported
+  // backup alike, so a hand-edited file cannot leave the phone without a person.
+  const profiles = (base.profiles as { id: string }[] | undefined) ?? [];
+  if (!profiles.length) base.profiles = [firstProfile()] as never;
+  const list = base.profiles as { id: string }[];
+  if (!list.some((p) => p.id === base.activeProfileId)) base.activeProfileId = list[0].id as never;
+  const parked = (base.profileData as Record<string, unknown> | undefined) ?? {};
+  delete parked[base.activeProfileId as string];
+  base.profileData = parked as never;
+
   return base as T;
 }
