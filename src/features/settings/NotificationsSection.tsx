@@ -84,7 +84,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
           (disabled ? 'opacity-60' : 'cursor-pointer')
         }
       >
-        <span className="text-[13px]">{label}</span>
+        <span className="text-[var(--text-sm)]">{label}</span>
         <Toggle on={on} onChange={onChange} label={label} disabled={disabled} />
       </label>
     </li>
@@ -95,7 +95,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
       {!bare && <SectionTitle>الإشعارات والأذان</SectionTitle>}
       <Card className="space-y-3">
         {!native && (
-          <p className="rounded-[12px] bg-gold/10 p-2.5 text-[12px] leading-relaxed text-muted">
+          <p className="rounded-[12px] bg-gold/10 p-2.5 text-[var(--text-sm)] leading-relaxed text-muted">
             إشعارات الأذان بتشتغل في تطبيق الأندرويد (APK) بس. من المتصفح مفيش إشعارات خالص، عشان كده
             المفاتيح تحت مقفولة ومش هتوهمك إنها شغالة.
           </p>
@@ -113,7 +113,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
           }, !native || !notif.enabled)}
           {khatma.enabled && (
             <li className="flex min-h-[44px] items-center justify-between gap-3 px-3">
-              <span className="text-[13px]">وقت التذكير</span>
+              <span className="text-[var(--text-sm)]">وقت التذكير</span>
               <input
                 type="time"
                 aria-label="وقت تذكير ورد الختمة"
@@ -123,14 +123,14 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
                   setNotif({ khatma: { ...khatma, time: e.target.value } });
                   void resync();
                 }}
-                className="rounded-[10px] border border-line bg-card px-2 py-1.5 text-[13px]"
+                className="rounded-[10px] border border-line bg-card px-2 py-1.5 text-[var(--text-sm)]"
               />
             </li>
           )}
         </ul>
         {notif.adhkar && (
           <div className="space-y-2">
-            <p className="text-[12px] text-muted">كل قسم من الأذكار بتذكيره لوحده:</p>
+            <p className="text-[var(--text-sm)] text-muted">كل قسم من الأذكار بتذكيره لوحده:</p>
             <DhikrRemindersSection />
           </div>
         )}
@@ -141,7 +141,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
           })}
           {ramadan.imsak && (
             <li className="flex min-h-[44px] items-center justify-between gap-3 px-3">
-              <span className="text-[13px]">قبل الفجر بـ</span>
+              <span className="text-[var(--text-sm)]">قبل الفجر بـ</span>
               <span className="flex items-center gap-1.5">
                 <input
                   type="number"
@@ -156,7 +156,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
                   }}
                   className="num w-16 rounded-[10px] border border-line bg-card px-2 py-1 text-center"
                 />
-                <span className="text-[11.5px] text-muted">دقيقة</span>
+                <span className="text-[var(--text-xs)] text-muted">دقيقة</span>
               </span>
             </li>
           )}
@@ -171,27 +171,27 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
         </ul>
         <PrePrayerFastingSection />
         {status === 'denied' && (
-          <p className="text-[12px] text-danger">الإذن مرفوض. فعّل الإشعارات للتطبيق من إعدادات الموبايل.</p>
+          <p className="text-[var(--text-sm)] text-danger">الإذن مرفوض. فعّل الإشعارات للتطبيق من إعدادات الموبايل.</p>
         )}
         {native && notif.enabled && exact === 'denied' && (
           <div className="space-y-1.5 rounded-[12px] bg-gold/10 p-2.5">
-            <p className="text-[12px] leading-relaxed text-muted">
+            <p className="text-[var(--text-sm)] leading-relaxed text-muted">
               المنبّهات الدقيقة مش مسموحة، فالأذان ممكن يتأخر دقايق. الإشعارات متجدولة بدون دقة لحد ما تسمح.
             </p>
             <button
               type="button"
               onClick={() => void openExactAlarmSettings()}
-              className="w-full rounded-[12px] border border-accent px-3 py-2 text-[12.5px] text-accent"
+              className="w-full rounded-[12px] border border-accent px-3 py-2 text-[var(--text-sm)] text-accent"
             >
               افتح إعدادات «المنبّهات والتذكيرات»
             </button>
           </div>
         )}
         {native && notif.enabled && exact === 'unknown' && (
-          <p className="text-[11px] text-muted">مش قادر أتأكد من حالة المنبّهات الدقيقة على الجهاز ده.</p>
+          <p className="text-[var(--text-xs)] text-muted">مش قادر أتأكد من حالة المنبّهات الدقيقة على الجهاز ده.</p>
         )}
         {native && notif.enabled && (
-          <div className="space-y-1 text-[11.5px] leading-relaxed text-muted">
+          <div className="space-y-1 text-[var(--text-xs)] leading-relaxed text-muted">
             {sync.count > 0 ? (
               <p>
                 متجدول {sync.count} إشعار، يكفي حوالي {coverage} يوم. افتح التطبيق مرة كل أسبوعين على الأقل
@@ -213,16 +213,16 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
             <button
               type="button"
               onClick={() => void runTest()}
-              className="w-full rounded-[12px] border border-line px-3 py-2 text-[12.5px]"
+              className="w-full rounded-[12px] border border-line px-3 py-2 text-[var(--text-sm)]"
             >
               جرّب إشعار الآن (بعد ١٥ ثانية)
             </button>
-            {testMsg && <p className="text-[11.5px] text-muted">{testMsg}</p>}
+            {testMsg && <p className="text-[var(--text-xs)] text-muted">{testMsg}</p>}
           </div>
         )}
         {native && <PrayerWidgetCard />}
         {native && (
-          <div className="space-y-1 text-[11px] leading-relaxed text-muted">
+          <div className="space-y-1 text-[var(--text-xs)] leading-relaxed text-muted">
             <p>لو الإشعارات ما وصلتش على موبايل شاومي (Redmi) جرّب الخطوات دي (الأسماء ممكن تختلف حسب إصدار MIUI/HyperOS):</p>
             <ol className="list-decimal space-y-0.5 pe-4 ps-1">
               <li>الإعدادات &gt; التطبيقات &gt; إدارة التطبيقات &gt; نور &gt; التشغيل التلقائي (Autostart): شغّله.</li>
