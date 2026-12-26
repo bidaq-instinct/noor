@@ -47,4 +47,18 @@ describe('TawbaPage', () => {
     expect(useSettings.getState().tawba.entries[0].text).toBe('الحمد لله على يوم هادي');
     expect(screen.getByText('الحمد لله على يوم هادي')).toBeTruthy();
   });
+
+  it('opens the composer with the question carried in from صالح', async () => {
+    const question = 'إيه أكتر حاجة محتاجة صبر في يومك دلوقتي؟';
+    render(
+      <MemoryRouter initialEntries={[`/tawba?draft=${encodeURIComponent(question)}`]}>
+        <TawbaPage />
+      </MemoryRouter>,
+    );
+    const box = (await screen.findByLabelText('خاطرة')) as HTMLTextAreaElement;
+    expect(box.value).toBe(question);
+    // and saving it keeps the words the reader arrived with
+    fireEvent.click(screen.getByRole('button', { name: 'احفظ' }));
+    expect(useSettings.getState().tawba.entries[0].text).toBe(question);
+  });
 });
