@@ -12,9 +12,12 @@ import {
 } from './habitPlan';
 
 describe('habit plan', () => {
-  it('starts with a Quran habit and no reminder time forced on', () => {
-    expect(EMPTY_ANSWERS.quran).toBe('page');
+  it('starts with nothing answered for the reader', () => {
+    expect(EMPTY_ANSWERS.quran).toBe('');
     expect(EMPTY_ANSWERS.focus).toEqual([]);
+    expect(EMPTY_ANSWERS.time).toBe('');
+    expect(buildHabitPlan(EMPTY_ANSWERS)).toEqual([]);
+    expect(reminderFor(EMPTY_ANSWERS.time)).toBeNull();
   });
 
   it('turns the Quran answer into one habit', () => {
@@ -72,7 +75,10 @@ describe('habit plan', () => {
 
   it('only offers ids that exist in the option lists', () => {
     const ids = (list: { id: string }[]) => new Set(list.map((o) => o.id));
-    expect(ids(QURAN_OPTIONS).has(EMPTY_ANSWERS.quran)).toBe(true);
-    expect(ids(TIME_OPTIONS).has(EMPTY_ANSWERS.time)).toBe(true);
+    // the starting answers are empty, so they are in no list; every offered id is
+    for (const option of QURAN_OPTIONS) expect(ids([option]).has(option.id)).toBe(true);
+    for (const option of TIME_OPTIONS) expect(ids([option]).has(option.id)).toBe(true);
+    expect(ids(QURAN_OPTIONS).has(EMPTY_ANSWERS.quran)).toBe(false);
+    expect(ids(TIME_OPTIONS).has(EMPTY_ANSWERS.time)).toBe(false);
   });
 });
