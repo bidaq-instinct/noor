@@ -7,11 +7,14 @@ import { addDaysToKey } from '../../lib/dayKey';
 import { todayKey, useSettings } from '../../app/store';
 import { habitStats, prayerRate, weekdayStrength } from '../../lib/analysis';
 import { flameFor } from '../../lib/flame';
+import { Flame } from '../../components/ui/Flame';
 import { goldenDay } from '../../lib/habits';
 import { canProtect, isProtected, sabrDayUsedIn } from '../../lib/sabrDay';
 import { xpSummary } from '../../lib/xp';
 
 const WEEKDAY = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+/** the labels under the weekday bars: short enough to fit, still readable */
+const SHORT_WEEKDAY = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
 
 /**
  * التحليل: the numbers the app already holds, read back — XP and level, how
@@ -51,21 +54,20 @@ export function AnalysisPage() {
       />
 
       <Card className="border-gold/50 bg-gold/10">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] text-muted">المستوى</p>
-            <p className="num text-[26px] font-bold text-gold">{toArabicDigits(xp.level)}</p>
-          </div>
-          <div className="text-end">
-            <p className="text-[11px] text-muted">نقط الخبرة</p>
-            <p className="num text-[15px] font-semibold">{toArabicDigits(xp.xp)} XP</p>
-          </div>
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-[12.5px] font-semibold">
+            المستوى <span className="num text-[22px] font-bold text-gold">{toArabicDigits(xp.level)}</span>
+          </p>
+          <p className="num text-[12.5px] text-muted">
+            {toArabicDigits(xp.xp)} XP · فاضل {toArabicDigits(Math.max(0, xp.nextAt - xp.xp))} للمستوى{' '}
+            {toArabicDigits(xp.level + 1)}
+          </p>
         </div>
-        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-line/60">
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line/60">
           <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(xp.progress * 100)}%` }} />
         </div>
-        <p className="mt-1.5 text-[10.5px] text-muted">
-          فاضل {toArabicDigits(Math.max(0, xp.nextAt - xp.xp))} نقطة للمستوى {toArabicDigits(xp.level + 1)}
+        <p className="mt-1 text-[10.5px] text-muted">
+          ١٠ لكل عادة · ٥ لكل صلاة · ٢٥ لكل يوم ذهبي
         </p>
       </Card>
 
@@ -138,8 +140,12 @@ export function AnalysisPage() {
                   <td className="num text-center">{toArabicDigits(row.week)}</td>
                   <td className="num text-center">{toArabicDigits(row.rate)}٪</td>
                   <td className="text-center">
-                    <span className="num font-semibold" style={{ color: flameFor(row.current).color }}>
-                      {toArabicDigits(row.current)}🔥
+                    <span
+                      className="num inline-flex items-center gap-0.5 font-semibold"
+                      style={{ color: flameFor(row.current).color }}
+                    >
+                      {toArabicDigits(row.current)}
+                      <Flame color={flameFor(row.current).color} size={10} />
                     </span>
                   </td>
                   <td className="num text-center text-muted">{toArabicDigits(row.best)}</td>
@@ -152,19 +158,28 @@ export function AnalysisPage() {
 
       <SectionTitle>أقوى يوم في الأسبوع</SectionTitle>
       <Card>
-        <div className="flex items-end justify-between gap-1">
+        <div className="flex items-end justify-between gap-1.5">
           {weekdays.map((day) => {
-            const height = Math.max(6, Math.round((day.goldenDays / maxGolden) * 54));
             const isBest = day.index === bestWeekday.index && bestWeekday.goldenDays > 0;
+            const height = day.goldenDays === 0 ? 2 : Math.max(10, Math.round((day.goldenDays / maxGolden) * 64));
             return (
               <div key={day.index} className="flex flex-1 flex-col items-center gap-1">
-                <div
-                  className={'w-full rounded-t-[5px] ' + (isBest ? 'bg-gold' : 'bg-accent/40')}
-                  style={{ height }}
-                  aria-label={`${WEEKDAY[day.index]} ${day.goldenDays}`}
-                />
-                <span className={'text-[9.5px] ' + (isBest ? 'font-bold text-gold' : 'text-muted')}>
-                  {WEEKDAY[day.index].slice(0, 3)}
+                <span className={'num text-[10px] ' + (isBest ? 'font-bold text-gold' : 'text-muted')}>
+                  {toArabicDigits(day.goldenDays)}
+                </span>
+                <div className="flex h-[64px] w-full items-end justify-center">
+                  <div
+                    className={'w-3.5 rounded-t-[4px] ' + (isBest ? 'bg-gold' : 'bg-accent/40')}
+                    style={{ height }}
+                    aria-label={`${WEEKDAY[day.index]} ${day.goldenDays}`}
+                  />
+                </div>
+                <span
+                  className={
+                    'whitespace-nowrap text-[8.5px] leading-none ' + (isBest ? 'font-bold text-gold' : 'text-muted')
+                  }
+                >
+                  {SHORT_WEEKDAY[day.index]}
                 </span>
               </div>
             );
