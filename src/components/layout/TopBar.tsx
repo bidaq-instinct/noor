@@ -39,13 +39,13 @@ export function TopBar() {
     <header className="sticky top-0 z-20 rounded-b-[var(--radius-xl)] bg-gradient-to-b from-hero-from to-hero-to px-4 pb-3.5 pt-[calc(10px+env(safe-area-inset-top))] text-white shadow-[var(--shadow-2)]">
       <div className="mx-auto flex w-full max-w-[600px] items-center justify-between gap-3">
         <Link to="/" className="tap flex items-center gap-2.5 rounded-[var(--radius-md)]">
-          <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-white/15 text-[15px] font-semibold">
+          <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-white/15 text-[var(--text-base)] font-semibold">
             ن
           </span>
           <span className="leading-tight">
-            <span className="block text-[17.5px] font-bold tracking-tight">نور</span>
+            <span className="block text-[var(--text-md)] font-bold tracking-tight">نور</span>
             {subtitle && (
-              <span className="block text-[11.5px] font-normal text-white/75">{subtitle}</span>
+              <span className="block text-[var(--text-xs)] font-normal text-white/75">{subtitle}</span>
             )}
           </span>
         </Link>
@@ -55,7 +55,7 @@ export function TopBar() {
             type="button"
             onClick={() => setSwitcher(true)}
             aria-label={`أفراد البيت — الحالي: ${activeName}`}
-            className="tap flex h-11 max-w-[104px] items-center gap-1 rounded-full bg-white/12 px-3 text-[12px] font-semibold transition-colors active:bg-white/25"
+            className="tap flex h-11 max-w-[104px] items-center gap-1 rounded-full bg-white/12 px-3 text-[var(--text-sm)] font-semibold transition-colors active:bg-white/25"
           >
             <span className="truncate">{activeName}</span>
           </button>
