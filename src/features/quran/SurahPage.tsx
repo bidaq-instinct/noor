@@ -176,7 +176,7 @@ export function SurahPage() {
                   onPointerCancel={cancelPress}
                   onContextMenu={(e) => e.preventDefault()}
                 >
-                  {text}
+                  {displayAyahText(n, ayahNo, text)}
                 </span>
                 <span className="mx-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/50 align-middle text-[var(--text-xs)] leading-none text-gold-ink">
                   {toArabicDigits(ayahNo)}
