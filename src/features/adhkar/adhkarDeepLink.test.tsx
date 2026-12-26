@@ -37,16 +37,18 @@ describe('a notification tap opens its adhkar section', () => {
     expect(screen.getByText('بعد الصلاة')).toBeTruthy();
   });
 
-  it('leaves the first section open when the link names none', async () => {
+  it('leaves every section closed when the link names none', async () => {
     render(<AdhkarPage />);
-    await waitFor(() => expect(screen.getByText('ذكر الصباح الأول')).toBeTruthy());
+    // the section headings are on screen, the long list of adhkar is not
+    await waitFor(() => expect(screen.getByText('الصباح والمساء')).toBeTruthy());
+    expect(screen.queryByText('ذكر الصباح الأول')).toBeNull();
     expect(screen.queryByText('ذكر بعد الصلاة الأول')).toBeNull();
   });
 
   it('ignores a section that does not exist', async () => {
     window.location.hash = '#/adhkar?section=9';
     render(<AdhkarPage />);
-    await waitFor(() => expect(screen.getByText('ذكر الصباح الأول')).toBeTruthy());
-    expect(screen.queryByText('ذكر بعد الصلاة الأول')).toBeNull();
+    await waitFor(() => expect(screen.getByText('الصباح والمساء')).toBeTruthy());
+    expect(screen.queryByText('ذكر الصباح الأول')).toBeNull();
   });
 });
