@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Icon } from '../../components/ui/Icon';
 import { toArabicDigits } from '../../lib/format';
-import { ASMA_COUNT, ASMA_NAMES, ASMA_NOTE, ASMA_SOURCE } from '../../lib/asmas';
+import { ASMA_COUNT, ASMA_MEANINGS, ASMA_NAMES, ASMA_NOTE, ASMA_SOURCE } from '../../lib/asmas';
+import { Toggle } from '../../components/ui/Toggle';
+import { useSettings } from '../../app/store';
 import { announce } from '../../lib/feedback';
+import { useDialog } from '../../lib/useDialog';
 import { useShareImage } from '../share/ShareImage';
 
 /**
@@ -21,6 +24,8 @@ import { useShareImage } from '../share/ShareImage';
  */
 export function AsmasPage() {
   const { share, overlay } = useShareImage();
+  const showMeaning = useSettings((s) => s.asmaMeaning);
+  const setShowMeaning = useSettings((s) => s.setAsmaMeaning);
   const [query, setQuery] = useState('');
   /** the name on the reading surface, by its place in the list */
   const [open, setOpen] = useState<number | null>(null);
@@ -42,16 +47,26 @@ export function AsmasPage() {
         subtitle={`${toArabicDigits(ASMA_COUNT)} اسم — ${ASMA_SOURCE}`}
       />
 
-      <Card className="space-y-1.5 text-[11.5px] leading-relaxed text-muted">
+      <Card className="space-y-1.5 text-[var(--text-xs)] leading-relaxed text-muted">
         <p>{ASMA_NOTE}</p>
         <p>المصدر: {ASMA_SOURCE}. النص منقول زي ما هو، من غير تصرف.</p>
       </Card>
+
+      <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-card px-3.5 py-2.5">
+        <span className="min-w-0">
+          <span className="block text-[var(--text-sm)] font-semibold">إظهار الشرح</span>
+          <span className="mt-0.5 block text-[var(--text-xs)] leading-relaxed text-muted">
+            شرح معنى كل اسم، في ورقة الاسم
+          </span>
+        </span>
+        <Toggle on={showMeaning} onChange={setShowMeaning} label="إظهار الشرح" />
+      </div>
 
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="دوّر على اسم…"
-        className="min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[13px]"
+        className="min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[var(--text-sm)]"
       />
 
       <div className="grid grid-cols-3 gap-2">
@@ -63,18 +78,19 @@ export function AsmasPage() {
             aria-label={`الاسم ${toArabicDigits(index)}: ${name}`}
             className="flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[14px] border border-line bg-card px-1.5 py-2 active:scale-[0.99]"
           >
-            <span className="text-[15px] leading-[1.9]">{name}</span>
-            <span className="num text-[10px] text-muted">{toArabicDigits(index)}</span>
+            <span className="text-[var(--text-base)] leading-[1.9]">{name}</span>
+            <span className="num text-[var(--text-2xs)] text-muted">{toArabicDigits(index)}</span>
           </button>
         ))}
       </div>
 
-      {shown.length === 0 && <p className="py-6 text-center text-[13px] text-muted">مفيش اسم بالبحث ده.</p>}
+      {shown.length === 0 && <p className="py-6 text-center text-[var(--text-sm)] text-muted">مفيش اسم بالبحث ده.</p>}
 
       {opened && (
         <AsmaSheet
           name={opened.name}
           index={opened.index}
+          showMeaning={showMeaning}
           onClose={() => setOpen(null)}
           onShare={() => {
             void share({
@@ -95,19 +111,17 @@ export function AsmasPage() {
 function AsmaSheet({
   name,
   index,
+  showMeaning,
   onClose,
   onShare,
 }: {
   name: string;
   index: number;
+  showMeaning: boolean;
   onClose: () => void;
   onShare: () => void;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const dialogRef = useDialog(onClose);
 
   const copy = async () => {
     try {
@@ -121,6 +135,7 @@ function AsmaSheet({
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`الاسم ${toArabicDigits(index)}: ${name}`}
@@ -129,8 +144,8 @@ function AsmaSheet({
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
-            <h2 className="text-[14.5px] font-bold">الاسم {toArabicDigits(index)}</h2>
-            <p className="text-[11px] text-muted">من {toArabicDigits(ASMA_COUNT)} اسم · {ASMA_SOURCE}</p>
+            <h2 className="text-[var(--text-base)] font-bold">الاسم {toArabicDigits(index)}</h2>
+            <p className="text-[var(--text-xs)] text-muted">من {toArabicDigits(ASMA_COUNT)} اسم · {ASMA_SOURCE}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="إغلاق" className="grid h-11 w-11 place-items-center text-muted">
             <Icon name="close" size={18} />
@@ -145,16 +160,25 @@ function AsmaSheet({
             {name}
           </p>
 
-          <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-            الاسم مكتوب زي ما هو في الرواية، بس من غير شرح معناه هنا: المعنى نص تاني وله مصدره، ومش
-            هنكتبه من عندنا.
-          </p>
+          {showMeaning ? (
+            ASMA_MEANINGS[index] ? (
+              <p className="mt-3 rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3 text-[var(--text-sm)] leading-[1.9]">
+                {ASMA_MEANINGS[index].text}
+              </p>
+            ) : (
+              <p className="mt-3 text-[var(--text-xs)] leading-relaxed text-muted">الشرح مش متوفر.</p>
+            )
+          ) : (
+            <p className="mt-3 text-[var(--text-xs)] leading-relaxed text-muted">
+              الشرح مقفول دلوقتي. تقدر تفتحه من مفتاح «إظهار الشرح» في قايمة الأسماء.
+            </p>
+          )}
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => void copy()}
-              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-accent px-3 text-[12.5px] font-semibold text-accent active:bg-accent-soft"
+              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-accent px-3 text-[var(--text-sm)] font-semibold text-accent active:bg-accent-soft"
             >
               <Icon name="check" size={15} />
               انسخ الاسم
@@ -162,7 +186,7 @@ function AsmaSheet({
             <button
               type="button"
               onClick={onShare}
-              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-3 text-[12.5px] font-semibold text-white active:opacity-90"
+              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white active:opacity-90"
             >
               <Icon name="share" size={15} />
               شارك كصورة
