@@ -115,7 +115,10 @@ interface SettingsState {
   adhkarDay: string;
   adhkarProgress: Record<string, number>;
   adhkarRulings: boolean;
+  /** إظهار شرح الأسماء في ورقة الاسم; on by default because he asked to see it */
+  asmaMeaning: boolean;
   setAdhkarRulings: (on: boolean) => void;
+  setAsmaMeaning: (on: boolean) => void;
   favorites: string[];
   /** prayer tracker: day key -> prayer -> prayed/missed; empty on a fresh install */
   prayerLog: PrayerLog;
@@ -216,6 +219,7 @@ export const DATA_DEFAULTS = {
   adhkarProgress: {} as Record<string, number>,
   /** Show the short hadith status line under each unresolved dhikr. On by default. */
   adhkarRulings: true,
+  asmaMeaning: true,
   favorites: [] as string[],
   prayerLog: EMPTY_PRAYER_LOG,
   habits: EMPTY_HABITS,
@@ -245,6 +249,7 @@ export const useSettings = create<SettingsState>()(
       ...DATA_DEFAULTS,
       setNotif: (patch) => set((state) => ({ notif: { ...state.notif, ...patch } })),
       setAdhkarRulings: (adhkarRulings) => set({ adhkarRulings }),
+      setAsmaMeaning: (asmaMeaning: boolean) => set({ asmaMeaning }),
       setMushafPage: (mushafPage) => set({ mushafPage }),
       setOnboarded: (onboarded) => set({ onboarded }),
 
