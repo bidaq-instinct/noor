@@ -60,18 +60,18 @@ export function AudioBar({
             </p>
           </div>
 
-          <button type="button" onClick={onPrev} aria-label="الآية السابقة" className="p-1 text-muted">
+          <button type="button" onClick={onPrev} aria-label="الآية السابقة" className="grid h-11 w-11 place-items-center text-muted">
             <Icon name="back" size={18} />
           </button>
           <button
             type="button"
             onClick={onNext}
             aria-label="الآية اللي بعدها"
-            className="rotate-180 p-1 text-muted"
+            className="grid h-11 w-11 rotate-180 place-items-center text-muted"
           >
             <Icon name="back" size={18} />
           </button>
-          <button type="button" onClick={onStop} aria-label="إغلاق" className="p-1 text-muted">
+          <button type="button" onClick={onStop} aria-label="إغلاق" className="grid h-11 w-11 place-items-center text-muted">
             <Icon name="close" size={16} />
           </button>
         </div>
