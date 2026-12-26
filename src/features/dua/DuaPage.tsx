@@ -52,7 +52,7 @@ export function DuaPage() {
 
   return (
     <div className="fade-up space-y-3">
-      <PageHeader to="/" title="الأدعية" subtitle="من «الأذكار» للنووي، ومن «عمل اليوم والليلة» للنسائي — بصفحتها وبابها" />
+      <PageHeader to="/" title="الأدعية" subtitle="النووي والنسائي — بالصفحة والباب" />
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] text-muted">دوس على النجمة تحفظ الدعاء في المفضلة</p>
