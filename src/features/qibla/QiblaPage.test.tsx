@@ -68,4 +68,11 @@ describe('القبلة والكاميرا', () => {
     fireEvent.click(screen.getByRole('button', { name: /شغّل الكاميرا/ }));
     expect(screen.getByText(/مش بيدّي كاميرا/)).toBeTruthy();
   });
+
+  it('says so when the compass is not available instead of staying silent', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'شغّل البوصلة' }));
+    // jsdom has no DeviceOrientationEvent, which is the "no compass" case
+    expect(await screen.findByText(/مفيهوش حساس بوصلة/)).toBeTruthy();
+  });
 });

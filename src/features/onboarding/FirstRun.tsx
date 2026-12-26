@@ -33,11 +33,22 @@ export function FirstRun() {
   const setHabitReminderOn = useSettings((s) => s.setHabitReminderOn);
   const [step, setStep] = useState<FirstRunStep>('city');
   const [answers, setAnswers] = useState<PlanAnswers>(EMPTY_ANSWERS);
+  /** the city the first run opened with: nothing is assumed until the reader says so */
+  const [openingCity] = useState(() => city);
+  const [cityConfirmed, setCityConfirmed] = useState(false);
   const [remindOn, setRemindOn] = useState(true);
   const [picker, setPicker] = useState(false);
   const [notifMsg, setNotifMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
+  /**
+   * The prayer times are the one thing this app cannot guess: the city has to be
+   * the reader's own. Opening on Cairo is fine as a suggestion, but the step is
+   * not done until they either confirm it or pick another one — otherwise a
+   * fresh install silently prays on Cairo's times.
+   */
+  const cityChosen =
+    cityConfirmed || city.name !== openingCity.name || city.lat !== openingCity.lat;
   const plan = buildHabitPlan(answers);
   const planReminder = reminderFor(answers.time);
 
@@ -108,25 +119,59 @@ export function FirstRun() {
       {step === 'city' && (
         <div className="mt-3 space-y-3">
           <p className="text-[13px] leading-relaxed text-muted">
-            المواقيت بتتحسب من إحداثيات المدينة على جهازك، مفيش نت مطلوب للحساب.
+            المواقيت بتتحسب من إحداثيات مدينتك على جهازك، مفيش نت مطلوب للحساب. اختارها الأول عشان
+            المواقيت تطلع صح من أول يوم.
           </p>
-          <button
-            type="button"
-            onClick={() => setPicker(true)}
-            className="flex min-h-[56px] w-full items-center gap-2.5 rounded-[var(--radius-lg)] border border-line bg-card px-4 text-start shadow-[var(--shadow-1)]"
-          >
-            <Icon name="pin" size={18} className="shrink-0 text-accent" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold">{city.name}</span>
-              <span className="num block text-[11px] text-muted">
-                {toArabicDigits(city.lat.toFixed(2))} · {toArabicDigits(city.lng.toFixed(2))}
-              </span>
-            </span>
-            <span className="text-[12px] text-accent">غيّر المدينة</span>
-          </button>
-          <p className="text-[11.5px] text-muted">
-            مش عارف إحداثياتك؟ دوس «غيّر المدينة» واختار من القايمة أو استخدم موقعك.
-          </p>
+
+          {cityChosen ? (
+            <>
+              <div className="flex min-h-[56px] w-full items-center gap-2.5 rounded-[var(--radius-lg)] border border-accent/50 bg-accent/5 px-4 shadow-[var(--shadow-1)]">
+                <Icon name="pin" size={18} className="shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold">{city.name}</span>
+                  <span className="num block text-[11px] text-muted">
+                    {toArabicDigits(city.lat.toFixed(2))} · {toArabicDigits(city.lng.toFixed(2))}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPicker(true)}
+                  className="shrink-0 text-[12px] text-accent"
+                >
+                  غيّر المدينة
+                </button>
+              </div>
+              <p className="text-[11.5px] text-muted">المواقيت هتتحسب لـ{city.name}. تقدر تغيّرها في أي وقت.</p>
+            </>
+          ) : (
+            <>
+              <div className="rounded-[var(--radius-lg)] border border-line bg-card px-4 py-3 shadow-[var(--shadow-1)]">
+                <p className="text-[12.5px] font-semibold">إنت في {city.name}؟</p>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                  دي المدينة اللي هنحسب بيها المواقيت لحد ما تقول غير كده.
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCityConfirmed(true)}
+                    className="min-h-[44px] rounded-[12px] bg-accent px-4 text-[12.5px] font-semibold text-white"
+                  >
+                    أيوه، أنا في {city.name}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPicker(true)}
+                    className="min-h-[44px] rounded-[12px] border border-line px-4 text-[12.5px] text-accent"
+                  >
+                    اختار مدينة تانية
+                  </button>
+                </div>
+              </div>
+              <p className="text-[11.5px] leading-relaxed text-muted">
+                مش عارف إحداثياتك؟ دوس «اختار مدينة تانية» واختار من القايمة أو استخدم موقعك.
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -275,10 +320,14 @@ export function FirstRun() {
         <button
           type="button"
           onClick={goNext}
-          className="min-h-[50px] w-full rounded-[var(--radius-md)] bg-accent px-4 text-[14px] font-semibold text-white active:opacity-90"
+          disabled={step === 'city' && !cityChosen}
+          className="min-h-[50px] w-full rounded-[var(--radius-md)] bg-accent px-4 text-[14px] font-semibold text-white active:opacity-90 disabled:opacity-50"
         >
           {nextStep(step) === 'done' ? 'ابدأ' : 'التالي'}
         </button>
+        {step === 'city' && !cityChosen && (
+          <p className="text-center text-[11px] text-muted">قول لنا مدينتك الأول، أو تخطى الخطوات كلها من فوق.</p>
+        )}
         <button
           type="button"
           onClick={finish}

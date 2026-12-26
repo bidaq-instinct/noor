@@ -6,7 +6,7 @@ import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
 import { qiblaBearing } from '../../lib/qibla';
 
-type CompassState = 'idle' | 'active' | 'denied' | 'unsupported';
+type CompassState = 'idle' | 'asking' | 'active' | 'denied' | 'unsupported';
 type CameraState = 'off' | 'asking' | 'on' | 'denied' | 'unsupported';
 
 type CompassEvent = DeviceOrientationEvent & { webkitCompassHeading?: number };
@@ -109,6 +109,7 @@ export function QiblaPage() {
   };
 
   const start = async () => {
+    setState('asking');
     const requestPermission = (
       window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
     )?.requestPermission;
@@ -198,6 +199,12 @@ export function QiblaPage() {
             <Icon name="compass" size={17} />
             شغّل البوصلة
           </button>
+        )}
+        {state === 'asking' && (
+          <p className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-2.5 text-[12px] leading-relaxed text-muted">
+            بنستأذن البوصلة… لو مظهرش حاجة بعد ثانية، خد الإذن من المتصفح. ولو الجهاز مفيهوش بوصلة
+            هنقولك.
+          </p>
         )}
         {state === 'active' && heading !== null && (
           <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[12px] text-accent">

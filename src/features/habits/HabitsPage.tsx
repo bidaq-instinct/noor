@@ -183,22 +183,35 @@ export function HabitsPage() {
                     {PRAYERS_HABIT_NAME}
                   </Link>
                 </td>
-                {days.map((day) => (
-                  <td key={day} className="text-center">
-                    <Link
-                      to="/"
-                      aria-label={`${PRAYERS_HABIT_NAME} ${day}`}
-                      className={
-                        'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
-                        (prayersDone(prayerLog, day)
-                          ? 'border-gold bg-gold/20 text-gold'
-                          : 'border-line text-muted/40')
-                      }
-                    >
-                      <Icon name="check" size={13} />
-                    </Link>
-                  </td>
-                ))}
+                {days.map((day) => {
+                  const isToday = day === today;
+                  const future = day > today;
+                  const done = prayersDone(prayerLog, day);
+                  const box =
+                    'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
+                    (done ? 'border-gold bg-gold/20 text-gold' : 'border-line text-muted/40');
+                  // only today leads anywhere: the prayers are marked on the home screen,
+                  // and a day that has not happened yet cannot be marked at all
+                  if (!isToday) {
+                    return (
+                      <td key={day} className="text-center">
+                        <span
+                          aria-label={`${PRAYERS_HABIT_NAME} ${day}`}
+                          className={box + (future ? ' opacity-40' : '')}
+                        >
+                          <Icon name="check" size={13} />
+                        </span>
+                      </td>
+                    );
+                  }
+                  return (
+                    <td key={day} className="text-center">
+                      <Link to="/" aria-label={`${PRAYERS_HABIT_NAME} ${day}`} className={box}>
+                        <Icon name="check" size={13} />
+                      </Link>
+                    </td>
+                  );
+                })}
               </tr>
 
               {rows.map((habit) => {
@@ -242,15 +255,18 @@ export function HabitsPage() {
                     </td>
                     {days.map((day) => {
                       const mark = markOf(habitLog, day, habit.id);
+                      const future = day > today;
                       return (
                         <td key={day} className="text-center">
                           <button
                             type="button"
                             aria-label={`${habit.name} ${day}`}
                             aria-pressed={mark === 'done'}
+                            disabled={future}
                             onClick={() => cycleHabit(day, habit.id)}
                             className={
                               'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
+                              (future ? 'opacity-40 ' : '') +
                               (mark === 'done'
                                 ? 'border-accent bg-accent text-white'
                                 : mark === 'skipped'
@@ -273,6 +289,11 @@ export function HabitsPage() {
             </tbody>
           </table>
         </div>
+
+        {/* the legend sits under the grid it explains, not in the card below it */}
+        <p className="border-t border-line px-3 pb-2 pt-2 text-[10.5px] leading-relaxed text-muted">
+          الخانة: ✓ تم · ✕ استراحة (السلسلة بتفضل) · فاضية يعني لسه — والأيام اللي جاية مقفولة.
+        </p>
 
         {editing && (
           <div className="border-t border-line px-3 py-2.5">
