@@ -5,6 +5,7 @@ import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { toArabicDigits } from '../../lib/format';
 import { flameFor } from '../../lib/flame';
+import { Flame } from '../../components/ui/Flame';
 import { addDaysToKey } from '../../lib/dayKey';
 import { todayKey, useSettings } from '../../app/store';
 import {
@@ -189,8 +190,12 @@ export function HabitsPage() {
                       >
                         <span className="truncate text-[12px] font-semibold">{habit.name}</span>
                         {streak > 0 && (
-                          <span className="shrink-0 text-[10px] font-semibold" style={{ color: flame.color }}>
-                            {toArabicDigits(streak)}🔥
+                          <span
+                            className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold"
+                            style={{ color: flame.color }}
+                          >
+                            {toArabicDigits(streak)}
+                            <Flame color={flame.color} size={10} />
                           </span>
                         )}
                       </button>
