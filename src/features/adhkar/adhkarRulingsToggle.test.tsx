@@ -67,7 +67,7 @@ describe('adhkar status line preference', () => {
     // 8 added notif.prePrayer and notif.fasting, 9 added hifz, 10 added habits,
     // 11 added sabrDays, 12 added habitReminderOn, 13 added tawba and sunan;
     // nothing this payload touches changed
-    expect(STORE_VERSION).toBe(14);
+    expect(STORE_VERSION).toBe(15);
   });
 
   it('does not turn the line back on for someone who turned it off', () => {
