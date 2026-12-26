@@ -9,7 +9,20 @@ import { HIJRI_MONTHS, hijriNumbers, weekdayName } from '../../lib/hijri';
 import { DISPUTED_LABEL, nextFastingDays, occasionsInMonth, upcomingOccasions } from '../../lib/occasions';
 import { useSettings } from '../../app/store';
 
-const WEEKDAYS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+/*
+  Seven weekday names do not fit a 320-wide month grid: they ran into each other
+  («أربعاءخميسجمعةسبت»). Below 360 the columns carry the last letter, which is how
+  Arabic calendars abbreviate them; from 360 up the full name is shown.
+*/
+const WEEKDAYS: ReadonlyArray<{ full: string; short: string }> = [
+  { full: 'أحد', short: 'ح' },
+  { full: 'اثنين', short: 'ن' },
+  { full: 'ثلاثاء', short: 'ث' },
+  { full: 'أربعاء', short: 'ر' },
+  { full: 'خميس', short: 'خ' },
+  { full: 'جمعة', short: 'ج' },
+  { full: 'سبت', short: 'س' },
+];
 
 const shortDate = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
 
@@ -76,7 +89,7 @@ export function CalendarPage() {
           >
             <Icon name="back" size={17} />
           </button>
-          <span className="text-[13.5px] font-semibold">{monthLabel}</span>
+          <span className="text-[var(--text-base)] font-semibold">{monthLabel}</span>
           <button
             type="button"
             onClick={() => shiftMonth(1)}
@@ -87,10 +100,13 @@ export function CalendarPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-muted">
+        <div className="grid grid-cols-7 gap-1 text-center text-[var(--text-2xs)] font-medium text-muted">
           {WEEKDAYS.map((day) => (
-            <span key={day} className="py-1">
-              {day}
+            <span key={day.full} className="whitespace-nowrap py-1">
+              <span className="hidden min-[360px]:inline">{day.full}</span>
+              <span aria-hidden="true" className="min-[360px]:hidden">
+                {day.short}
+              </span>
             </span>
           ))}
         </div>
@@ -113,12 +129,12 @@ export function CalendarPage() {
             >
               {cell.date && (
                 <>
-                  <span className="num text-[12.5px] font-semibold leading-none">
+                  <span className="num text-[var(--text-sm)] font-semibold leading-none">
                     {toArabicDigits(cell.date.getDate())}
                   </span>
                   <span
                     className={
-                      'num mt-0.5 text-[9px] leading-none ' + (cell.isToday ? 'text-white/80' : 'text-muted')
+                      'num mt-0.5 text-[var(--text-2xs)] leading-none ' + (cell.isToday ? 'text-white/80' : 'text-muted')
                     }
                   >
                     {cell.hijriDay}
@@ -128,7 +144,7 @@ export function CalendarPage() {
             </button>
           ))}
         </div>
-        <p className="mt-2 text-[10.5px] text-muted">دوس على أي يوم تشوف مواقيته وحال الصلوات فيه.</p>
+        <p className="mt-2 text-[var(--text-2xs)] text-muted">دوس على أي يوم تشوف مواقيته وحال الصلوات فيه.</p>
       </Card>
 
       {monthOccasions.length > 0 && (
@@ -138,14 +154,14 @@ export function CalendarPage() {
             {monthOccasions.map((item) => (
               <div
                 key={item.id + item.date.toISOString()}
-                className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[12px]"
+                className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[var(--text-sm)]"
               >
                 <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold/70" />
                 <span className="flex-1">
                   {item.name} {item.note ? `(${item.note})` : ''}
                   {item.disputed && <span className="text-muted"> ({DISPUTED_LABEL})</span>}
                 </span>
-                <span className="num shrink-0 text-[11.5px] text-muted">
+                <span className="num shrink-0 text-[var(--text-xs)] text-muted">
                   {toArabicDigits(item.date.getDate())} {monthLabel.split(' ')[0]}
                 </span>
               </div>
@@ -158,18 +174,18 @@ export function CalendarPage() {
         <SectionTitle>الجاي</SectionTitle>
         <Card className="divide-y divide-line p-0">
           {upcoming.map((item) => (
-            <div key={item.id + item.date.toISOString()} className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[12.5px]">
+            <div key={item.id + item.date.toISOString()} className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[var(--text-sm)]">
               <span className="flex-1">
                 {item.name}
-                {item.disputed && <span className="text-[10.5px] text-muted"> ({DISPUTED_LABEL})</span>}
+                {item.disputed && <span className="text-[var(--text-2xs)] text-muted"> ({DISPUTED_LABEL})</span>}
               </span>
-              <span className="shrink-0 text-[11.5px] text-muted">
+              <span className="shrink-0 text-[var(--text-xs)] text-muted">
                 {item.daysAway === 0 ? 'النهارده' : `فاضل ${toArabicDigits(item.daysAway)} يوم`}
               </span>
             </div>
           ))}
         </Card>
-        <p className="px-1 pt-2 text-[10.5px] leading-relaxed text-muted">
+        <p className="px-1 pt-2 text-[var(--text-2xs)] leading-relaxed text-muted">
           التواريخ تقديرية على تقويم أم القرى؛ رمضان والعيدين بيتأكدوا برؤية الهلال، ودار الإفتاء المصرية
           ممكن تختلف يوم. تقدر تعدّل اليوم من الإعدادات. المناسبات اللي عليها «مختلف فيها» العلماء
           مختلفين في حكمها، والتطبيق بيعرض تاريخها بس.
@@ -180,17 +196,17 @@ export function CalendarPage() {
         <SectionTitle>صيام</SectionTitle>
         <Card className="divide-y divide-line p-0">
           {fasting.weekdays.map((item) => (
-            <div key={item.label + item.date.toISOString()} className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[12.5px]">
+            <div key={item.label + item.date.toISOString()} className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[var(--text-sm)]">
               <span className="flex-1">{item.label}</span>
-              <span className="num shrink-0 text-[11.5px] text-muted">
+              <span className="num shrink-0 text-[var(--text-xs)] text-muted">
                 {weekdayName(item.date)} · {shortDate.format(item.date)}
               </span>
             </div>
           ))}
           {fasting.whiteDays.slice(0, 1).map((item) => (
-            <div key={item.label} className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[12.5px]">
+            <div key={item.label} className="flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[var(--text-sm)]">
               <span className="flex-1">الأيام البيض</span>
-              <span className="num shrink-0 text-[11.5px] text-muted">
+              <span className="num shrink-0 text-[var(--text-xs)] text-muted">
                 {weekdayName(item.date)} · {shortDate.format(item.date)}
               </span>
             </div>
