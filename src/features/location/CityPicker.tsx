@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../../components/ui/Icon';
 import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
@@ -131,7 +132,13 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
-  return (
+  /**
+   * Rendered into document.body, not where it is written: the screen that opens
+   * it sits inside an animated wrapper, and an ancestor with a transform turns
+   * `fixed` into "fixed inside that box", which put this sheet thousands of
+   * pixels below the fold with only its dim backdrop on screen.
+   */
+  return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div
         className="max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-t-[22px] bg-card p-4 pb-6"
@@ -195,6 +202,7 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
