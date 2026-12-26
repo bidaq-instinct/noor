@@ -118,14 +118,14 @@ export function OasisPage() {
       <Card className="p-0">
         <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
           <div>
-            <p className="text-[13px] font-semibold">
+            <p className="text-[var(--text-sm)] font-semibold">
               {toArabicDigits(summary.goldenDays)} يوم ذهبي · {toArabicDigits(summary.drawn)} نبته
             </p>
-            <p className="mt-0.5 text-[10.5px] text-muted">{oasisNote(summary)}</p>
+            <p className="mt-0.5 text-[var(--text-2xs)] text-muted">{oasisNote(summary)}</p>
           </div>
           <Link
             to="/habits"
-            className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[11.5px] font-semibold text-accent"
+            className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[var(--text-xs)] font-semibold text-accent"
           >
             العادات
           </Link>
@@ -180,7 +180,7 @@ export function OasisPage() {
       </Card>
 
       <Card>
-        <p className="text-[11.5px] leading-relaxed text-muted">
+        <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           النبته بتكبر مع الوقت: نبتة صغيرة أول يوم، وبعدها أوراق، وبعد ٣ أسابيع بتزهّر. الواحة كلها من بيانات
           العادات والصلوات اللي على جهازك، ومفيش حاجة بتتحمّل من النت.
         </p>
