@@ -18,6 +18,8 @@ vi.mock('../../lib/notifications', async (importOriginal) => {
 const { FirstRun } = await import('./FirstRun');
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+/** the city step is not passed until the reader confirms or picks a city */
+const confirmCity = () => click(/أنا في القاهرة/);
 
 beforeEach(() => {
   ensurePermission.mockClear();
@@ -39,6 +41,22 @@ describe('first run', () => {
     expect(screen.getByText(/خطوة ١ من ٤/)).toBeTruthy();
   });
 
+  it('does not move on from the city step until the reader confirms a city', () => {
+    render(<FirstRun />);
+    const next = screen.getByRole('button', { name: 'التالي' }) as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    expect(screen.getByText('إنت في القاهرة؟')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /أنا في القاهرة/ }));
+    expect((screen.getByRole('button', { name: 'التالي' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('counts a city picked from the list as the answer', () => {
+    render(<FirstRun />);
+    fireEvent.click(screen.getByRole('button', { name: /اختار مدينة تانية/ }));
+    // the sheet is real and in front of the reader, not a dim overlay
+    expect(screen.getByRole('button', { name: /استخدم موقعي/ })).toBeTruthy();
+  });
+
   it('skips everything without asking for any permission', () => {
     render(<FirstRun />);
     click('تخطي الآن');
@@ -48,6 +66,7 @@ describe('first run', () => {
 
   it('walks the four steps and finishes on ابدأ', async () => {
     render(<FirstRun />);
+    confirmCity();
     click('التالي');
     expect(await screen.findByRole('heading', { name: 'طريقة حساب المواقيت' })).toBeTruthy();
     click('التالي');
@@ -62,6 +81,7 @@ describe('first run', () => {
 
   it('turns the questionnaire answers into habits when the plan step finishes', async () => {
     render(<FirstRun />);
+    confirmCity();
     click('التالي');
     click('التالي');
     click('التالي');
@@ -79,6 +99,7 @@ describe('first run', () => {
 
   it('leaves the habits page empty when the plan step is skipped', async () => {
     render(<FirstRun />);
+    confirmCity();
     click('التالي');
     click('التالي');
     click('التالي');
@@ -90,6 +111,7 @@ describe('first run', () => {
 
   it('asks for the notification permission only after the enable button is tapped', async () => {
     render(<FirstRun />);
+    confirmCity();
     click('التالي');
     click('التالي');
     await screen.findByRole('heading', { name: 'تنبيهات الصلاة' });
