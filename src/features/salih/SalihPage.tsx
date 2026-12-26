@@ -7,6 +7,7 @@ import { todayKey } from '../../app/store';
 import { HADITHS } from '../../lib/hadith';
 import { SALIH_THEMES, themeById, themeOfDay, verseLabel, type SalihTheme } from '../../lib/salih';
 import { useQuran } from '../quran/useQuran';
+import { displayAyahText } from '../../lib/quranText';
 
 /**
  * صالح — وضع التأمّل. One theme at a time: a verse from the app's own Qur'an
@@ -25,10 +26,17 @@ export function SalihPage() {
     if (!theme.verse || !data) return null;
     const surah = data.surahs.find((s) => s.n === theme.verse!.surah);
     if (!surah) return null;
-    const to = theme.verse.to ?? theme.verse.from;
-    const ayahs = surah.ayahs.slice(theme.verse.from - 1, to);
+    const from = theme.verse.from;
+    const to = theme.verse.to ?? from;
+    const ayahs = surah.ayahs.slice(from - 1, to);
     if (!ayahs.length) return null;
-    return { name: surah.name, label: verseLabel(theme.verse, surah.name), text: ayahs.join(' ﴿ ') };
+    return {
+      name: surah.name,
+      label: verseLabel(theme.verse, surah.name),
+      text: ayahs
+        .map((text, i) => displayAyahText(surah.n, from + i, text))
+        .join(' ﴿ '),
+    };
   }, [theme, data]);
 
   const hadith = theme.hadithId ? HADITHS.find((h) => h.id === theme.hadithId) : undefined;

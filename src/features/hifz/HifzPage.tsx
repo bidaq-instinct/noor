@@ -7,6 +7,7 @@ import { todayKey, useSettings } from '../../app/store';
 import { dueReviews, hifzSummary, planLabel, todayNew, type HifzPlan } from '../../lib/hifz';
 import { useQuran } from '../quran/useQuran';
 import { useSurahAudio } from '../audio/useSurahAudio';
+import { displayAyahText } from '../../lib/quranText';
 
 /**
  * وضع الحفظ: a plan of a few ayahs a day, each new ayah coming back for review
@@ -30,7 +31,8 @@ export function HifzPage() {
   const plan = hifz.plan;
   const ayahCount = quran?.surahs[(plan?.surah ?? surah) - 1]?.ayahs.length ?? 0;
   const audio = useSurahAudio(plan?.surah ?? surah, ayahCount || 1);
-  const ayahText = (s: number, a: number) => quran?.surahs[s - 1]?.ayahs[a - 1] ?? '';
+  const ayahText = (s: number, a: number) =>
+    displayAyahText(s, a, quran?.surahs[s - 1]?.ayahs[a - 1] ?? '');
   const surahName = (s: number) => quran?.surahs[s - 1]?.name ?? `سورة ${s}`;
 
   if (!quran) return <p className="p-4 text-center text-muted">بتحمّل…</p>;

@@ -1,0 +1,16 @@
+Tanzil Quran Text (Uthmani)
+Copyright (C) 2007-2021 Tanzil Project
+License: Creative Commons Attribution 3.0
+
+This copy of the Qur'an text is produced and maintained by the Tanzil Project.
+You may copy and distribute this text verbatim. You may not modify or use this
+text for any commercial purpose without a prior written permission from the
+Tanzil Project. CHANGING IT IS NOT ALLOWED.
+
+Source: https://tanzil.net  (https://tanzil.net/docs/text_license)
+Edition: Uthmani, version 1.1 (February 2021), marks/sajdah/rub/alef/tatweel as published.
+File: quran.json is generated from the downloaded edition by scripts/fetch-quran-tanzil.mjs
+      and scripts/build-quran.mjs; the SHA-256 of the downloaded file is recorded in
+      scripts/fetch-quran-tanzil.mjs.
+
+Attribution shown in the app: "نص القرآن: مشروع تنزيل (Tanzil.net) — رخصة CC BY 3.0".

@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { normalizeArabic, queryWords } from '../lib/arabic';
 import type { QuranData, SearchHit } from '../types';
+import { displayAyahText } from '../lib/quranText';
 
 interface IndexEntry {
   surah: number;
@@ -22,11 +23,14 @@ self.addEventListener('message', (event: MessageEvent) => {
     index = [];
     for (const surah of message.data.surahs) {
       for (let i = 0; i < surah.ayahs.length; i++) {
+        // the basmala is drawn as its own header on the reading screens, so it is
+        // not part of the ayah a search result shows or matches
+        const shown = displayAyahText(surah.n, i + 1, surah.ayahs[i]);
         index.push({
           surah: surah.n,
           ayah: i + 1,
-          text: surah.ayahs[i],
-          norm: normalizeArabic(surah.ayahs[i]),
+          text: shown,
+          norm: normalizeArabic(shown),
         });
       }
     }

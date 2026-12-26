@@ -66,8 +66,9 @@ const write = (file, data) => fs.writeFileSync(file, typeof data === 'string' ||
 const quranRaw = gunzipJson('GZ_QURAN'); // { s: [[name, type, [ayahs]]] }
 const typeMap = { Meccan: 'مكية', Medinan: 'مدنية' };
 
-// Some surahs carry the basmala inside ayah 1 in the source data; the app draws
-// it as a separate header, so strip it there (surah 1 and 9 are untouched).
+// The basmala stays in storage: the canonical edition prints it at the head of
+// ayah 1, so it is copied verbatim here too and the screens drop it for display
+// (src/lib/quranText.ts). This function is kept only for the older data path.
 const NORM_STRIP = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
 function stripBasmalaPrefix(raw) {
   let norm = '';
@@ -96,7 +97,7 @@ const surahs = quranRaw.s.map(([name, type, ayahs], idx) => ({
   n: idx + 1,
   name,
   type: typeMap[type] ?? type,
-  ayahs: idx === 0 ? ayahs : [stripBasmalaPrefix(ayahs[0]), ...ayahs.slice(1)],
+  ayahs,
 }));
 let ayahTotal = 0;
 surahs.forEach((s) => (ayahTotal += s.ayahs.length));

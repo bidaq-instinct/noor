@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
 import { useQuran } from './useQuran';
+import { displayAyahText } from '../../lib/quranText';
 
 export function BookmarksPage() {
   const { data } = useQuran();
@@ -46,7 +47,7 @@ export function BookmarksPage() {
               className="rounded-[var(--radius-lg)] border border-line bg-card p-3.5 shadow-[var(--shadow-1)]"
             >
               <p className="line-clamp-3 text-[var(--text-base)] leading-[2.05]">
-                {surah?.ayahs[bookmark.ayah - 1] ?? ''}
+                {displayAyahText(bookmark.surah, bookmark.ayah, surah?.ayahs[bookmark.ayah - 1] ?? '')}
               </p>
               <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2">
                 <Link
