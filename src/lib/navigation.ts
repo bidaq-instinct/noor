@@ -45,5 +45,20 @@ export const HOME_MORE: NavItem[] = [
   { to: '/settings', label: 'الإعدادات', icon: 'settings', hint: 'الحساب والإشعارات' },
 ];
 
+/**
+ * The home screen's one list, grouped by what the reader came to do.
+ *
+ * Nothing here repeats a bottom-bar destination: the bar is always on screen,
+ * so a second tile for الأذكار or القبلة is noise (audit N-32). الواحة is
+ * reachable at /oasis and is deliberately in no group: it stays unadvertised
+ * as its own destination (audit N-36).
+ */
+export const HOME_GROUPS: { title: string; to: string[] }[] = [
+  { title: 'عبادة', to: ['/dua', '/tasbih', '/asmas'] },
+  { title: 'متابعة', to: ['/habits', '/analysis', '/stats', '/tawba'] },
+  { title: 'المصحف', to: ['/bookmarks', '/hifz', '/downloads'] },
+  { title: 'أخرى', to: ['/calendar', '/times', '/salih', '/mosques'] },
+];
+
 /** Every destination the app can reach from the home screen. */
 export const HOME_ALL: NavItem[] = [...HOME_PRIMARY, ...HOME_MORE];
