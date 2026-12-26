@@ -119,7 +119,7 @@ export function AnalysisPage() {
                   });
                 }}
                 className={
-                  'num grid h-9 flex-1 place-items-center rounded-[9px] border text-[11px] ' +
+                  'num grid h-11 flex-1 place-items-center rounded-[9px] border text-[11px] ' +
                   (confirmDay === day && !protectedDay ? 'border-accent bg-accent-soft font-bold text-accent ' : '') +
                   (protectedDay
                     ? 'border-gold bg-gold/20 font-bold text-gold-ink'
@@ -152,7 +152,7 @@ export function AnalysisPage() {
               <tr className="text-[10px] text-muted">
                 <th className="text-start font-medium">العادة</th>
                 <th className="font-medium">٧ أيام</th>
-                <th className="font-medium">٣٠ يوم</th>
+                <th className="font-medium">نسبة ٣٠ يوم</th>
                 <th className="font-medium">السلسلة</th>
                 <th className="font-medium">أطول</th>
               </tr>
