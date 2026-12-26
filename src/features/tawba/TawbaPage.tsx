@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -23,8 +24,20 @@ export function TawbaPage() {
   const toggleSunnah = useSettings((s) => s.toggleSunnah);
 
   const today = todayKey();
+  // a question carried in from another screen (صالح's reflection prompt) opens
+  // the composer with it already in the field, so he answers it instead of
+  // landing at the top of the page and looking for the box
+  const [params] = useSearchParams();
+  const draft = params.get('draft') ?? '';
   const [prompt, setPrompt] = useState(TAWBA_PROMPTS[0].id);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(draft);
+  const composer = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!draft) return;
+    setText(draft);
+    composer.current?.scrollIntoView?.({ block: 'center' });
+  }, [draft]);
 
   const counts = useMemo(() => moodCounts(tawba), [tawba]);
   const streak = useMemo(() => moodStreak(tawba, today), [tawba, today]);
@@ -124,6 +137,7 @@ export function TawbaPage() {
       </Card>
 
       <SectionTitle>خواطر</SectionTitle>
+      <div ref={composer}>
       <Card>
         <div className="flex flex-wrap gap-1.5">
           {TAWBA_PROMPTS.map((item) => (
@@ -147,6 +161,7 @@ export function TawbaPage() {
           placeholder={activePrompt.hint}
           aria-label="خاطرة"
           rows={3}
+          autoFocus={Boolean(draft)}
           maxLength={600}
           className="mt-2 w-full resize-none rounded-[12px] border border-line bg-bg px-3 py-2 text-[12.5px] leading-relaxed"
         />
@@ -162,6 +177,7 @@ export function TawbaPage() {
           </button>
         </div>
       </Card>
+      </div>
 
       {recent.length > 0 && (
         <Card className="p-0">
