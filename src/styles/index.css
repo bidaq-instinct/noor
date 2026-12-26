@@ -26,6 +26,8 @@
   --hero-from: #0c6a5f;
   --hero-to: #084b43;
   --gold: #a17a3f;
+  /* gold used as text: darker than the ornament gold so small text clears AA on paper */
+  --gold-ink: #7a5a24;
   --danger: #a83232;
   --danger-soft: #f8ebea;
 
@@ -71,6 +73,7 @@
   --hero-from: #0d5a52;
   --hero-to: #093b36;
   --gold: #cfa76d;
+  --gold-ink: #e6c087;
   --danger: #f08585;
   --danger-soft: #35201f;
 
@@ -92,6 +95,7 @@
   --color-hero-from: var(--hero-from);
   --color-hero-to: var(--hero-to);
   --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
