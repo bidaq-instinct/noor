@@ -123,14 +123,14 @@ export function MosquesPage() {
                 href={mapsUrl(mosque)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] bg-accent px-3 text-[12px] font-semibold text-white"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-accent px-3 text-[12px] font-semibold text-white"
               >
                 <Icon name="pin" size={13} />
                 الخريطة
               </a>
               <a
                 href={geoUrl(mosque)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[12px] text-muted"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[12px] text-muted"
               >
                 <Icon name="compass" size={13} />
                 تطبيق الخرايط
