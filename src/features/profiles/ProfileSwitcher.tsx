@@ -39,7 +39,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted"
           >
             <Icon name="close" size={14} />
           </button>
@@ -111,7 +111,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         type="button"
                         aria-label={`امسح ${profile.name}`}
                         onClick={() => setConfirming(confirming === profile.id ? null : profile.id)}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] border border-danger/50 text-danger"
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-danger/50 text-danger"
                       >
                         <Icon name="trash" size={13} />
                       </button>
