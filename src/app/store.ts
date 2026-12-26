@@ -13,6 +13,7 @@ import {
   type HifzPlan,
   type HifzState,
 } from '../lib/hifz';
+import { protectDay, unprotectDay, type SabrDays } from '../lib/sabrDay';
 import {
   EMPTY_HABITS,
   EMPTY_HABIT_LOG,
@@ -110,6 +111,10 @@ interface SettingsState {
   moveHabit: (id: string, dir: -1 | 1) => void;
   /** taps a cell through empty -> done -> skipped -> empty */
   cycleHabit: (day: string, id: string) => void;
+  /** Sabr Day: one protected day per month, neutral for the streaks */
+  sabrDays: SabrDays;
+  protectSabrDay: (day: string) => void;
+  clearSabrDay: (day: string) => void;
   custom: CustomDhikr[];
   tasbih: TasbihState;
   reciter: string;
@@ -173,6 +178,7 @@ export const DATA_DEFAULTS = {
   prayerLog: EMPTY_PRAYER_LOG,
   habits: EMPTY_HABITS,
   habitLog: EMPTY_HABIT_LOG,
+  sabrDays: [] as SabrDays,
   hifz: EMPTY_HIFZ,
   custom: [] as CustomDhikr[],
   tasbih: { count: 0, total: 0, target: 33, day: todayKey() } as TasbihState,
@@ -338,6 +344,8 @@ export const useSettings = create<SettingsState>()(
         set((state) => ({
           habitLog: setHabitMark(state.habitLog, day, id, nextMark(markOf(state.habitLog, day, id))),
         })),
+      protectSabrDay: (day) => set((state) => ({ sabrDays: protectDay(state.sabrDays, day) })),
+      clearSabrDay: (day) => set((state) => ({ sabrDays: unprotectDay(state.sabrDays, day) })),
       toggleFavorite: (id) =>
         set((state) => ({
           favorites: state.favorites.includes(id)
