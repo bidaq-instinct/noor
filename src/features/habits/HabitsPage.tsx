@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
@@ -6,6 +6,12 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { toArabicDigits } from '../../lib/format';
 import { flameFor } from '../../lib/flame';
 import { Flame } from '../../components/ui/Flame';
+import {
+  parseReminderInput,
+  reminderInputValue,
+  reminderLabel,
+  syncHabitReminders,
+} from '../../lib/habitReminders';
 import { addDaysToKey } from '../../lib/dayKey';
 import { todayKey, useSettings } from '../../app/store';
 import {
@@ -56,6 +62,9 @@ export function HabitsPage() {
   const removeHabit = useSettings((s) => s.removeHabit);
   const moveHabit = useSettings((s) => s.moveHabit);
   const sabrDays = useSettings((s) => s.sabrDays);
+  const habitReminderOn = useSettings((s) => s.habitReminderOn);
+  const setHabitReminderOn = useSettings((s) => s.setHabitReminderOn);
+  const setHabitReminder = useSettings((s) => s.setHabitReminder);
 
   const today = todayKey();
   const [weekOffset, setWeekOffset] = useState(0);
@@ -71,6 +80,13 @@ export function HabitsPage() {
     [habits, habitLog, prayerLog, month, today],
   );
   const rows = activeHabits(habits);
+
+  // replan the phone's habit reminders whenever a time or the switch changes
+  useEffect(() => {
+    syncHabitReminders(habits, habitReminderOn).catch(() => undefined);
+  }, [habits, habitReminderOn]);
+
+  const editingHabit = rows.find((h) => h.id === editing);
 
   const submit = () => {
     if (!name.trim()) return;
@@ -189,6 +205,11 @@ export function HabitsPage() {
                         className="flex w-full items-center gap-1 text-start"
                       >
                         <span className="truncate text-[12px] font-semibold">{habit.name}</span>
+                        {habit.reminder && (
+                          <span className="num shrink-0 text-[9.5px] text-muted">
+                            {reminderLabel(habit.reminder)}
+                          </span>
+                        )}
                         {streak > 0 && (
                           <span
                             className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold"
@@ -281,6 +302,26 @@ export function HabitsPage() {
                 <Icon name="trash" size={13} />
               </button>
             </div>
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-[11.5px] text-muted">تذكير يومي</span>
+              <input
+                type="time"
+                aria-label="وقت تذكير العادة"
+                value={editingHabit?.reminder ? reminderInputValue(editingHabit.reminder) : ''}
+                onChange={(e) => {
+                  const time = parseReminderInput(e.target.value);
+                  if (editing) setHabitReminder(editing, time ?? null);
+                }}
+                className="num rounded-[10px] border border-line bg-bg px-2 py-1 text-[12px]"
+              />
+              <button
+                type="button"
+                onClick={() => editing && setHabitReminder(editing, null)}
+                className="text-[11px] text-muted underline"
+              >
+                مسح
+              </button>
+            </div>
           </div>
         )}
       </Card>
@@ -326,6 +367,33 @@ export function HabitsPage() {
         <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
           دوسة على الخانة: ✓ تم · دوسة تانية: ✕ استراحة (السلسلة بتفضل) · دوسة تالتة: فاضي
         </p>
+
+        <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5">
+          <div className="min-w-0 pe-2">
+            <p className="text-[12.5px] font-semibold">تذكير العادات</p>
+            <p className="mt-0.5 text-[10.5px] text-muted">
+              إشعار يومي في الوقت اللي تختاره لكل عادة — من غير إنترنت
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={habitReminderOn}
+            aria-label="تذكير العادات"
+            onClick={() => setHabitReminderOn(!habitReminderOn)}
+            className={
+              'relative h-6 w-11 shrink-0 rounded-full border transition-colors ' +
+              (habitReminderOn ? 'border-accent bg-accent' : 'border-line bg-surface-2')
+            }
+          >
+            <span
+              className={
+                'absolute top-0.5 h-[18px] w-[18px] rounded-full bg-white transition-all ' +
+                (habitReminderOn ? 'start-0.5' : 'end-0.5')
+              }
+            />
+          </button>
+        </div>
       </Card>
     </div>
   );

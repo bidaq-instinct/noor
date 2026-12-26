@@ -16,10 +16,12 @@ export const STORE_KEY = 'noor-settings';
  * an older payload starts with no habits and no marks, nothing else changes.
  * 10 -> 11 added sabrDays (Sabr Day, one protected day a month); an older
  * payload starts with none protected and every streak is unchanged.
+ * 11 -> 12 added habitReminderOn (the habit reminder switch); an older payload
+ * starts with it off, and habits carry their own optional reminder time.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
  */
-export const STORE_VERSION = 11;
+export const STORE_VERSION = 12;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';

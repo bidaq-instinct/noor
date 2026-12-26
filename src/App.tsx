@@ -4,11 +4,12 @@ import { AppShell } from './components/layout/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './features/home/HomePage';
 import { QuranPage } from './features/quran/QuranPage';
-import { useSettings } from './app/store';
+import { todayKey, useSettings } from './app/store';
 import { resync } from './features/settings/NotificationsSection';
 import { isNative } from './lib/notifications';
 import { destPath, parseNotifDest } from './lib/notifDest';
 import { pushPrayerWidget } from './lib/prayerWidget';
+import { pushHabitWidget } from './lib/habitWidget';
 import { FirstRun } from './features/onboarding/FirstRun';
 
 const MushafPage = lazy(() => import('./features/quran/MushafPage').then((m) => ({ default: m.MushafPage })));
@@ -51,11 +52,15 @@ function useNotificationSync() {
   const adjustments = useSettings((s) => s.adjustments);
   const hijriOffset = useSettings((s) => s.hijriOffset);
   const notif = useSettings((s) => s.notif);
+  const habits = useSettings((s) => s.habits);
+  const habitLog = useSettings((s) => s.habitLog);
+  const prayerLog = useSettings((s) => s.prayerLog);
   useEffect(() => {
     resync().catch(() => undefined);
     // keep the home-screen widget fed with the same locally computed times
     pushPrayerWidget(city, { method, madhab, adjustments }).catch(() => undefined);
-  }, [city, method, madhab, adjustments, hijriOffset, notif]);
+    pushHabitWidget(habits, habitLog, prayerLog, todayKey()).catch(() => undefined);
+  }, [city, method, madhab, adjustments, hijriOffset, notif, habits, habitLog, prayerLog]);
   // Re-plan when the app comes back to the foreground (extends the 30-day window and picks up a
   // changed exact-alarm permission). Unchanged items are skipped inside the sync.
   useEffect(() => {

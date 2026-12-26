@@ -39,6 +39,31 @@ public class NoorWidgetPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /**
+     * Today's habits, the golden day and the streak, computed in the web layer
+     * from the habit log. Stored next to the prayer schedule and drawn by the
+     * habit widget; nothing here writes app data.
+     */
+    @PluginMethod
+    public void updateHabits(PluginCall call) {
+        String payload = call.getString("payload");
+        if (payload == null) {
+            call.reject("payload is required");
+            return;
+        }
+        Context context = getContext();
+        context
+            .getSharedPreferences(HabitsWidgetProvider.PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(HabitsWidgetProvider.KEY_HABITS, payload)
+            .putLong(HabitsWidgetProvider.KEY_HABITS_AT, System.currentTimeMillis())
+            .apply();
+        HabitsWidgetProvider.renderAll(context);
+        JSObject result = new JSObject();
+        result.put("ok", true);
+        call.resolve(result);
+    }
+
     @PluginMethod
     public void clear(PluginCall call) {
         Context context = getContext();
