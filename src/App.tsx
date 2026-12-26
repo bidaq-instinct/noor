@@ -27,6 +27,7 @@ const StatsPage = lazy(() => import('./features/stats/StatsPage').then((m) => ({
 const HabitsPage = lazy(() => import('./features/habits/HabitsPage').then((m) => ({ default: m.HabitsPage })));
 const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
 const TawbaPage = lazy(() => import('./features/tawba/TawbaPage').then((m) => ({ default: m.TawbaPage })));
+const DuaPage = lazy(() => import('./features/dua/DuaPage').then((m) => ({ default: m.DuaPage })));
 const HifzPage = lazy(() => import('./features/hifz/HifzPage').then((m) => ({ default: m.HifzPage })));
 const AsmasPage = lazy(() => import('./features/asmas/AsmasPage').then((m) => ({ default: m.AsmasPage })));
 
@@ -137,6 +138,7 @@ export default function App() {
         <Route path="habits" element={<HabitsPage />} />
         <Route path="analysis" element={<AnalysisPage />} />
         <Route path="tawba" element={<TawbaPage />} />
+        <Route path="dua" element={<DuaPage />} />
         <Route path="stats" element={<StatsPage />} />
         <Route path="hifz" element={<HifzPage />} />
         <Route path="asmas" element={<AsmasPage />} />
