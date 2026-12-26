@@ -125,10 +125,21 @@ export function prayersDone(prayerLog: PrayerLog, day: string): boolean {
  * count runs from yesterday, so the number does not fall to zero every morning.
  * A skipped day is neutral: it keeps the chain and does not extend it.
  */
-export function habitStreak(log: HabitLog, id: string, today: string): number {
+export function habitStreak(
+  log: HabitLog,
+  id: string,
+  today: string,
+  protectedDays: string[] = [],
+): number {
   let streak = 0;
-  let day = markOf(log, today, id) === 'done' ? today : addDaysToKey(today, -1);
+  const startDone = markOf(log, today, id) === 'done' || protectedDays.includes(today);
+  let day = startDone ? today : addDaysToKey(today, -1);
   for (let guard = 0; guard < 3660; guard++) {
+    // a Sabr Day is neutral: the chain survives it and does not grow on it
+    if (protectedDays.includes(day)) {
+      day = addDaysToKey(day, -1);
+      continue;
+    }
     const mark = markOf(log, day, id);
     if (mark === 'skipped') {
       day = addDaysToKey(day, -1);
@@ -151,10 +162,21 @@ export function goldenDay(habits: Habit[], log: HabitLog, prayerLog: PrayerLog, 
 }
 
 /** Consecutive golden days, with today allowed to still be in progress. */
-export function goldenStreak(habits: Habit[], log: HabitLog, prayerLog: PrayerLog, today: string): number {
+export function goldenStreak(
+  habits: Habit[],
+  log: HabitLog,
+  prayerLog: PrayerLog,
+  today: string,
+  protectedDays: string[] = [],
+): number {
   let streak = 0;
-  let day = goldenDay(habits, log, prayerLog, today) ? today : addDaysToKey(today, -1);
+  const startGolden = goldenDay(habits, log, prayerLog, today) || protectedDays.includes(today);
+  let day = startGolden ? today : addDaysToKey(today, -1);
   for (let guard = 0; guard < 3660; guard++) {
+    if (protectedDays.includes(day)) {
+      day = addDaysToKey(day, -1);
+      continue;
+    }
     if (!goldenDay(habits, log, prayerLog, day)) break;
     streak++;
     day = addDaysToKey(day, -1);
