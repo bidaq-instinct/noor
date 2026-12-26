@@ -22,6 +22,7 @@ import { TafsirSheet } from '../tafsir/TafsirSheet';
 import { useShareImage } from '../share/ShareImage';
 import { useSurahAudio } from '../audio/useSurahAudio';
 import { AudioBar } from '../audio/AudioBar';
+import { displayAyahText } from '../../lib/quranText';
 
 const LONG_PRESS_MS = 450;
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
@@ -118,7 +119,8 @@ export function MushafPage() {
     }
   };
 
-  const ayahText = (surah: number, ayah: number) => quran?.surahs[surah - 1]?.ayahs[ayah - 1] ?? '';
+  const ayahText = (surah: number, ayah: number) =>
+    displayAyahText(surah, ayah, quran?.surahs[surah - 1]?.ayahs[ayah - 1] ?? '');
   const surahName = (surah: number) => quran?.surahs[surah - 1]?.name ?? '';
 
   if (error) return <p className="p-4 text-center text-danger">{error}</p>;
