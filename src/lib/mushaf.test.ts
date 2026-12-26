@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { displayAyahText } from './quranText';
 import { readFileSync } from 'node:fs';
 import {
   ayahsOnPage,
@@ -66,7 +67,8 @@ describe('mushaf layout', () => {
     for (const surah of quran.surahs) {
       surah.ayahs.forEach((text, i) => {
         const key = `${surah.n}:${i + 1}`;
-        if (norm(layout.get(key) ?? '') !== norm(text)) diffs.push(key);
+        // the page prints the basmala on its own line, so compare the ayah as it is drawn
+        if (norm(layout.get(key) ?? '') !== norm(displayAyahText(surah.n, i + 1, text))) diffs.push(key);
       });
     }
     expect(diffs).toEqual([]);
