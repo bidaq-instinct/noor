@@ -72,6 +72,8 @@ export function widgetCountdown(remainingMs: number): string {
 
 interface NoorWidgetPlugin {
   update(options: { prayers: string }): Promise<{ ok: boolean }>;
+  /** today's habits, the golden day and the streak, for the habit widget */
+  updateHabits(options: { payload: string }): Promise<{ ok: boolean }>;
   clear(): Promise<void>;
 }
 
