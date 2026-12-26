@@ -45,3 +45,12 @@ describe('design system invariants', () => {
     expect(html).toMatch(/<html[^>]*lang="ar"/);
   });
 });
+
+describe('text-safe gold', () => {
+  it('defines a darker gold for text in both themes, and exposes it as a colour', () => {
+    const light = css.split('--gold-ink:')[1]?.slice(0, 20) ?? '';
+    expect(light.trim().length).toBeGreaterThan(0);
+    expect(css.match(/--gold-ink:/g)?.length).toBe(2);
+    expect(css).toContain('--color-gold-ink: var(--gold-ink)');
+  });
+});
