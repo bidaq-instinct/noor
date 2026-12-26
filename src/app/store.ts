@@ -16,6 +16,7 @@ import {
 import { protectDay, unprotectDay, type SabrDays } from '../lib/sabrDay';
 import { EMPTY_TAWBA, addEntry, removeEntry, setMood, type Mood, type TawbaState } from '../lib/tawba';
 import { EMPTY_SUNAN_LOG, toggleSunnah, type SunanLog } from '../lib/sunan';
+import { type BeadHistory } from '../lib/tasbihGoal';
 import {
   EMPTY_HABITS,
   EMPTY_HABIT_LOG,
@@ -51,6 +52,8 @@ interface TasbihState {
   total: number;
   target: number;
   day: string;
+  /** beads per local day, so the goal can grow from what was actually counted */
+  history: BeadHistory;
 }
 
 export interface Khatma {
@@ -199,7 +202,7 @@ export const DATA_DEFAULTS = {
   habitReminderOn: false,
   hifz: EMPTY_HIFZ,
   custom: [] as CustomDhikr[],
-  tasbih: { count: 0, total: 0, target: 33, day: todayKey() } as TasbihState,
+  tasbih: { count: 0, total: 0, target: 33, day: todayKey(), history: {} } as TasbihState,
   reciter: DEFAULT_RECITER,
   repeat: 1,
   downloaded: {} as Record<string, number>,
@@ -397,8 +400,9 @@ export const useSettings = create<SettingsState>()(
         set((state) => {
           const day = todayKey();
           const base = state.tasbih.day === day ? state.tasbih : { ...state.tasbih, count: 0, day };
+          const history = { ...(base.history ?? {}), [day]: ((base.history ?? {})[day] ?? 0) + 1 };
           return {
-            tasbih: { ...base, count: base.count + 1, total: base.total + 1, day },
+            tasbih: { ...base, count: base.count + 1, total: base.total + 1, day, history },
           };
         }),
       resetTasbih: () => set((state) => ({ tasbih: { ...state.tasbih, count: 0 } })),

@@ -1,10 +1,24 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { ChoiceGroup } from '../../components/ui/Choice';
 import { toArabicDigits } from '../../lib/format';
-import { useSettings } from '../../app/store';
+import { todayKey, useSettings } from '../../app/store';
+import { useNow } from '../../hooks/useNow';
+import { goalFor, goalNote } from '../../lib/tasbihGoal';
+import {
+  EMPTY_SESSION,
+  SESSION_LENGTHS,
+  countSessionBead,
+  formatSession,
+  remainingMs,
+  sessionFinished,
+  sessionProgress,
+  startSession,
+  type SessionMinutes,
+  type SessionState,
+} from '../../lib/tasbihSession';
 
 const TARGETS = [33, 99, 100, 1000];
 
@@ -14,6 +28,14 @@ export function TasbihPage() {
   const resetTasbih = useSettings((s) => s.resetTasbih);
   const setTasbihTarget = useSettings((s) => s.setTasbihTarget);
 
+  const nowDate = useNow(1000);
+  const now = nowDate.getTime();
+  const [session, setSession] = useState<SessionState>(EMPTY_SESSION);
+  const today = todayKey();
+  const goal = useMemo(() => goalFor(tasbih.history ?? {}, today, tasbih.target), [tasbih.history, today, tasbih.target]);
+  const goalProgress = Math.min(1, tasbih.count / Math.max(1, goal.goal));
+  const sessionLeft = remainingMs(session, now);
+  const sessionOver = sessionFinished(session, now);
   const rounds = useMemo(() => Math.floor(tasbih.count / tasbih.target), [tasbih.count, tasbih.target]);
   const progress = useMemo(
     () => Math.min(1, (tasbih.count % tasbih.target) / tasbih.target || (tasbih.count > 0 ? 1 : 0)),
@@ -22,7 +44,12 @@ export function TasbihPage() {
 
   const tap = () => {
     countTasbih();
+    if (session.startedAt) setSession((current) => countSessionBead(current));
     if (navigator.vibrate && (tasbih.count + 1) % tasbih.target === 0) navigator.vibrate(30);
+  };
+
+  const chooseSession = (minutes: SessionMinutes) => {
+    setSession(minutes > 0 ? startSession(minutes, Date.now()) : EMPTY_SESSION);
   };
 
   return (
@@ -77,6 +104,19 @@ export function TasbihPage() {
           {rounds > 0 ? `خلّصت ${toArabicDigits(rounds)} دورة · ` : ''}دوس في أي مكان في الدايرة
         </p>
 
+        <div className="mt-2.5 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11.5px] font-semibold">هدف النهارده</p>
+            <p className="num text-[12px] text-accent">
+              {toArabicDigits(tasbih.count)} / {toArabicDigits(goal.goal)}
+            </p>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/60">
+            <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(goalProgress * 100)}%` }} />
+          </div>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">{goalNote(goal)}</p>
+        </div>
+
         <div className="mt-4">
           <ChoiceGroup
             columns={4}
@@ -85,6 +125,59 @@ export function TasbihPage() {
             options={TARGETS.map((target) => ({ id: target, label: toArabicDigits(target) }))}
             onChange={setTasbihTarget}
           />
+        </div>
+
+        <div className="mt-3 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11.5px] font-semibold">جلسة</p>
+            {session.startedAt > 0 && session.minutes > 0 && (
+              <p className={'num text-[12px] ' + (sessionOver ? 'text-gold' : 'text-accent')}>
+                {sessionOver ? 'خلصت الجلسة' : formatSession(sessionLeft)}
+              </p>
+            )}
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {SESSION_LENGTHS.map((minutes) => (
+              <button
+                key={minutes}
+                type="button"
+                aria-pressed={session.minutes === minutes && session.startedAt > 0}
+                onClick={() => chooseSession(minutes)}
+                className={
+                  'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+                  (session.minutes === minutes && session.startedAt > 0
+                    ? 'border-accent bg-accent-soft font-semibold text-accent'
+                    : 'border-line text-muted')
+                }
+              >
+                {toArabicDigits(minutes)} د
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={session.startedAt > 0 && session.minutes === 0}
+              onClick={() => chooseSession(0)}
+              className={
+                'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+                (session.startedAt > 0 && session.minutes === 0
+                  ? 'border-accent bg-accent-soft font-semibold text-accent'
+                  : 'border-line text-muted')
+              }
+            >
+              بلا وقت
+            </button>
+          </div>
+          {session.startedAt > 0 && (
+            <div className="mt-2 flex items-center justify-between">
+              <p className="text-[10.5px] text-muted">
+                في الجلسة: {toArabicDigits(session.beads)} تسبيحة
+                {session.minutes > 0 ? ` · ${toArabicDigits(Math.round(sessionProgress(session, now) * 100))}٪` : ''}
+              </p>
+              <button type="button" onClick={() => setSession(EMPTY_SESSION)} className="text-[11px] text-muted underline">
+                اقفل الجلسة
+              </button>
+            </div>
+          )}
         </div>
 
         <button
