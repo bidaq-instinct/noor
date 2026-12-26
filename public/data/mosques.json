@@ -1,0 +1,134 @@
+{
+ "source": "OpenStreetMap (Nominatim, amenity=place_of_worship, Egypt)",
+ "checkedAt": "2026-12-26",
+ "mosques": [
+  {
+   "id": "azhar",
+   "name": "الجامع الأزهر",
+   "city": "القاهرة",
+   "lat": 30.0457539,
+   "lng": 31.2626775,
+   "address": "El Azhar Mosque, El-Ghuriyya, Cairo"
+  },
+  {
+   "id": "hussein",
+   "name": "مسجد الحسين",
+   "city": "القاهرة",
+   "lat": 30.0478587,
+   "lng": 31.2632214,
+   "address": "Hussein Mosque, Islamic Cairo, Cairo"
+  },
+  {
+   "id": "sultan-hassan",
+   "name": "مسجد السلطان حسن",
+   "city": "القاهرة",
+   "lat": 30.0324087,
+   "lng": 31.2562365,
+   "address": "Sultan Hassan Mosque, El-Darb El-Ahmar, Cairo"
+  },
+  {
+   "id": "muhammad-ali",
+   "name": "مسجد محمد علي بالقلعة",
+   "city": "القاهرة",
+   "lat": 30.0290702,
+   "lng": 31.2598278,
+   "address": "Mosque of Muhammad Ali, El Giyushi, Cairo"
+  },
+  {
+   "id": "hakim",
+   "name": "مسجد الحاكم بأمر الله",
+   "city": "القاهرة",
+   "lat": 30.0545103,
+   "lng": 31.2643423,
+   "address": "Mosque Al Hakim Bi Amr Allah, El-Gamaliyya, Cairo"
+  },
+  {
+   "id": "rifai",
+   "name": "مسجد الرفاعي",
+   "city": "القاهرة",
+   "lat": 30.0328402,
+   "lng": 31.2570977,
+   "address": "Al-Rifa'i Mosque, El Giyushi, Cairo"
+  },
+  {
+   "id": "fath",
+   "name": "مسجد الفتح",
+   "city": "القاهرة",
+   "lat": 30.0598295,
+   "lng": 31.2461385,
+   "address": "Al Fath Mosque, Al-Azbakeya, Cairo"
+  },
+  {
+   "id": "noor",
+   "name": "مسجد النور",
+   "city": "القاهرة",
+   "lat": 30.0501206,
+   "lng": 31.3854326,
+   "address": "Al-Noor Mosque, Nasr City, Cairo"
+  },
+  {
+   "id": "rahma",
+   "name": "مسجد الرحمة",
+   "city": "القاهرة",
+   "lat": 30.05368,
+   "lng": 31.333189,
+   "address": "مسجد الرحمة, مدينة نصر, القاهرة"
+  },
+  {
+   "id": "mustafa-mahmoud",
+   "name": "مسجد مصطفى محمود",
+   "city": "الجيزة",
+   "lat": 30.0525764,
+   "lng": 31.2027728,
+   "address": "مسجد مصطفى محمود, المهندسين, الجيزة"
+  },
+  {
+   "id": "mursi-abbas",
+   "name": "جامع المرسي أبو العباس",
+   "city": "الإسكندرية",
+   "lat": 31.2056574,
+   "lng": 29.8822472,
+   "address": "جامع المرسى أبو العباس, قسم الجمرك, الإسكندرية"
+  },
+  {
+   "id": "ibrahim",
+   "name": "جامع القائد إبراهيم",
+   "city": "الإسكندرية",
+   "lat": 31.2032627,
+   "lng": 29.9038866,
+   "address": "جامع القائد ابراهيم, الشاطبى, الإسكندرية"
+  },
+  {
+   "id": "nabi-daniel",
+   "name": "مسجد النبي دانيال",
+   "city": "الإسكندرية",
+   "lat": 31.1945316,
+   "lng": 29.9024027,
+   "address": "Nabi Daniel Mosque, Kom Al Dekh, Alexandria"
+  },
+  {
+   "id": "abu-haggag",
+   "name": "مسجد أبو الحجاج الأقصري",
+   "city": "الأقصر",
+   "lat": 25.6999883,
+   "lng": 32.6396506,
+   "address": "Sidi Abou Al Hagag Al Aqsry Mosque, Luxor"
+  },
+  {
+   "id": "tabia",
+   "name": "مسجد الطابية",
+   "city": "أسوان",
+   "lat": 24.0889916,
+   "lng": 32.8998126,
+   "address": "مسجد الطابية, نجم الدين, أسوان"
+  },
+  {
+   "id": "mina",
+   "name": "مسجد الميناء",
+   "city": "الغردقة",
+   "lat": 27.2294083,
+   "lng": 33.842947,
+   "address": "Al Mina Mosque, Marina Hurghada, Hurghada"
+  }
+ ]
+}
