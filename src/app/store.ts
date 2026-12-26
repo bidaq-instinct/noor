@@ -111,6 +111,11 @@ interface SettingsState {
   moveHabit: (id: string, dir: -1 | 1) => void;
   /** taps a cell through empty -> done -> skipped -> empty */
   cycleHabit: (day: string, id: string) => void;
+  /** master switch for habit reminders; off until the user turns it on */
+  habitReminderOn: boolean;
+  setHabitReminderOn: (on: boolean) => void;
+  /** sets or clears one habit's daily reminder */
+  setHabitReminder: (id: string, time: { hour: number; minute: number } | null) => void;
   /** Sabr Day: one protected day per month, neutral for the streaks */
   sabrDays: SabrDays;
   protectSabrDay: (day: string) => void;
@@ -179,6 +184,7 @@ export const DATA_DEFAULTS = {
   habits: EMPTY_HABITS,
   habitLog: EMPTY_HABIT_LOG,
   sabrDays: [] as SabrDays,
+  habitReminderOn: false,
   hifz: EMPTY_HIFZ,
   custom: [] as CustomDhikr[],
   tasbih: { count: 0, total: 0, target: 33, day: todayKey() } as TasbihState,
@@ -343,6 +349,18 @@ export const useSettings = create<SettingsState>()(
       cycleHabit: (day, id) =>
         set((state) => ({
           habitLog: setHabitMark(state.habitLog, day, id, nextMark(markOf(state.habitLog, day, id))),
+        })),
+      setHabitReminderOn: (habitReminderOn) => set({ habitReminderOn }),
+      setHabitReminder: (id, time) =>
+        set((state) => ({
+          habits: state.habits.map((h) => {
+            if (h.id !== id) return h;
+            if (!time) {
+              const { reminder: _drop, ...rest } = h;
+              return rest;
+            }
+            return { ...h, reminder: time };
+          }),
         })),
       protectSabrDay: (day) => set((state) => ({ sabrDays: protectDay(state.sabrDays, day) })),
       clearSabrDay: (day) => set((state) => ({ sabrDays: unprotectDay(state.sabrDays, day) })),
