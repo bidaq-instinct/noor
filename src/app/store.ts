@@ -14,6 +14,8 @@ import {
   type HifzState,
 } from '../lib/hifz';
 import { protectDay, unprotectDay, type SabrDays } from '../lib/sabrDay';
+import { EMPTY_TAWBA, addEntry, removeEntry, setMood, type Mood, type TawbaState } from '../lib/tawba';
+import { EMPTY_SUNAN_LOG, toggleSunnah, type SunanLog } from '../lib/sunan';
 import {
   EMPTY_HABITS,
   EMPTY_HABIT_LOG,
@@ -116,6 +118,14 @@ interface SettingsState {
   setHabitReminderOn: (on: boolean) => void;
   /** sets or clears one habit's daily reminder */
   setHabitReminder: (id: string, time: { hour: number; minute: number } | null) => void;
+  /** يوميات التوبة: the daily mood and the private journal entries */
+  tawba: TawbaState;
+  setMood: (day: string, mood: Mood | null) => void;
+  addTawba: (day: string, prompt: string, text: string) => void;
+  removeTawba: (id: string) => void;
+  /** سنن اليوم: the daily checklist */
+  sunan: SunanLog;
+  toggleSunnah: (day: string, id: string) => void;
   /** Sabr Day: one protected day per month, neutral for the streaks */
   sabrDays: SabrDays;
   protectSabrDay: (day: string) => void;
@@ -184,6 +194,8 @@ export const DATA_DEFAULTS = {
   habits: EMPTY_HABITS,
   habitLog: EMPTY_HABIT_LOG,
   sabrDays: [] as SabrDays,
+  tawba: EMPTY_TAWBA,
+  sunan: EMPTY_SUNAN_LOG,
   habitReminderOn: false,
   hifz: EMPTY_HIFZ,
   custom: [] as CustomDhikr[],
@@ -362,6 +374,11 @@ export const useSettings = create<SettingsState>()(
             return { ...h, reminder: time };
           }),
         })),
+      setMood: (day, mood) => set((state) => ({ tawba: setMood(state.tawba, day, mood) })),
+      addTawba: (day, prompt, text) =>
+        set((state) => ({ tawba: addEntry(state.tawba, day, prompt, text, Date.now()) })),
+      removeTawba: (id) => set((state) => ({ tawba: removeEntry(state.tawba, id) })),
+      toggleSunnah: (day, id) => set((state) => ({ sunan: toggleSunnah(state.sunan, day, id) })),
       protectSabrDay: (day) => set((state) => ({ sabrDays: protectDay(state.sabrDays, day) })),
       clearSabrDay: (day) => set((state) => ({ sabrDays: unprotectDay(state.sabrDays, day) })),
       toggleFavorite: (id) =>

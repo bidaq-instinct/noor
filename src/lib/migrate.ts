@@ -18,15 +18,19 @@ export const STORE_KEY = 'noor-settings';
  * payload starts with none protected and every streak is unchanged.
  * 11 -> 12 added habitReminderOn (the habit reminder switch); an older payload
  * starts with it off, and habits carry their own optional reminder time.
+ * 12 -> 13 added tawba (the mood and the private journal) and sunan (the daily
+ * checklist); an older payload starts with both empty.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
  */
-export const STORE_VERSION = 12;
+export const STORE_VERSION = 13;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
 import { normaliseHabitLog, normaliseHabits } from './habits';
 import { normaliseSabrDays } from './sabrDay';
+import { normaliseTawba } from './tawba';
+import { normaliseSunanLog } from './sunan';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -89,6 +93,12 @@ export function migrateState<T extends Record<string, unknown>>(
         break;
       case 'sabrDays':
         base[key] = normaliseSabrDays(value);
+        break;
+      case 'tawba':
+        base[key] = normaliseTawba(value);
+        break;
+      case 'sunan':
+        base[key] = normaliseSunanLog(value);
         break;
       case 'notif':
         base[key] = isObject(value)
