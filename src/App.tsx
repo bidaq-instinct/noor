@@ -29,6 +29,8 @@ const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage').then(
 const TawbaPage = lazy(() => import('./features/tawba/TawbaPage').then((m) => ({ default: m.TawbaPage })));
 const DuaPage = lazy(() => import('./features/dua/DuaPage').then((m) => ({ default: m.DuaPage })));
 const OasisPage = lazy(() => import('./features/oasis/OasisPage').then((m) => ({ default: m.OasisPage })));
+const SalihPage = lazy(() => import('./features/salih/SalihPage').then((m) => ({ default: m.SalihPage })));
+const MosquesPage = lazy(() => import('./features/mosques/MosquesPage').then((m) => ({ default: m.MosquesPage })));
 const HifzPage = lazy(() => import('./features/hifz/HifzPage').then((m) => ({ default: m.HifzPage })));
 const AsmasPage = lazy(() => import('./features/asmas/AsmasPage').then((m) => ({ default: m.AsmasPage })));
 
@@ -141,6 +143,8 @@ export default function App() {
         <Route path="tawba" element={<TawbaPage />} />
         <Route path="dua" element={<DuaPage />} />
         <Route path="oasis" element={<OasisPage />} />
+        <Route path="salih" element={<SalihPage />} />
+        <Route path="mosques" element={<MosquesPage />} />
         <Route path="stats" element={<StatsPage />} />
         <Route path="hifz" element={<HifzPage />} />
         <Route path="asmas" element={<AsmasPage />} />

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
 import { useSettings } from '../../app/store';
 import { ProfileSwitcher } from '../../features/profiles/ProfileSwitcher';
+import { HOME_ALL } from '../../lib/navigation';
 
 const TITLES: Record<string, string> = {
   '/': 'مواقيت وأذكار ومصحف',
@@ -20,7 +21,18 @@ export function TopBar() {
   const [switcher, setSwitcher] = useState(false);
   const activeName = profiles.find((p) => p.id === activeProfileId)?.name ?? 'أنا';
   const isDark = document.documentElement.dataset.theme === 'dark';
-  const subtitle = pathname.startsWith('/quran/') ? 'المصحف' : (TITLES[pathname] ?? 'نور');
+  /**
+   * The line under نور names the screen the reader is on. It used to fall back
+   * to «نور» itself, which put the app's own name under the app's own name on
+   * every route that was not in the short list above. Now the fallback is the
+   * route's own name from the navigation list, and an unknown route shows no
+   * line at all instead of repeating the word نور.
+   */
+  const navLabel = HOME_ALL.find((item) => item.to === pathname)?.label;
+  const subtitle =
+    pathname.startsWith('/quran/') || pathname.startsWith('/mushaf/')
+      ? 'المصحف'
+      : (TITLES[pathname] ?? navLabel ?? '');
 
   return (
     <>
@@ -32,7 +44,9 @@ export function TopBar() {
           </span>
           <span className="leading-tight">
             <span className="block text-[17.5px] font-bold tracking-tight">نور</span>
-            <span className="block text-[11.5px] font-normal text-white/75">{subtitle}</span>
+            {subtitle && (
+              <span className="block text-[11.5px] font-normal text-white/75">{subtitle}</span>
+            )}
           </span>
         </Link>
         <div className="flex gap-2">
