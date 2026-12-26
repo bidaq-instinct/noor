@@ -14,6 +14,7 @@ import { daySlots, nextPrayer } from '../../lib/prayer';
 import { todayKey, useSettings } from '../../app/store';
 import { markFor } from '../../lib/prayerLog';
 import { dayScore, prayerStreak, prayerTotals } from '../../lib/stats';
+import { dayProgress, goldenStreak } from '../../lib/habits';
 import { hadithForDay } from '../../lib/hadith';
 import { useShareImage } from '../share/ShareImage';
 import { CityPicker } from '../location/CityPicker';
@@ -32,6 +33,8 @@ export function HomePage() {
   const khatma = useSettings((s) => s.khatma);
   const prayerLog = useSettings((s) => s.prayerLog);
   const markPrayer = useSettings((s) => s.markPrayer);
+  const habits = useSettings((s) => s.habits);
+  const habitLog = useSettings((s) => s.habitLog);
   const { share: shareImage, overlay: shareOverlay } = useShareImage();
   const [pickerOpen, setPickerOpen] = useState(false);
   const setCity = useSettings((s) => s.setCity);
@@ -379,6 +382,36 @@ export function HomePage() {
           </p>
         </div>
       </Card>
+
+      {(() => {
+        const progress = dayProgress(habits, habitLog, prayerLog, today);
+        const goldStreak = goldenStreak(habits, habitLog, prayerLog, today);
+        return (
+          <Card className={progress.golden ? 'border-gold/60 bg-gold/10' : ''}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-semibold">{progress.golden ? '✨ يوم ذهبي' : 'اليوم الذهبي'}</p>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  {progress.golden
+                    ? 'خلصت كل حاجة النهارده، ربنا يتقبل'
+                    : `${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
+                </p>
+                {goldStreak > 0 && (
+                  <p className="mt-0.5 text-[11px] text-gold">
+                    سلسلة {toArabicDigits(goldStreak)} يوم ذهبي
+                  </p>
+                )}
+              </div>
+              <Link
+                to="/habits"
+                className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[12px] font-semibold text-accent"
+              >
+                العادات
+              </Link>
+            </div>
+          </Card>
+        );
+      })()}
 
       <div className="grid grid-cols-2 gap-2.5">
         {HOME_PRIMARY.map((item) => (
