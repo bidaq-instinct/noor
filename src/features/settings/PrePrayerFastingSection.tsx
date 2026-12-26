@@ -45,7 +45,7 @@ export function PrePrayerFastingSection() {
   return (
     <div className="space-y-2">
       {locked && (
-        <p className="rounded-[12px] bg-gold/10 p-2.5 text-[11.5px] leading-relaxed text-muted">
+        <p className="rounded-[12px] bg-gold/10 p-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
           تذكيرات ما قبل الصلاة والصيام بتوصل من تطبيق الأندرويد بس. الإعدادات محفوظة، والمفاتيح مقفولة
           عشان متوهمكش إنها شغالة في المتصفح.
         </p>
@@ -54,8 +54,8 @@ export function PrePrayerFastingSection() {
         <li className="px-3 py-2">
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3">
             <span className="flex flex-col">
-              <span className="text-[13px]">تذكير قبل الصلاة</span>
-              <span className="text-[11px] text-muted">
+              <span className="text-[var(--text-sm)]">تذكير قبل الصلاة</span>
+              <span className="text-[var(--text-xs)] text-muted">
                 {prePrayer.enabled ? prePrayerLabel(prePrayer.minutes, 'all', toArabicDigits) : 'مقفول'}
               </span>
             </span>
@@ -75,7 +75,7 @@ export function PrePrayerFastingSection() {
                   const value = e.target.value;
                   savePrePrayer({ minutes: value === 'custom' ? prePrayer.minutes : Number(value) });
                 }}
-                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px] disabled:opacity-50"
+                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
               >
                 {PRE_PRAYER_PRESETS.map((minutes) => (
                   <option key={minutes} value={minutes}>
@@ -85,7 +85,7 @@ export function PrePrayerFastingSection() {
                 <option value="custom">مخصص</option>
               </select>
               {presetValue === 'custom' && (
-                <label className="flex items-center gap-1.5 text-[11.5px] text-muted">
+                <label className="flex items-center gap-1.5 text-[var(--text-xs)] text-muted">
                   قبل بـ
                   <input
                     type="number"
@@ -100,7 +100,7 @@ export function PrePrayerFastingSection() {
                   دقيقة
                 </label>
               )}
-              <p className="w-full text-[11px] leading-relaxed text-muted">
+              <p className="w-full text-[var(--text-xs)] leading-relaxed text-muted">
                 بيشتغل مع الصلوات المفعّلة بس، بصوت التنبيه العادي من غير أذان.
               </p>
             </div>
@@ -108,13 +108,13 @@ export function PrePrayerFastingSection() {
         </li>
       </ul>
 
-      <p className="text-[12px] text-muted">تذكير الصيام:</p>
+      <p className="text-[var(--text-sm)] text-muted">تذكير الصيام:</p>
       <ul className="divide-y divide-line rounded-[12px] border border-line">
         <li className="px-3 py-2">
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3">
             <span className="flex flex-col">
-              <span className="text-[13px]">الأيام البيض</span>
-              <span className="text-[11px] text-muted">
+              <span className="text-[var(--text-sm)]">الأيام البيض</span>
+              <span className="text-[var(--text-xs)] text-muted">
                 {whiteDaysLabel} من كل شهر هجري
               </span>
             </span>
@@ -129,8 +129,8 @@ export function PrePrayerFastingSection() {
         <li className="px-3 py-2">
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3">
             <span className="flex flex-col">
-              <span className="text-[13px]">الاثنين والخميس</span>
-              <span className="text-[11px] text-muted">صيام تطوّع</span>
+              <span className="text-[var(--text-sm)]">الاثنين والخميس</span>
+              <span className="text-[var(--text-xs)] text-muted">صيام تطوّع</span>
             </span>
             <Toggle
               on={fasting.weekdays}
@@ -142,13 +142,13 @@ export function PrePrayerFastingSection() {
         </li>
         {(fasting.whiteDays || fasting.weekdays) && (
           <li className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 px-3 py-2">
-            <span className="text-[13px]">وقت التذكير</span>
+            <span className="text-[var(--text-sm)]">وقت التذكير</span>
             <span className="flex items-center gap-2">
               <select
                 aria-label="وقت تذكير الصيام"
                 value={fasting.anchor}
                 onChange={(e) => saveFasting({ anchor: e.target.value as FastingSetting['anchor'] })}
-                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px] disabled:opacity-50"
+                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
               >
                 <option value="fajr">بعد الفجر</option>
                 <option value="clock">وقت ثابت</option>
@@ -159,10 +159,10 @@ export function PrePrayerFastingSection() {
                   aria-label="ساعة تذكير الصيام"
                   value={fasting.time}
                   onChange={(e) => saveFasting({ time: e.target.value })}
-                  className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px] disabled:opacity-50"
+                  className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)] disabled:opacity-50"
                 />
               ) : (
-                <label className="flex items-center gap-1.5 text-[11.5px] text-muted">
+                <label className="flex items-center gap-1.5 text-[var(--text-xs)] text-muted">
                   بـ
                   <input
                     type="number"
@@ -178,7 +178,7 @@ export function PrePrayerFastingSection() {
                 </label>
               )}
             </span>
-            <p className="w-full text-[11px] leading-relaxed text-muted">
+            <p className="w-full text-[var(--text-xs)] leading-relaxed text-muted">
               الأيام بالهجري حسب تعديل التاريخ في إعدادات المواقيت. لو الاثنين جه في الأيام البيض بيوصل
               تذكير واحد بس.
             </p>
