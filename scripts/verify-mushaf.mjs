@@ -85,8 +85,11 @@ for (const s of quran.surahs) {
     const key = `${s.n}:${i + 1}`;
     const rec = byAyah.get(key);
     if (!rec) return;
-    if (norm(rec.text) !== norm(ayahText)) {
-      textDiffs.push({ key, layout: rec.text, app: ayahText });
+    // the basmala is printed on its own line above the surah, so the page's ayah
+    // starts after it; storage keeps it (canonical edition), display drops it
+    const stored = i === 0 && s.n !== 1 && s.n !== 9 ? ayahText.split(/\s+/).slice(4).join(' ') : ayahText;
+    if (norm(rec.text) !== norm(stored)) {
+      textDiffs.push({ key, layout: rec.text, app: stored });
     }
   });
 }
