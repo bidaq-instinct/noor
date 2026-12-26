@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { toArabicDigits } from '../../lib/format';
+import { formatDayMonth, toArabicDigits } from '../../lib/format';
 import { todayKey, useSettings } from '../../app/store';
 import { MOODS, TAWBA_PROMPTS, moodCounts, moodStreak, promptLabel } from '../../lib/tawba';
 import { SUNAN, isSunnahDone, sunanProgress } from '../../lib/sunan';
@@ -186,8 +186,7 @@ export function TawbaPage() {
               <li key={entry.id} className="flex items-start gap-2 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-[10.5px] text-muted">
-                    {promptLabel(entry.prompt)} · {toArabicDigits(Number(entry.day.slice(8, 10)))}/
-                    {toArabicDigits(Number(entry.day.slice(5, 7)))}
+                    {promptLabel(entry.prompt)} · {formatDayMonth(entry.day)}
                   </p>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[12.5px] leading-relaxed">{entry.text}</p>
                 </div>
