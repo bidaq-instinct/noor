@@ -81,7 +81,7 @@ export function DuaPage() {
               setOnlyFavorites(false);
               document.getElementById(`dua-${group.id}`)?.scrollIntoView?.({ block: 'start' });
             }}
-            className="min-h-[34px] rounded-full border border-line px-2.5 text-[11.5px] text-muted active:bg-surface-2"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-line px-3 text-[11.5px] text-muted active:bg-surface-2"
           >
             {group.title}
           </button>
@@ -109,7 +109,7 @@ export function DuaPage() {
           <button
             type="button"
             onClick={() => setOnlyFavorites(false)}
-            className="mt-2.5 inline-flex min-h-[40px] items-center rounded-[12px] border border-line px-3 text-[12px] text-accent"
+            className="mt-2.5 inline-flex min-h-[44px] items-center rounded-[12px] border border-line px-3 text-[12px] text-accent"
           >
             رجّع كل الأدعية
           </button>
@@ -142,7 +142,7 @@ export function DuaPage() {
                         aria-label={isFav ? 'شيل من المفضلة' : 'ضيف للمفضلة'}
                         aria-pressed={isFav}
                         onClick={() => toggleFavorite(item.key)}
-                        className={'grid h-9 w-9 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold-ink' : 'text-muted')}
+                        className={'grid h-11 w-11 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold-ink' : 'text-muted')}
                       >
                         <Icon name={isFav ? 'bookmark' : 'plus'} size={14} />
                       </button>
