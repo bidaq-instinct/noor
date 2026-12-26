@@ -11,6 +11,7 @@
  */
 import { addDaysToKey, daysBetweenKeys } from './dayKey';
 import { TRACKED_PRAYERS, dayCounts, type PrayerLog } from './prayerLog';
+import { normaliseHabitReminder } from './habitReminders';
 
 export type HabitMark = 'done' | 'skipped';
 
@@ -26,6 +27,8 @@ export interface Habit {
   createdAt: string;
   /** hidden from the grid and from the golden-day rule, never deleted data */
   archived?: boolean;
+  /** optional daily reminder time; absent means no reminder for this habit */
+  reminder?: { hour: number; minute: number };
 }
 
 export const EMPTY_HABITS: Habit[] = [];
@@ -61,6 +64,7 @@ export function normaliseHabits(value: unknown): Habit[] {
       order: typeof raw.order === 'number' && Number.isFinite(raw.order) ? raw.order : out.length,
       createdAt: typeof raw.createdAt === 'string' && DAY_RE.test(raw.createdAt) ? raw.createdAt : '1970-01-01',
       ...(raw.archived === true ? { archived: true } : {}),
+      ...(normaliseHabitReminder(raw.reminder) ? { reminder: normaliseHabitReminder(raw.reminder) } : {}),
     });
   }
   return out.sort((a, b) => a.order - b.order);
