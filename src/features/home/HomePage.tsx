@@ -16,6 +16,7 @@ import { markFor } from '../../lib/prayerLog';
 import { dayScore, prayerStreak, prayerTotals } from '../../lib/stats';
 import { dayProgress, goldenStreak } from '../../lib/habits';
 import { hadithForDay } from '../../lib/hadith';
+import { ayahForDay } from '../../lib/ayahsOfDay';
 import { useShareImage } from '../share/ShareImage';
 import { CityPicker } from '../location/CityPicker';
 import type { City } from '../../types';
@@ -90,6 +91,7 @@ export function HomePage() {
   const week = prayerTotals(prayerLog, today, 7);
   const todayScore = dayScore(prayerLog, today);
   const hadith = hadithForDay(today);
+  const ayah = ayahForDay(today);
 
   // the prayer after the next one, so the card answers "and then what?"
   const prayersToday = slots.filter((slot) => slot.isPrayer);
@@ -225,6 +227,19 @@ export function HomePage() {
           <p className="mt-0.5 truncate text-[10.5px] text-muted">
             {hadith.narrator} — {hadith.source} · {hadith.grading}
           </p>
+        </div>
+      </Card>
+
+      <Card className="flex items-start gap-2.5 border-accent/30 p-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent">
+          <Icon name="book" size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11.5px] font-semibold text-accent">آية اليوم</p>
+          <p className="line-clamp-2 text-[13px] leading-[1.95]">{ayah.text}</p>
+          <Link to={ayahHref(ayah.surah, ayah.ayah)} className="mt-0.5 block truncate text-[10.5px] text-muted">
+            سورة {ayah.surahName} · آية {toArabicDigits(ayah.ayah)} — افتحها في المصحف
+          </Link>
         </div>
       </Card>
 
