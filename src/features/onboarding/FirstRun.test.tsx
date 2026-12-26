@@ -86,9 +86,12 @@ describe('first run', () => {
     click('التالي');
     click('التالي');
     await screen.findByRole('heading', { name: 'خطتك الأولى' });
-    // the default answer alone is already a plan
+    // nothing is answered for the reader: the plan is empty until they choose
+    expect(screen.getByText('مفيش عادات لسه في خطتك')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'صفحة في اليوم' }));
     expect(screen.getByText('عادة واحدة في خطتك')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'صدقة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'بعد الفجر' }));
     expect(screen.getByText('عادتين في خطتك')).toBeTruthy();
     click('ابدأ');
     const habits = useSettings.getState().habits;
@@ -104,7 +107,7 @@ describe('first run', () => {
     click('التالي');
     click('التالي');
     await screen.findByRole('heading', { name: 'خطتك الأولى' });
-    click('تعديل لاحقًا');
+    click('تخطي الآن');
     expect(useSettings.getState().habits).toHaveLength(0);
     expect(useSettings.getState().onboarded).toBe(true);
   });
@@ -119,5 +122,13 @@ describe('first run', () => {
     await waitFor(() => expect(ensurePermission).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(sendTestNotification).toHaveBeenCalledTimes(1));
     expect(screen.getByText(/هتوصلك تجربة/)).toBeTruthy();
+  });
+
+  it('shows the app mark and offers one way out, not two', () => {
+    render(<FirstRun />);
+    expect(screen.getByText('نور')).toBeTruthy();
+    expect(screen.getByText('مواقيت وأذكار ومصحف')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /تخطي/ })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'تعديل لاحقًا' })).toBeNull();
   });
 });
