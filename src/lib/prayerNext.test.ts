@@ -145,7 +145,15 @@ describe('the next-prayer card and the daily list read the same clock', () => {
 
 describe('currentPrayerIndex', () => {
   const cairo = { name: 'القاهرة', lat: 30.0444, lng: 31.2357 };
-  const at = (h: number, m = 0) => new Date(2026, 11, 26, h, m, 0);
+  /**
+   * A Cairo wall-clock instant, written with its own offset.
+   *
+   * The old version used `new Date(2026, 11, 26, h)` — the runner's local zone —
+   * so on a UTC CI machine 13:00 became 15:00 in Cairo and the probe landed after
+   * Asr instead of after Dhuhr. Egypt is UTC+2 in December, so the offset is
+   * explicit here and the test means the same thing on every machine.
+   */
+  const at = (h: number, m = 0) => new Date(`2026-12-26T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+02:00`);
   const slots = daySlots(at(12), cairo, {});
   const indexOf = (key: string) => slots.findIndex((s) => s.key === key);
 
