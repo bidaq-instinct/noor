@@ -35,7 +35,6 @@ export function MushafPage() {
   const [jump, setJump] = useState('');
   const fontPx = useSettings((s) => s.mushafFontPx);
   const setFontPx = useSettings((s) => s.setMushafFontPx);
-  const setLastRead = useSettings((s) => s.setLastRead);
   const lastPage = useSettings((s) => s.mushafPage);
   const setMushafPage = useSettings((s) => s.setMushafPage);
   const khatma = useSettings((s) => s.khatma);
@@ -73,12 +72,15 @@ export function MushafPage() {
   const textSurahs = useMemo(() => (data ? surahsWithTextOnPage(data, page) : []), [data, page]);
   const pageAyahs = useMemo(() => (data ? ayahsOnPage(data, page) : []), [data, page]);
 
+  /**
+   * Opening a page records the page, and nothing else. It used to overwrite
+   * lastRead on every open, which quietly destroyed the position the reader had
+   * marked on purpose («علّم موضعي»). Only that explicit action moves lastRead.
+   */
   useEffect(() => {
     setMushafPage(page);
     window.scrollTo({ top: 0 });
-    const first = data ? ayahsOnPage(data, page)[0] : null;
-    if (first) setLastRead({ ...first, name: quran?.surahs[first.surah - 1]?.name });
-  }, [page, data, quran, setMushafPage, setLastRead]);
+  }, [page, setMushafPage]);
 
   const go = useCallback(
     (p: number) => navigate(`/mushaf/${Math.min(TOTAL_PAGES, Math.max(1, p))}`),
