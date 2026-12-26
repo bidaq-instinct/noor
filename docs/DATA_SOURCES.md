@@ -39,6 +39,24 @@ What this means here:
 - Required attribution if it is Tanzil: not applied in the app today (no attribution screen exists). UNKNOWN whether required.
 - Status: UNKNOWN (origin), UNKNOWN (license).
 
+### 1.1a Quran text: the canonical edition now shipped (2026-12-27, branch `fix/quran-text-canonical`)
+The questions above are answered for the file as it stands now. The text is no longer the old embedded copy.
+- Edition: Tanzil Quran Text, Uthmani, version 1.1 (February 2021), downloaded from
+  `https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&marks=true&sajdah=true&rub=true&alef=true&tatweel=true&agree=true`
+  on 2026-12-27.
+- The downloaded file: 1,396,684 bytes, 6,236 verses, 114 surahs, 199 rub signs, 15 sajdah signs, 4,359 pause marks.
+  SHA-256 `7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326`. Tanzil publishes no checksum of its own.
+- Reproduced by `scripts/fetch-quran-tanzil.mjs` (downloads and verifies that hash and those counts) and
+  `scripts/build-quran.mjs` (writes `public/data/quran.json` from it verbatim; surah names and type kept).
+- Licence: Creative Commons Attribution 3.0. Verbatim copies only, "CHANGING IT IS NOT ALLOWED", source and a
+  link to tanzil.net must be shown. Full notice: `public/data/quran-text-LICENSE.txt`; attribution row on the
+  app's «عن التطبيق» screen; repo `LICENSE`.
+- The basmala stays in storage at the head of ayah 1 of the 112 surahs the edition prints it in. The screens
+  drop it for display because they draw it as their own header line (`src/lib/quranText.ts`).
+- The printed mushaf (`public/data/mushaf.json`) keeps its page and line division untouched; only the word
+  characters were realigned to this edition by `scripts/build-mushaf-text.mjs`. `scripts/verify-mushaf.mjs`
+  reports 0 ayahs differing from `quran.json`.
+
 ### 1.2 Page layout: `public/data/pages.json`
 - Content: 604 page groups (surah, first ayah, last ayah per page, as used by the 604-page view). Size 42,231 bytes. SHA-256 `9027133c7bf458c0426a9663ff1cd1ee73576cda5400552d0bc67b9759555517`.
 - How it got here: added in commit `89170c2`. It was generated during this project from the page data of alquran.cloud (the audit and `src/lib/pages.ts` / `scripts/verify.mjs` reference alquran.cloud). The generating script is not in the repository: this is a gap.
