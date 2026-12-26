@@ -1,30 +1,65 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '../../components/ui/Icon';
 import { useSettings } from '../../app/store';
 import { METHODS } from '../../lib/prayer';
 import { ensurePermission, sendTestNotification } from '../../lib/notifications';
 import { FIRST_RUN_STEPS, STEP_TITLES, nextStep, stepNumber, type FirstRunStep } from '../../lib/onboarding';
+import {
+  EMPTY_ANSWERS,
+  FOCUS_OPTIONS,
+  QURAN_OPTIONS,
+  TIME_OPTIONS,
+  buildHabitPlan,
+  planCountLabel,
+  reminderFor,
+  toggleFocus,
+  type PlanAnswers,
+} from '../../lib/habitPlan';
+import { reminderLabel } from '../../lib/habitReminders';
 import { CityPicker } from '../location/CityPicker';
 
 /**
- * Three optional steps, no welcome carousel: the user can pick a city, see which
- * calculation the times use, and turn on prayer notifications. Every step can be
- * skipped, and nothing here gates the Quran or the adhkar.
+ * Four optional steps, no welcome carousel: the user can pick a city, see which
+ * calculation the times use, turn on prayer notifications, and answer three
+ * questions that turn into a starter habit plan. Every step can be skipped, and
+ * nothing here gates the Quran or the adhkar.
  */
 export function FirstRun() {
   const city = useSettings((s) => s.city);
   const method = useSettings((s) => s.method);
   const notif = useSettings((s) => s.notif);
   const setOnboarded = useSettings((s) => s.setOnboarded);
+  const applyHabitPlan = useSettings((s) => s.applyHabitPlan);
+  const setHabitReminderOn = useSettings((s) => s.setHabitReminderOn);
   const [step, setStep] = useState<FirstRunStep>('city');
+  const [answers, setAnswers] = useState<PlanAnswers>(EMPTY_ANSWERS);
+  const [remindOn, setRemindOn] = useState(true);
   const [picker, setPicker] = useState(false);
   const [notifMsg, setNotifMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const plan = buildHabitPlan(answers);
+  const planReminder = reminderFor(answers.time);
+
   const finish = () => setOnboarded(true);
+
+  /**
+   * The plan is written once, on the way out of the last step: the habits land
+   * in the tracker with their reminder times, and the reminder switch only goes
+   * on when the phone actually grants the permission.
+   */
+  const finishPlan = async () => {
+    if (plan.length) applyHabitPlan(plan);
+    if (plan.length && planReminder && remindOn) {
+      const res = await ensurePermission();
+      if (res === 'ok') setHabitReminderOn(true);
+    }
+    finish();
+  };
+
   const goNext = () => {
     const n = nextStep(step);
-    if (n === 'done') finish();
+    if (n === 'done') void finishPlan();
     else setStep(n);
   };
 
@@ -128,6 +163,114 @@ export function FirstRun() {
         </div>
       )}
 
+      {step === 'plan' && (
+        <div className="mt-3 space-y-3.5">
+          <p className="text-[13px] leading-relaxed text-muted">
+            تلات أسئلة صغيرة، وهنجهّزلك عادات تبدأ بيها من بكرة. تقدر تغيّرها أو تمسحها في أي وقت من
+            صفحة العادات.
+          </p>
+
+          <div>
+            <p className="text-[12.5px] font-semibold">قرآن كل يوم؟</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {QURAN_OPTIONS.map((option) => (
+                <Chip
+                  key={option.id}
+                  selected={answers.quran === option.id}
+                  onClick={() => setAnswers((a) => ({ ...a, quran: option.id }))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[12.5px] font-semibold">
+              إيه كمان عايز تبنيه؟{' '}
+              <span className="text-[11px] font-normal text-muted">(تقدر تختار أكتر من واحدة)</span>
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {FOCUS_OPTIONS.map((option) => (
+                <Chip
+                  key={option.id}
+                  selected={answers.focus.includes(option.id)}
+                  onClick={() => setAnswers((a) => ({ ...a, focus: toggleFocus(a.focus, option.id) }))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[12.5px] font-semibold">إمتى تحب التذكير؟</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {TIME_OPTIONS.map((option) => (
+                <Chip
+                  key={option.id}
+                  selected={answers.time === option.id}
+                  onClick={() => setAnswers((a) => ({ ...a, time: option.id }))}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3.5 shadow-[var(--shadow-1)]">
+            <p className="text-[12.5px] font-semibold">{planCountLabel(plan.length)} في خطتك</p>
+            {plan.length ? (
+              <ul className="mt-1.5 space-y-1">
+                {plan.map((habit) => (
+                  <li key={habit.name} className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[12px] text-muted">{habit.name}</span>
+                    {habit.reminder && (
+                      <span className="num shrink-0 text-[11px] text-muted">
+                        {reminderLabel(habit.reminder)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+                مفيش حاجة مختارة — عادي، تقدر تبدأ بعادة واحدة من صفحة العادات وقت ما تحب.
+              </p>
+            )}
+
+            {plan.length > 0 && planReminder && (
+              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2.5">
+                <div className="min-w-0">
+                  <p className="text-[12px] font-semibold">شغّل تذكير العادات</p>
+                  <p className="mt-0.5 text-[10.5px] text-muted">
+                    إشعار يومي في الوقت اللي اخترته، من غير إنترنت
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={remindOn}
+                  aria-label="شغّل تذكير العادات"
+                  onClick={() => setRemindOn((on) => !on)}
+                  className={
+                    'relative h-6 w-11 shrink-0 rounded-full border transition-colors ' +
+                    (remindOn ? 'border-accent bg-accent' : 'border-line bg-surface-2')
+                  }
+                >
+                  <span
+                    className={
+                      'absolute top-0.5 h-[18px] w-[18px] rounded-full bg-white transition-all ' +
+                      (remindOn ? 'start-0.5' : 'end-0.5')
+                    }
+                  />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="mt-auto space-y-2 pt-5">
         <button
           type="button"
@@ -147,6 +290,32 @@ export function FirstRun() {
 
       {picker && <CityPicker onClose={() => setPicker(false)} />}
     </div>
+  );
+}
+
+function Chip({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={
+        'min-h-[38px] rounded-full border px-3 text-[12px] ' +
+        (selected
+          ? 'border-accent bg-accent/10 font-semibold text-accent'
+          : 'border-line text-muted active:bg-surface-2')
+      }
+    >
+      {children}
+    </button>
   );
 }
 

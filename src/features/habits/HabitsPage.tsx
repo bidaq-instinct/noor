@@ -26,7 +26,8 @@ import {
   weekDays,
 } from '../../lib/habits';
 
-const WEEKDAY = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+// short forms: at phone width the seven day columns are about 32px each
+const WEEKDAY = ['سبت', 'أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];
 const MONTHS = [
   'يناير',
   'فبراير',
@@ -139,22 +140,32 @@ export function HabitsPage() {
           </button>
         </div>
 
-        <div className="mt-2 overflow-x-auto px-2 pb-3">
-          <table className="w-full min-w-[330px] border-separate border-spacing-y-1">
+        <div className="mt-2 px-2 pb-3">
+          {/* table-fixed + one fixed name column: the week always fits the card, no sideways scroll */}
+          <table className="w-full table-fixed border-separate border-spacing-y-1">
             <thead>
               <tr>
-                <th className="w-[92px] text-start text-[10.5px] font-medium text-muted">العادة</th>
+                {/* 34% of the card normally, narrower on very small phones so a day column
+                    never drops under 24px and the seven weekday names still fit */}
+                <th className="w-[34%] text-start text-[10.5px] font-medium text-muted max-[359px]:w-[30%]">
+                  العادة
+                </th>
                 {days.map((day, i) => {
                   const isToday = day === today;
                   const golden = goldenDay(habits, habitLog, prayerLog, day);
                   return (
                     <th key={day} className="pb-1 text-center">
-                      <span className={'block text-[10px] ' + (isToday ? 'font-bold text-accent' : 'text-muted')}>
+                      <span
+                        className={
+                          'block whitespace-nowrap text-[9.5px] max-[359px]:text-[9px] ' +
+                          (isToday ? 'font-bold text-accent' : 'text-muted')
+                        }
+                      >
                         {WEEKDAY[i]}
                       </span>
                       <span
                         className={
-                          'num mt-0.5 mx-auto grid h-6 w-6 place-items-center rounded-full text-[11px] ' +
+                          'num mx-auto mt-0.5 grid h-6 w-6 place-items-center rounded-full text-[11px] ' +
                           (isToday ? 'bg-accent text-white' : golden ? 'text-gold' : 'text-muted')
                         }
                       >
@@ -178,7 +189,7 @@ export function HabitsPage() {
                       to="/"
                       aria-label={`${PRAYERS_HABIT_NAME} ${day}`}
                       className={
-                        'mx-auto grid h-8 w-8 place-items-center rounded-[9px] border ' +
+                        'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
                         (prayersDone(prayerLog, day)
                           ? 'border-gold bg-gold/20 text-gold'
                           : 'border-line text-muted/40')
@@ -196,27 +207,35 @@ export function HabitsPage() {
                 return (
                   <tr key={habit.id}>
                     <td className="pe-1">
+                      {/* name on its own line: the reminder time and the flame sit under it,
+                          so the name column never pushes the seven day columns out of the card */}
                       <button
                         type="button"
                         onClick={() => {
                           setEditing(editing === habit.id ? null : habit.id);
                           setEditName(habit.name);
                         }}
-                        className="flex w-full items-center gap-1 text-start"
+                        className="flex w-full min-w-0 flex-col items-start gap-0.5 text-start"
                       >
-                        <span className="truncate text-[12px] font-semibold">{habit.name}</span>
-                        {habit.reminder && (
-                          <span className="num shrink-0 text-[9.5px] text-muted">
-                            {reminderLabel(habit.reminder)}
-                          </span>
-                        )}
-                        {streak > 0 && (
-                          <span
-                            className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold"
-                            style={{ color: flame.color }}
-                          >
-                            {toArabicDigits(streak)}
-                            <Flame color={flame.color} size={10} />
+                        <span className="w-full line-clamp-2 text-[12px] font-semibold leading-snug">
+                          {habit.name}
+                        </span>
+                        {(habit.reminder || streak > 0) && (
+                          <span className="flex items-center gap-1">
+                            {habit.reminder && (
+                              <span className="num text-[9.5px] text-muted">
+                                {reminderLabel(habit.reminder)}
+                              </span>
+                            )}
+                            {streak > 0 && (
+                              <span
+                                className="inline-flex items-center gap-0.5 text-[10px] font-semibold"
+                                style={{ color: flame.color }}
+                              >
+                                {toArabicDigits(streak)}
+                                <Flame color={flame.color} size={10} />
+                              </span>
+                            )}
                           </span>
                         )}
                       </button>
@@ -231,7 +250,7 @@ export function HabitsPage() {
                             aria-pressed={mark === 'done'}
                             onClick={() => cycleHabit(day, habit.id)}
                             className={
-                              'mx-auto grid h-8 w-8 place-items-center rounded-[9px] border ' +
+                              'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
                               (mark === 'done'
                                 ? 'border-accent bg-accent text-white'
                                 : mark === 'skipped'

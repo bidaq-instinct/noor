@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { FIRST_RUN_STEPS, canSkip, nextStep, stepNumber } from './onboarding';
 
 describe('first run', () => {
-  it('walks the three steps once and then finishes', () => {
+  it('walks the four steps once and then finishes', () => {
     expect(nextStep('city')).toBe('method');
     expect(nextStep('method')).toBe('notif');
-    expect(nextStep('notif')).toBe('done');
+    expect(nextStep('notif')).toBe('plan');
+    expect(nextStep('plan')).toBe('done');
   });
 
   it('lets the user skip every step', () => {
@@ -13,6 +14,6 @@ describe('first run', () => {
   });
 
   it('numbers the steps from one', () => {
-    expect(FIRST_RUN_STEPS.map(stepNumber)).toEqual([1, 2, 3]);
+    expect(FIRST_RUN_STEPS.map(stepNumber)).toEqual([1, 2, 3, 4]);
   });
 });

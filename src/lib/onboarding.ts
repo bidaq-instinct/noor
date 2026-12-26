@@ -1,4 +1,4 @@
-export const FIRST_RUN_STEPS = ['city', 'method', 'notif'] as const;
+export const FIRST_RUN_STEPS = ['city', 'method', 'notif', 'plan'] as const;
 
 export type FirstRunStep = (typeof FIRST_RUN_STEPS)[number];
 
@@ -6,6 +6,7 @@ export const STEP_TITLES: Record<FirstRunStep, string> = {
   city: 'مدينتك',
   method: 'طريقة حساب المواقيت',
   notif: 'تنبيهات الصلاة',
+  plan: 'خطتك الأولى',
 };
 
 /** The next step, or 'done' after the last one. */
@@ -16,7 +17,8 @@ export function nextStep(step: FirstRunStep): FirstRunStep | 'done' {
 
 /**
  * Every step is optional: skipping the city keeps the default one, skipping the
- * notifications never blocks the Quran or the adhkar. Nothing here is required.
+ * notifications never blocks the Quran or the adhkar, and skipping the plan
+ * leaves the habits page empty and ready. Nothing here is required.
  */
 export function canSkip(_step: FirstRunStep): boolean {
   return true;

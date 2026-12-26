@@ -25,6 +25,31 @@ describe('habit actions', () => {
     expect(useSettings.getState().habits.map((h) => h.name)).toEqual(['رياضة', 'ورد القرآن']);
   });
 
+  it('writes a whole starter plan in one go, with its reminder times', () => {
+    useSettings.getState().applyHabitPlan([
+      { name: 'ورد القرآن — صفحة', reminder: { hour: 5, minute: 30 } },
+      { name: 'صدقة', reminder: { hour: 5, minute: 30 } },
+    ]);
+    const habits = useSettings.getState().habits;
+    expect(habits.map((h) => h.name)).toEqual(['ورد القرآن — صفحة', 'صدقة']);
+    expect(habits.map((h) => h.order)).toEqual([1, 2]);
+    expect(habits[0].reminder).toEqual({ hour: 5, minute: 30 });
+    expect(new Set(habits.map((h) => h.id)).size).toBe(2);
+  });
+
+  it('never doubles a habit the plan already added', () => {
+    useSettings.getState().addHabit('صدقة');
+    useSettings.getState().applyHabitPlan([{ name: 'صدقة' }, { name: 'رياضة خفيفة' }]);
+    expect(useSettings.getState().habits.map((h) => h.name)).toEqual(['صدقة', 'رياضة خفيفة']);
+  });
+
+  it('leaves the reminder off when the plan has none, and drops junk entries', () => {
+    useSettings.getState().applyHabitPlan([{ name: '  ' }, { name: 'نوم بدري' }]);
+    const habits = useSettings.getState().habits;
+    expect(habits.map((h) => h.name)).toEqual(['نوم بدري']);
+    expect(habits[0].reminder).toBeUndefined();
+  });
+
   it('ignores an empty name', () => {
     useSettings.getState().addHabit('   ');
     expect(useSettings.getState().habits).toHaveLength(0);

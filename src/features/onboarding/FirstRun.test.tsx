@@ -24,6 +24,9 @@ beforeEach(() => {
   sendTestNotification.mockClear();
   useSettings.setState({
     onboarded: false,
+    habits: [],
+    habitLog: {},
+    habitReminderOn: false,
     city: { name: 'القاهرة', lat: 30.0444, lng: 31.2357 },
   });
 });
@@ -33,7 +36,7 @@ describe('first run', () => {
   it('opens on the city step, not a welcome carousel', () => {
     render(<FirstRun />);
     expect(screen.getByRole('heading', { name: 'مدينتك' })).toBeTruthy();
-    expect(screen.getByText(/خطوة ١ من ٣/)).toBeTruthy();
+    expect(screen.getByText(/خطوة ١ من ٤/)).toBeTruthy();
   });
 
   it('skips everything without asking for any permission', () => {
@@ -43,15 +46,45 @@ describe('first run', () => {
     expect(ensurePermission).not.toHaveBeenCalled();
   });
 
-  it('walks the three steps and finishes on ابدأ', async () => {
+  it('walks the four steps and finishes on ابدأ', async () => {
     render(<FirstRun />);
     click('التالي');
     expect(await screen.findByRole('heading', { name: 'طريقة حساب المواقيت' })).toBeTruthy();
     click('التالي');
     expect(await screen.findByRole('heading', { name: 'تنبيهات الصلاة' })).toBeTruthy();
-    // still no permission prompt just because the step is on screen
+    click('التالي');
+    expect(await screen.findByRole('heading', { name: 'خطتك الأولى' })).toBeTruthy();
+    // still no permission prompt just because the steps are on screen
     expect(ensurePermission).not.toHaveBeenCalled();
     click('ابدأ');
+    await waitFor(() => expect(useSettings.getState().onboarded).toBe(true));
+  });
+
+  it('turns the questionnaire answers into habits when the plan step finishes', async () => {
+    render(<FirstRun />);
+    click('التالي');
+    click('التالي');
+    click('التالي');
+    await screen.findByRole('heading', { name: 'خطتك الأولى' });
+    // the default answer alone is already a plan
+    expect(screen.getByText('عادة واحدة في خطتك')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'صدقة' }));
+    expect(screen.getByText('عادتين في خطتك')).toBeTruthy();
+    click('ابدأ');
+    const habits = useSettings.getState().habits;
+    expect(habits.map((h) => h.name)).toEqual(['ورد القرآن — صفحة', 'صدقة']);
+    expect(habits[0].reminder).toEqual({ hour: 5, minute: 30 });
+    await waitFor(() => expect(useSettings.getState().onboarded).toBe(true));
+  });
+
+  it('leaves the habits page empty when the plan step is skipped', async () => {
+    render(<FirstRun />);
+    click('التالي');
+    click('التالي');
+    click('التالي');
+    await screen.findByRole('heading', { name: 'خطتك الأولى' });
+    click('تعديل لاحقًا');
+    expect(useSettings.getState().habits).toHaveLength(0);
     expect(useSettings.getState().onboarded).toBe(true);
   });
 

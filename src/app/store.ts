@@ -27,6 +27,8 @@ import {
   type Habit,
   type HabitLog,
 } from '../lib/habits';
+import { normaliseHabitReminder } from '../lib/habitReminders';
+import type { PlanHabit } from '../lib/habitPlan';
 import { dateKey } from '../lib/dayKey';
 import { STORE_KEY, STORE_VERSION, migrateState } from '../lib/migrate';
 
@@ -111,6 +113,8 @@ interface SettingsState {
   habits: Habit[];
   habitLog: HabitLog;
   addHabit: (name: string) => void;
+  /** the first-run questionnaire's starter plan: several habits in one go */
+  applyHabitPlan: (plan: PlanHabit[]) => void;
   renameHabit: (id: string, name: string) => void;
   removeHabit: (id: string) => void;
   moveHabit: (id: string, dir: -1 | 1) => void;
@@ -333,6 +337,31 @@ export const useSettings = create<SettingsState>()(
           return {
             habits: [...state.habits, { id: newHabitId(state.habits), name: clean, order, createdAt: todayKey() }],
           };
+        }),
+      /**
+       * Adds the starter plan in one write. A habit whose name is already there
+       * is left alone, so running the questionnaire twice never doubles a habit.
+       */
+      applyHabitPlan: (plan) =>
+        set((state) => {
+          const habits = [...state.habits];
+          const taken = new Set(habits.map((h) => h.name.trim()));
+          let order = habits.reduce((max, h) => Math.max(max, h.order), 0);
+          for (const item of plan) {
+            const name = item.name.trim().slice(0, 40);
+            if (!name || taken.has(name)) continue;
+            taken.add(name);
+            order += 1;
+            const reminder = normaliseHabitReminder(item.reminder);
+            habits.push({
+              id: newHabitId(habits),
+              name,
+              order,
+              createdAt: todayKey(),
+              ...(reminder ? { reminder } : {}),
+            });
+          }
+          return { habits };
         }),
       renameHabit: (id, name) =>
         set((state) => {
