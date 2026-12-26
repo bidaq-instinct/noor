@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { toArabicDigits } from '../../lib/format';
+import { toArabicDigits, formatDayMonth } from '../../lib/format';
 import { flameFor } from '../../lib/flame';
 import { Flame } from '../../components/ui/Flame';
 import {
@@ -28,7 +28,6 @@ import {
 } from '../../lib/habits';
 
 // short forms: at phone width the seven day columns are about 32px each
-const WEEKDAY = ['سبت', 'أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];
 const MONTHS = [
   'يناير',
   'فبراير',
@@ -104,12 +103,12 @@ export function HabitsPage() {
       <Card>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[13px] font-semibold">{monthLabel(month)}</p>
-            <p className="mt-0.5 text-[11px] text-muted">
+            <p className="text-[var(--text-sm)] font-semibold">{monthLabel(month)}</p>
+            <p className="mt-0.5 text-[var(--text-xs)] text-muted">
               {toArabicDigits(stats.goldenDays)} يوم ذهبي من {toArabicDigits(stats.days)}
             </p>
           </div>
-          <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-gold/60 text-[13px] font-bold text-gold-ink">
+          <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-gold/60 text-[var(--text-sm)] font-bold text-gold-ink">
             {toArabicDigits(stats.percent)}٪
           </div>
         </div>
@@ -125,12 +124,17 @@ export function HabitsPage() {
           >
             <Icon name="back" size={14} className="rotate-180" />
           </button>
-          <span className="text-[12px] font-semibold">
-            {weekOffset === 0
-              ? 'الأسبوع ده'
-              : weekOffset < 0
-                ? `قبل ${toArabicDigits(-weekOffset)} أسبوع`
-                : `بعد ${toArabicDigits(weekOffset)} أسبوع`}
+          <span className="text-center">
+            <span className="block text-[var(--text-sm)] font-semibold">
+              {weekOffset === 0
+                ? 'الأسبوع ده'
+                : weekOffset < 0
+                  ? `قبل ${toArabicDigits(-weekOffset)} أسبوع`
+                  : `بعد ${toArabicDigits(weekOffset)} أسبوع`}
+            </span>
+            <span className="num block text-[var(--text-2xs)] text-muted">
+              {formatDayMonth(days[0])} – {formatDayMonth(days[6])}
+            </span>
           </span>
           <button
             type="button"
@@ -147,28 +151,25 @@ export function HabitsPage() {
           <table className="w-full table-fixed border-separate border-spacing-y-1">
             <thead>
               <tr>
-                {/* 34% of the card normally, narrower on very small phones so a day column
-                    never drops under 24px and the seven weekday names still fit */}
-                <th className="w-[34%] text-start text-[10.5px] font-medium text-muted max-[359px]:w-[30%]">
+                <th className="w-[34%] text-start text-[var(--text-2xs)] font-medium text-muted max-[359px]:w-[40%]">
                   العادة
                 </th>
-                {days.map((day, i) => {
+                {/*
+                  Seven columns and a name column leave about 27 px for each day on a
+                  phone, which cannot hold a weekday name: «ثلاثاء» is wider than the
+                  column, so the seven names used to print on top of each other. The
+                  columns carry the date only, and the week's range is said once above
+                  the grid, where it has the whole width to itself.
+                */}
+                {days.map((day) => {
                   const isToday = day === today;
                   const golden = goldenDay(habits, habitLog, prayerLog, day);
                   return (
                     <th key={day} className="pb-1 text-center">
                       <span
                         className={
-                          'block whitespace-nowrap text-[9.5px] max-[359px]:text-[9px] ' +
-                          (isToday ? 'font-bold text-accent' : 'text-muted')
-                        }
-                      >
-                        {WEEKDAY[i]}
-                      </span>
-                      <span
-                        className={
-                          'num mx-auto mt-0.5 grid h-6 w-6 place-items-center rounded-full text-[11px] ' +
-                          (isToday ? 'bg-accent text-white' : golden ? 'text-gold-ink' : 'text-muted')
+                          'num mx-auto grid h-6 w-6 max-w-full place-items-center rounded-full text-[var(--text-2xs)] ' +
+                          (isToday ? 'bg-accent font-bold text-white' : golden ? 'text-gold-ink' : 'text-muted')
                         }
                       >
                         {toArabicDigits(Number(day.slice(8, 10)))}
@@ -180,7 +181,7 @@ export function HabitsPage() {
             </thead>
             <tbody>
               <tr>
-                <td className="pe-1 text-[12px] font-semibold">
+                <td className="pe-1 text-[var(--text-sm)] font-semibold">
                   <Link to="/" className="text-accent">
                     {PRAYERS_HABIT_NAME}
                   </Link>
@@ -224,19 +225,19 @@ export function HabitsPage() {
                         }}
                         className="flex w-full min-w-0 flex-col items-start gap-0.5 text-start"
                       >
-                        <span className="w-full line-clamp-2 text-[12px] font-semibold leading-snug">
+                        <span className="w-full break-words text-[var(--text-sm)] font-semibold leading-snug">
                           {habit.name}
                         </span>
                         {(habit.reminder || streak > 0) && (
                           <span className="flex items-center gap-1">
                             {habit.reminder && (
-                              <span className="num text-[9.5px] text-muted">
+                              <span className="num text-[var(--text-2xs)] text-muted">
                                 {reminderLabel(habit.reminder)}
                               </span>
                             )}
                             {streak > 0 && (
                               <span
-                                className="inline-flex items-center gap-0.5 text-[10px] font-semibold"
+                                className="inline-flex items-center gap-0.5 text-[var(--text-2xs)] font-semibold"
                                 style={{ color: flame.color }}
                               >
                                 {toArabicDigits(streak)}
@@ -285,7 +286,7 @@ export function HabitsPage() {
         </div>
 
         {/* the legend sits under the grid it explains, not in the card below it */}
-        <p className="border-t border-line px-3 pb-2 pt-2 text-[10.5px] leading-relaxed text-muted">
+        <p className="border-t border-line px-3 pb-2 pt-2 text-[var(--text-2xs)] leading-relaxed text-muted">
           الخانة: ✓ تم · ✕ استراحة (السلسلة بتفضل) · فاضية يعني لسه — والأيام اللي جاية مقفولة.
         </p>
 
@@ -296,7 +297,7 @@ export function HabitsPage() {
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 aria-label="اسم العادة"
-                className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px]"
+                className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)]"
               />
               <button
                 type="button"
@@ -304,7 +305,7 @@ export function HabitsPage() {
                   renameHabit(editing, editName);
                   setEditing(null);
                 }}
-                className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white"
+                className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[var(--text-sm)] font-semibold text-white"
               >
                 حفظ
               </button>
@@ -337,7 +338,7 @@ export function HabitsPage() {
               </button>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <span className="text-[11.5px] text-muted">تذكير يومي</span>
+              <span className="text-[var(--text-xs)] text-muted">تذكير يومي</span>
               <input
                 type="time"
                 aria-label="وقت تذكير العادة"
@@ -346,12 +347,12 @@ export function HabitsPage() {
                   const time = parseReminderInput(e.target.value);
                   if (editing) setHabitReminder(editing, time ?? null);
                 }}
-                className="num rounded-[10px] border border-line bg-bg px-2 py-1 text-[12px]"
+                className="num rounded-[10px] border border-line bg-bg px-2 py-1 text-[var(--text-sm)]"
               />
               <button
                 type="button"
                 onClick={() => editing && setHabitReminder(editing, null)}
-                className="text-[11px] text-muted underline"
+                className="text-[var(--text-xs)] text-muted underline"
               >
                 مسح
               </button>
@@ -363,14 +364,14 @@ export function HabitsPage() {
       <Card>
         {rows.length === 0 && (
           <div className="mb-3">
-            <p className="text-[12.5px] font-semibold">لسه مفيش عادات — ابدأ بواحدة</p>
+            <p className="text-[var(--text-sm)] font-semibold">لسه مفيش عادات — ابدأ بواحدة</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {STARTER_HABITS.map((starter) => (
                 <button
                   key={starter}
                   type="button"
                   onClick={() => addHabit(starter)}
-                  className="rounded-full border border-line px-2.5 py-1 text-[11.5px] text-muted active:bg-surface-2"
+                  className="rounded-full border border-line px-2.5 py-1 text-[var(--text-xs)] text-muted active:bg-surface-2"
                 >
                   + {starter}
                 </button>
@@ -387,7 +388,7 @@ export function HabitsPage() {
             }}
             placeholder="عادة جديدة، مثلاً: أذكار الصباح"
             aria-label="عادة جديدة"
-            className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[12.5px]"
+            className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
           />
           <button
             type="button"
@@ -398,14 +399,14 @@ export function HabitsPage() {
             <Icon name="plus" size={16} />
           </button>
         </div>
-        <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
+        <p className="mt-2 text-[var(--text-2xs)] leading-relaxed text-muted">
           دوسة على الخانة: ✓ تم · دوسة تانية: ✕ استراحة (السلسلة بتفضل) · دوسة تالتة: فاضي
         </p>
 
         <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5">
           <div className="min-w-0 pe-2">
-            <p className="text-[12.5px] font-semibold">تذكير العادات</p>
-            <p className="mt-0.5 text-[10.5px] text-muted">
+            <p className="text-[var(--text-sm)] font-semibold">تذكير العادات</p>
+            <p className="mt-0.5 text-[var(--text-2xs)] text-muted">
               إشعار يومي في الوقت اللي تختاره لكل عادة — من غير إنترنت
             </p>
           </div>

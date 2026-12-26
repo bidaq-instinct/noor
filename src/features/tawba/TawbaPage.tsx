@@ -58,8 +58,8 @@ export function TawbaPage() {
 
       <Card>
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-semibold">حالك النهارده؟</p>
-          {streak > 0 && <span className="text-[10.5px] text-muted">سلسلة {toArabicDigits(streak)} يوم</span>}
+          <p className="text-[var(--text-sm)] font-semibold">حالك النهارده؟</p>
+          {streak > 0 && <span className="text-[var(--text-2xs)] text-muted">سلسلة {toArabicDigits(streak)} يوم</span>}
         </div>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {MOODS.map((option) => {
@@ -71,7 +71,7 @@ export function TawbaPage() {
                 aria-pressed={active}
                 onClick={() => setMood(today, active ? null : option.id)}
                 className={
-                  'flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border text-[12.5px] ' +
+                  'flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border text-[var(--text-sm)] ' +
                   (active ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
                 }
               >
@@ -81,7 +81,7 @@ export function TawbaPage() {
             );
           })}
         </div>
-        <p className="mt-2 text-[10.5px] text-muted">
+        <p className="mt-2 text-[var(--text-2xs)] text-muted">
           شاكر {toArabicDigits(counts.grateful)} · رايق {toArabicDigits(counts.calm)} · تقيل{' '}
           {toArabicDigits(counts.heavy)}
         </p>
@@ -90,10 +90,10 @@ export function TawbaPage() {
       <SectionTitle>سنن اليوم</SectionTitle>
       <Card>
         <div className="flex items-center justify-between">
-          <p className="text-[12.5px] font-semibold">
+          <p className="text-[var(--text-sm)] font-semibold">
             {toArabicDigits(progress.done)} من {toArabicDigits(progress.total)}
           </p>
-          <span className="text-[10.5px] text-muted">اختياري — مش واجب</span>
+          <span className="text-[var(--text-2xs)] text-muted">اختياري — مش واجب</span>
         </div>
         <ul className="mt-1.5 divide-y divide-line">
           {SUNAN.map((item) => {
@@ -116,10 +116,10 @@ export function TawbaPage() {
                     <Icon name="check" size={12} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={'block text-[12.5px] ' + (done ? 'text-muted line-through' : '')}>
+                    <span className={'block text-[var(--text-sm)] ' + (done ? 'text-muted line-through' : '')}>
                       {item.label}
                     </span>
-                    {item.hint && <span className="block text-[10px] text-muted">{item.hint}</span>}
+                    {item.hint && <span className="block text-[var(--text-2xs)] text-muted">{item.hint}</span>}
                   </span>
                 </button>
               </li>
@@ -130,8 +130,8 @@ export function TawbaPage() {
 
       <SectionTitle>آية اليوم</SectionTitle>
       <Card>
-        <p className="text-[13.5px] leading-[2]">{ayah.text}</p>
-        <p className="mt-1 text-[10.5px] text-muted">
+        <p className="text-[var(--text-base)] leading-[2]">{ayah.text}</p>
+        <p className="mt-1 text-[var(--text-2xs)] text-muted">
           سورة {ayah.surahName} · آية {toArabicDigits(ayah.ayah)}
         </p>
       </Card>
@@ -147,7 +147,7 @@ export function TawbaPage() {
               aria-pressed={prompt === item.id}
               onClick={() => setPrompt(item.id)}
               className={
-                'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+                'rounded-full border px-2.5 py-1 text-[var(--text-xs)] ' +
                 (prompt === item.id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
               }
             >
@@ -163,15 +163,15 @@ export function TawbaPage() {
           rows={3}
           autoFocus={Boolean(draft)}
           maxLength={600}
-          className="mt-2 w-full resize-none rounded-[12px] border border-line bg-bg px-3 py-2 text-[12.5px] leading-relaxed"
+          className="mt-2 w-full resize-none rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)] leading-relaxed"
         />
         <div className="mt-1.5 flex items-center justify-between">
-          <span className="text-[10px] text-muted">{toArabicDigits(text.length)} / ٦٠٠</span>
+          <span className="text-[var(--text-2xs)] text-muted">{toArabicDigits(text.length)} / ٦٠٠</span>
           <button
             type="button"
             onClick={submit}
             disabled={!text.trim()}
-            className="rounded-[11px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white disabled:opacity-40"
+            className="rounded-[11px] bg-accent px-3 py-1.5 text-[var(--text-sm)] font-semibold text-white disabled:opacity-40"
           >
             احفظ
           </button>
@@ -185,10 +185,10 @@ export function TawbaPage() {
             {recent.map((entry) => (
               <li key={entry.id} className="flex items-start gap-2 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10.5px] text-muted">
+                  <p className="text-[var(--text-2xs)] text-muted">
                     {promptLabel(entry.prompt)} · {formatDayMonth(entry.day)}
                   </p>
-                  <p className="mt-0.5 whitespace-pre-wrap break-words text-[12.5px] leading-relaxed">{entry.text}</p>
+                  <p className="mt-0.5 whitespace-pre-wrap break-words text-[var(--text-sm)] leading-relaxed">{entry.text}</p>
                 </div>
                 <button
                   type="button"

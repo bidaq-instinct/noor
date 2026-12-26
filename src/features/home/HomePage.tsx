@@ -148,8 +148,8 @@ export function HomePage() {
       {travel && (
         <Card className="flex items-center justify-between gap-2 border-gold/40 p-3">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-semibold">انت في مدينة تانية</p>
-            <p className="text-[11px] text-muted">
+            <p className="text-[var(--text-sm)] font-semibold">انت في مدينة تانية</p>
+            <p className="text-[var(--text-xs)] text-muted">
               أقرب مدينة عندك: {travel.city.name} (على بعد {toArabicDigits(Math.round(travel.km))} كم). أحدّث المواقيت؟
             </p>
           </div>
@@ -160,7 +160,7 @@ export function HomePage() {
                 setCity(travel.city);
                 setTravel(null);
               }}
-              className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[12px] font-semibold text-white"
+              className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
             >
               حدّث
             </button>
@@ -170,7 +170,7 @@ export function HomePage() {
                 localStorage.setItem(`noor-travel-dismissed-${todayKey()}`, '1');
                 setTravel(null);
               }}
-              className="min-h-[44px] rounded-[11px] border border-line px-3 text-[12px] text-muted"
+              className="min-h-[44px] rounded-[11px] border border-line px-3 text-[var(--text-sm)] text-muted"
             >
               مش دلوقتي
             </button>
@@ -181,14 +181,14 @@ export function HomePage() {
       {inRamadan && ramadanTimesToday && ramadanEvent && (
         <Card className="space-y-1.5 border-gold/40 p-3">
           <div className="flex items-center justify-between">
-            <p className="text-[12.5px] font-semibold text-gold-ink">
+            <p className="text-[var(--text-sm)] font-semibold text-gold-ink">
               رمضان {toArabicDigits(ramadanDay(now, hijriOffset))}
             </p>
-            <p className="num text-[11px] text-muted">
+            <p className="num text-[var(--text-xs)] text-muted">
               الإمساك {formatClock(ramadanTimesToday.imsak)} · الفطار {formatClock(ramadanTimesToday.iftar)}
             </p>
           </div>
-          <p className="text-[13px]">
+          <p className="text-[var(--text-sm)]">
             فاضل على {ramadanEvent.kind === 'imsak' ? 'الإمساك' : 'الفطار'}:{' '}
             <span className="num font-semibold">
               {countdown(Math.max(0, ramadanEvent.at.getTime() - now.getTime())).label}
@@ -204,30 +204,30 @@ export function HomePage() {
         className="relative block overflow-hidden rounded-[var(--radius-xl)] bg-gradient-to-br from-hero-from to-hero-to p-3.5 text-white shadow-[var(--shadow-2)] active:opacity-95"
       >
         <div className="relative">
-          <div className="flex items-center justify-between text-[12.5px] text-white/90">
+          <div className="flex items-center justify-between text-[var(--text-sm)] text-white/90">
             <span>الصلاة الجاية</span>
-            <span className="text-[11px] text-white/80">المواقيت والتفاصيل ›</span>
+            <span className="text-[var(--text-xs)] text-white/80">المواقيت والتفاصيل ›</span>
           </div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[26px] font-bold">{next.slot.name}</span>
-            <span className="text-[18px] font-semibold text-white">{formatClock(next.slot.at)}</span>
-            {next.tomorrow && <span className="text-[12px] text-white/90">بكرة</span>}
+            <span className="text-[var(--text-xl)] font-bold">{next.slot.name}</span>
+            <span className="text-[var(--text-lg)] font-semibold text-white">{formatClock(next.slot.at)}</span>
+            {next.tomorrow && <span className="text-[var(--text-sm)] text-white/90">بكرة</span>}
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <small className="text-[12px] font-normal text-white/90">فاضل</small>
-            <span className="text-[26px] font-bold tracking-tight">{cd.label}</span>
+            <small className="text-[var(--text-sm)] font-normal text-white/90">فاضل</small>
+            <span className="text-[var(--text-xl)] font-bold tracking-tight">{cd.label}</span>
           </div>
           {afterNext && (
-            <p className="mt-1 text-[12.5px] text-white/85">
+            <p className="mt-1 text-[var(--text-sm)] text-white/85">
               بعدها {afterNext.name} {formatClock(afterNext.at)}
               {afterNextIsTomorrow ? ' بكرة' : ''}
             </p>
           )}
-          <div className="mt-2.5 flex items-center justify-between border-t border-white/20 pt-2 text-[12.5px] text-white/90">
+          <div className="mt-2.5 flex items-center justify-between border-t border-white/20 pt-2 text-[var(--text-sm)] text-white/90">
             <span>{weekdayName(now)}</span>
             <span title="تقويم أم القرى، ودار الإفتاء ممكن تختلف يوم">
               {hijri.text}
-              <small className="ms-1 text-[10px] text-white/85">(أم القرى)</small>
+              <small className="ms-1 text-[var(--text-2xs)] text-white/85">(أم القرى)</small>
             </span>
           </div>
         </div>
@@ -236,8 +236,8 @@ export function HomePage() {
       {/* 2. the prayers of the day: the one that is now and the one after it */}
       <Card className="p-0">
         <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
-          <h2 className="text-[13.5px] font-semibold">مواقيت النهارده</h2>
-          <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[12px] text-accent">
+          <h2 className="text-[var(--text-base)] font-semibold">مواقيت النهارده</h2>
+          <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[var(--text-sm)] text-accent">
             كل المواقيت
           </Link>
         </div>
@@ -256,15 +256,20 @@ export function HomePage() {
                   key={slot.key}
                   className={'flex items-center justify-between gap-2 px-4 py-2 ' + (isNext ? 'bg-accent-soft/60' : '')}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className={isNext ? 'font-semibold text-accent' : ''}>{slot.name}</span>
                     {isCurrent && (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] text-accent">دلوقتي</span>
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">دلوقتي</span>
                     )}
                     {nextIsTomorrow && (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] text-accent">بكرة</span>
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">بكرة</span>
                     )}
-                    <span className={'num text-[14px] ' + (isNext ? 'font-semibold text-accent' : 'text-muted')}>
+                    <span
+                      className={
+                        'num shrink-0 whitespace-nowrap text-[var(--text-base)] ' +
+                        (isNext ? 'font-semibold text-accent' : 'text-muted')
+                      }
+                    >
                       {formatClock(slot.at)}
                     </span>
                   </span>
@@ -314,9 +319,9 @@ export function HomePage() {
             <Icon name="check" size={18} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[10.5px] font-semibold text-accent">الخطوة الجاية</span>
-            <span className="block text-[13.5px] font-semibold">{nextAction.title}</span>
-            <span className="block text-[11px] text-muted">{nextAction.detail}</span>
+            <span className="block text-[var(--text-2xs)] font-semibold text-accent">الخطوة الجاية</span>
+            <span className="block text-[var(--text-base)] font-semibold">{nextAction.title}</span>
+            <span className="block text-[var(--text-xs)] text-muted">{nextAction.detail}</span>
           </span>
           <Icon name="back" size={14} className="shrink-0 rotate-180 text-muted" />
         </Link>
@@ -327,12 +332,12 @@ export function HomePage() {
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[12px] text-accent"
+          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[var(--text-sm)] text-accent"
         >
           <Icon name="pin" size={13} />
           {city.name}
         </button>
-        <p className="min-w-0 flex-1 text-end text-[11.5px] leading-relaxed text-muted">
+        <p className="min-w-0 flex-1 text-end text-[var(--text-xs)] leading-relaxed text-muted">
           {todayLine}
         </p>
       </Card>
@@ -349,14 +354,14 @@ export function HomePage() {
             <Icon name="book" size={16} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[11.5px] font-semibold text-gold-ink">حديث اليوم</span>
-            <span className={'block text-[13px] leading-[1.95] ' + (hadithOpen ? '' : 'line-clamp-2')}>
+            <span className="block text-[var(--text-xs)] font-semibold text-gold-ink">حديث اليوم</span>
+            <span className={'block text-[var(--text-sm)] leading-[1.95] ' + (hadithOpen ? '' : 'line-clamp-2')}>
               {hadith.text}
             </span>
-            <span className="mt-0.5 block truncate text-[10.5px] text-muted">
+            <span className="mt-0.5 block truncate text-[var(--text-2xs)] text-muted">
               {hadith.narrator} — {hadith.source} · {hadith.grading}
             </span>
-            <span className="mt-1 block text-[10.5px] text-accent">
+            <span className="mt-1 block text-[var(--text-2xs)] text-accent">
               {hadithOpen ? 'اقفل الحديث' : 'اقرا الحديث كامل'}
             </span>
           </span>
@@ -368,7 +373,7 @@ export function HomePage() {
               onClick={() =>
                 shareImage({ text: hadith.text, reference: `${hadith.source} — ${hadith.grading}`, kind: 'hadith' })
               }
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[11.5px] text-muted"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[var(--text-xs)] text-muted"
             >
               <Icon name="share" size={13} />
               شارك كصورة
@@ -386,14 +391,14 @@ export function HomePage() {
           >
             <Icon name={lastRead ? 'bookmark' : 'book'} size={16} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1">
-              <span className="block break-words text-[13px] font-semibold">
+              <span className="block break-words text-[var(--text-sm)] font-semibold">
                 {lastRead
                   ? `سورة ${lastRead.name ?? toArabicDigits(lastRead.surah)} · آية ${toArabicDigits(lastRead.ayah)}`
                   : mushafPage > 1
                     ? `آخر صفحة فتحتها: ${toArabicDigits(mushafPage)}`
                     : 'لسه ما علّمتش موضع'}
               </span>
-              <span className="block text-[11px] text-muted">
+              <span className="block text-[var(--text-xs)] text-muted">
                 {lastRead
                   ? 'الموضع اللي علّمته — دوس تكمّل منه'
                   : mushafPage > 1
@@ -408,12 +413,12 @@ export function HomePage() {
 
       <Card className="p-0">
         <div className="px-4 pb-1 pt-3.5">
-          <h2 className="text-[13.5px] font-semibold">كل الأقسام</h2>
+          <h2 className="text-[var(--text-base)] font-semibold">كل الأقسام</h2>
         </div>
         <ul className="divide-y divide-line">
           {HOME_GROUPS.map((group) => (
             <li key={group.title} className="px-4 py-1.5">
-              <p className="mb-1 text-[11px] font-semibold text-muted">{group.title}</p>
+              <p className="mb-1 text-[var(--text-xs)] font-semibold text-muted">{group.title}</p>
               <div className="grid grid-cols-3 gap-1">
                 {group.to
                   .map((to) => HOME_MORE.find((item) => item.to === to))
@@ -425,7 +430,7 @@ export function HomePage() {
                       className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line bg-card px-2 active:bg-accent-soft/40"
                     >
                       <Icon name={item.icon} size={13} className="shrink-0 text-accent" />
-                      <span className="min-w-0 truncate text-[11.5px] font-medium">{item.label}</span>
+                      <span className="min-w-0 truncate text-[var(--text-xs)] font-medium">{item.label}</span>
                     </Link>
                   ))}
               </div>
@@ -434,7 +439,7 @@ export function HomePage() {
         </ul>
       </Card>
 
-      <p className="px-1 pb-2 text-center text-[11px] text-muted">
+      <p className="px-1 pb-2 text-center text-[var(--text-xs)] text-muted">
         طريقة الحساب: {method === 'egyptian' ? 'الهيئة المصرية العامة للمساحة' : 'حسب الإعدادات'}
       </p>
 

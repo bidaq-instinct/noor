@@ -70,7 +70,7 @@ export function QuranPage() {
               clear();
             }}
             className={
-              'flex-1 min-h-[44px] rounded-[11px] px-3 py-1.5 text-[12.5px] ' +
+              'flex-1 min-h-[44px] rounded-[11px] px-3 py-1.5 text-[var(--text-sm)] ' +
               (mode === tab.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted')
             }
           >
@@ -85,7 +85,7 @@ export function QuranPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={mode === 'surahs' ? 'دوّر على سورة…' : 'دوّر على كلمة في القرآن…'}
-          className="min-h-[44px] w-full bg-transparent text-[14px] outline-none placeholder:text-muted"
+          className="min-h-[44px] w-full bg-transparent text-[var(--text-base)] outline-none placeholder:text-muted"
         />
         {query && (
           <button type="button" onClick={() => setQuery('')} aria-label="مسح" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted">
@@ -102,13 +102,13 @@ export function QuranPage() {
         </div>
       )}
 
-      {error && <p className="rounded-[16px] bg-card p-4 text-center text-[13px] text-danger">{error}</p>}
+      {error && <p className="rounded-[16px] bg-card p-4 text-center text-[var(--text-sm)] text-danger">{error}</p>}
 
       {mode === 'ayahs' && data && (
         <>
-          {searching && <p className="px-1 text-[11.5px] text-muted">بيدوّر…</p>}
+          {searching && <p className="px-1 text-[var(--text-xs)] text-muted">بيدوّر…</p>}
           {!searching && query.trim().length >= 2 && (
-            <p className="px-1 text-[11.5px] text-muted">
+            <p className="px-1 text-[var(--text-xs)] text-muted">
               {toArabicDigits(total)} نتيجة{ready ? '' : ' · لسه بيفهرس'}
             </p>
           )}
@@ -118,7 +118,7 @@ export function QuranPage() {
               return (
                 <li key={`${hit.surah}-${hit.ayah}`} className="rounded-[16px] border border-line bg-card shadow-[var(--shadow-card)]">
                   <Link to={`/mushaf/${page ?? 1}`} className="block px-3.5 pb-1.5 pt-3">
-                    <span className="mb-1 flex items-center justify-between text-[11px] text-accent">
+                    <span className="mb-1 flex items-center justify-between text-[var(--text-xs)] text-accent">
                       <span>
                         سورة {hit.surahName} · آية {toArabicDigits(hit.ayah)}
                       </span>
@@ -126,15 +126,15 @@ export function QuranPage() {
                         {page ? `صفحة ${toArabicDigits(page)}` : 'المصحف'}
                       </span>
                     </span>
-                    <span className="line-clamp-2 block text-[14.5px] leading-[2]">
+                    <span className="line-clamp-2 block text-[var(--text-base)] leading-[2]">
                       <HighlightedAyah text={hit.text} words={words} />
                     </span>
                   </Link>
                   <div className="flex items-center justify-between px-3.5 pb-2">
-                    <Link to={ayahHref(hit.surah, hit.ayah)} className="inline-flex min-h-[44px] items-center text-[11.5px] text-accent">
+                    <Link to={ayahHref(hit.surah, hit.ayah)} className="inline-flex min-h-[44px] items-center text-[var(--text-xs)] text-accent">
                       افتح في السورة
                     </Link>
-                    <Link to={`/mushaf/${page ?? 1}`} className="inline-flex min-h-[44px] items-center text-[11.5px] text-muted">
+                    <Link to={`/mushaf/${page ?? 1}`} className="inline-flex min-h-[44px] items-center text-[var(--text-xs)] text-muted">
                       صفحة المصحف
                     </Link>
                   </div>
@@ -146,13 +146,13 @@ export function QuranPage() {
             <button
               type="button"
               onClick={loadMore}
-              className="w-full rounded-[14px] border border-line bg-card px-3 py-3 text-[12.5px] text-accent"
+              className="w-full rounded-[14px] border border-line bg-card px-3 py-3 text-[var(--text-sm)] text-accent"
             >
               اعرض المزيد ({toArabicDigits(total - hits.length)} كمان)
             </button>
           )}
           {!searching && query.trim().length >= 2 && hits.length === 0 && (
-            <p className="rounded-[16px] bg-card p-4 text-center text-[13px] text-muted">
+            <p className="rounded-[16px] bg-card p-4 text-center text-[var(--text-sm)] text-muted">
               مفيش آية فيها الكلمة دي. جرّب كلمة أقصر.
             </p>
           )}
@@ -167,12 +167,12 @@ export function QuranPage() {
                 to={`/quran/${s.n}`}
                 className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5 active:bg-accent-soft/40"
               >
-                <span className="num grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent">
+                <span className="num grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-[var(--text-sm)] font-semibold text-accent">
                   {toArabicDigits(s.n)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold">{s.name}</span>
-                  <span className="block text-[11px] text-muted">
+                  <span className="block truncate text-[var(--text-base)] font-semibold">{s.name}</span>
+                  <span className="block text-[var(--text-xs)] text-muted">
                     {s.type} · {toArabicDigits(s.ayahs.length)} آية
                   </span>
                 </span>
@@ -184,20 +184,20 @@ export function QuranPage() {
       )}
 
       {mode === 'surahs' && data && surahs.length === 0 && (
-        <p className="rounded-[16px] bg-card p-4 text-center text-[13px] text-muted">مفيش سورة بالاسم ده</p>
+        <p className="rounded-[16px] bg-card p-4 text-center text-[var(--text-sm)] text-muted">مفيش سورة بالاسم ده</p>
       )}
 
       <div className="grid grid-cols-2 gap-2">
         <Link
           to="/mushaf/1"
-          className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[12.5px] text-accent"
+          className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
         >
           <Icon name="book" size={15} />
           المصحف بالصفحات
         </Link>
         <Link
           to="/khatma"
-          className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[12.5px] text-accent"
+          className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
         >
           <Icon name="bookmark" size={15} />
           الختمة والورد
@@ -206,7 +206,7 @@ export function QuranPage() {
 
       <Link
         to="/bookmarks"
-        className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[12.5px] text-accent"
+        className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
       >
         <Icon name="bookmark" size={15} />
         العلامات المرجعية

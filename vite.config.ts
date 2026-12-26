@@ -3,6 +3,18 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { DATA_CACHE, SW_AUDIO_CACHE } from './src/lib/cacheNames';
+import { execSync } from 'node:child_process';
+
+// the running bundle can say which commit it was built from (see src/lib/buildInfo.ts)
+const BUILD_ID = (() => {
+  try {
+    return (
+      execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'dev'
+    );
+  } catch {
+    return 'dev';
+  }
+})();
 
 export default defineConfig({
   /**
@@ -13,11 +25,12 @@ export default defineConfig({
   test: {
     env: { TZ: 'Africa/Cairo' },
   },
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
         name: 'نور — مواقيت وأذكار ومصحف',
@@ -43,6 +56,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: false,
         globPatterns: [
           '**/*.{js,css,html,png,svg,woff2}',
           // core data only (not the 22 MB of tafsir, not the 1.6 MB mushaf layout): so the Quran

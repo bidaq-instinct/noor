@@ -31,7 +31,7 @@ describe('CityPicker', () => {
     const onClose = vi.fn();
     render(<CityPicker onClose={onClose} />);
     expect(document.activeElement).toBe(screen.getByLabelText('اسم المدينة'));
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

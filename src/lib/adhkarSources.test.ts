@@ -15,19 +15,26 @@ const data = JSON.parse(readFileSync('public/data/adhkar.json', 'utf8')) as Sect
 const keys = data.flatMap((section, s) => section.items.map((_, i) => `${s}:${i}`));
 
 describe('adhkar sources', () => {
-  it('gives every dhikr a source except the one that was not found in either book', () => {
+  it('gives every dhikr an entry, and the one without a citation says so in words', () => {
     expect(keys).toHaveLength(106);
-    expect(ADHKAR_SOURCE_COUNT).toBe(105);
+    expect(ADHKAR_SOURCE_COUNT).toBe(106);
+    // no dhikr is left blank
     const missing = keys.filter((key) => !adhkarSource(...(key.split(':').map(Number) as [number, number])));
-    expect(missing).toEqual([...ADHKAR_WITHOUT_SOURCE]);
-    expect(missing).toEqual(['0:23']);
+    expect(missing).toEqual([]);
+    // the salawat is carried, and its entry is the honest one
+    const salawat = adhkarSource(0, 23);
+    expect(salawat?.uncited).toBe(true);
+    expect(salawat?.book).toBeUndefined();
+    expect(salawat?.page).toBeUndefined();
+    expect(formatSource(salawat!)).toBe('مفيش إسناد ليه في مصادر التطبيق');
+    expect([...ADHKAR_WITHOUT_SOURCE]).toEqual(['0:23']);
   });
 
   it('names the book, the page or hadith number, and the chapter for each one', () => {
     for (const key of keys) {
       const [s, i] = key.split(':').map(Number) as [number, number];
       const source = adhkarSource(s, i);
-      if (!source) continue;
+      if (!source || source.uncited) continue;
       expect(['الأذكار', 'النسائي', 'صحيح مسلم', 'سنن أبي داود'], key).toContain(source.book);
       if (source.hadith) {
         // the hadith collections are cited by number, in Arabic-Indic digits

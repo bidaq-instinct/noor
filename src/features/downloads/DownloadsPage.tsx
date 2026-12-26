@@ -178,19 +178,19 @@ export function DownloadsPage() {
     return (
       <li key={s.n} className="flex min-h-[56px] items-center justify-between gap-2 px-3 py-1.5">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[11px] text-muted">
+          <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[var(--text-xs)] text-muted">
             {toArabicDigits(s.n)}
           </span>
-          <span className="truncate text-[13.5px]">{s.name}</span>
+          <span className="truncate text-[var(--text-base)]">{s.name}</span>
         </span>
         {isDone ? (
           <span className="flex shrink-0 items-center gap-1">
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-accent">
+            <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[var(--text-xs)] text-accent">
               <Icon name="check" size={12} />
               محمّلة
             </span>
             {sizes[s.n] !== undefined && (
-              <span className="num text-[10px] text-muted">{mb(sizes[s.n])} ميجا</span>
+              <span className="num text-[var(--text-2xs)] text-muted">{mb(sizes[s.n])} ميجا</span>
             )}
             <button
               type="button"
@@ -202,16 +202,16 @@ export function DownloadsPage() {
             </button>
           </span>
         ) : isCurrent ? (
-          <span className="num text-[12px] text-muted">
+          <span className="num text-[var(--text-sm)] text-muted">
             {toArabicDigits(current!.done)}/{toArabicDigits(current!.total)}
           </span>
         ) : isQueued ? (
-          <span className="text-[11.5px] text-muted">في الانتظار</span>
+          <span className="text-[var(--text-xs)] text-muted">في الانتظار</span>
         ) : (
           <button
             type="button"
             onClick={() => enqueue([s.n])}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-line px-2.5 text-[11.5px] text-accent active:bg-accent-soft"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-line px-2.5 text-[var(--text-xs)] text-accent active:bg-accent-soft"
           >
             <Icon name="download" size={14} />
             تحميل
@@ -232,13 +232,13 @@ export function DownloadsPage() {
       <Card className="space-y-3">
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-[var(--radius-md)] bg-surface-2 px-3 py-2.5">
-            <p className="text-[11px] text-muted">جاهز أوفلاين</p>
-            <p className="mt-0.5 text-[15px] font-bold leading-tight text-accent">{savedLabel(doneCount)}</p>
-            <p className="num mt-0.5 text-[10.5px] text-muted">من {toArabicDigits(surahs.length || 114)} سورة</p>
+            <p className="text-[var(--text-xs)] text-muted">جاهز أوفلاين</p>
+            <p className="mt-0.5 text-[var(--text-base)] font-bold leading-tight text-accent">{savedLabel(doneCount)}</p>
+            <p className="num mt-0.5 text-[var(--text-2xs)] text-muted">من {toArabicDigits(surahs.length || 114)} سورة</p>
           </div>
           <div className="rounded-[var(--radius-md)] bg-surface-2 px-3 py-2.5">
-            <p className="text-[11px] text-muted">المساحة المستخدمة</p>
-            <p className="num mt-0.5 text-[17px] font-bold">
+            <p className="text-[var(--text-xs)] text-muted">المساحة المستخدمة</p>
+            <p className="num mt-0.5 text-[var(--text-md)] font-bold">
               {/* the two cells must never contradict each other: a surah count with
                   «no files saved» beside it reads as a bug, so an unmeasured size is
                   said as unmeasured, and only a real empty state says «none» */}
@@ -246,16 +246,16 @@ export function DownloadsPage() {
                 usage.used > 0 ? (
                   `${mb(usage.used)} ميجا`
                 ) : doneCount > 0 ? (
-                  <span className="text-[12.5px] font-semibold text-muted">مش مقاس</span>
+                  <span className="text-[var(--text-sm)] font-semibold text-muted">مش مقاس</span>
                 ) : (
-                  <span className="text-[12.5px] font-semibold text-muted">مفيش ملفات محفوظة</span>
+                  <span className="text-[var(--text-sm)] font-semibold text-muted">مفيش ملفات محفوظة</span>
                 )
               ) : (
                 '—'
               )}
             </p>
             {usage && usage.used === 0 && doneCount > 0 && (
-              <p className="text-[10px] leading-snug text-muted">المتصفح مش بيدّي حجم التخزين</p>
+              <p className="text-[var(--text-2xs)] leading-snug text-muted">المتصفح مش بيدّي حجم التخزين</p>
             )}
           </div>
         </div>
@@ -268,11 +268,11 @@ export function DownloadsPage() {
         </div>
 
         <label className="block">
-          <span className="mb-1.5 block text-[12px] font-medium text-muted">القارئ</span>
+          <span className="mb-1.5 block text-[var(--text-sm)] font-medium text-muted">القارئ</span>
           <select
             value={reciter}
             onChange={(e) => setReciter(e.target.value)}
-            className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 text-[13.5px]"
+            className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 text-[var(--text-base)]"
           >
             {RECITERS.map((r) => (
               <option key={r.id} value={r.id}>
@@ -283,12 +283,12 @@ export function DownloadsPage() {
         </label>
 
         {usage && (
-          <p className="num text-[11.5px] text-muted">
+          <p className="num text-[var(--text-xs)] text-muted">
             من أصل {mb(usage.quota)} ميجا متاحة للتطبيق.
           </p>
         )}
 
-        <p className="rounded-[var(--radius-md)] border border-gold/25 bg-gold/[0.07] p-2.5 text-[11.5px] leading-relaxed text-muted">
+        <p className="rounded-[var(--radius-md)] border border-gold/25 bg-gold/[0.07] p-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
           القرآن كله بصوت قارئ واحد ممكن يوصل لمئات الميجابايت. لو النت عندك محدود، حمّل على الواي فاي
           وابدأ بسور قليلة.
         </p>
@@ -298,7 +298,7 @@ export function DownloadsPage() {
             type="button"
             disabled={running}
             onClick={() => enqueue(surahs.map((s) => s.n))}
-            className="min-h-[48px] rounded-[var(--radius-md)] bg-accent px-3 text-[12.5px] font-semibold text-white active:opacity-90 disabled:opacity-50"
+            className="min-h-[48px] rounded-[var(--radius-md)] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white active:opacity-90 disabled:opacity-50"
           >
             تحميل المصحف كله
           </button>
@@ -306,7 +306,7 @@ export function DownloadsPage() {
             type="button"
             disabled={running}
             onClick={() => enqueue(surahs.filter((s) => s.n >= 78).map((s) => s.n))}
-            className="min-h-[48px] rounded-[var(--radius-md)] border border-accent px-3 text-[12.5px] font-semibold text-accent active:bg-accent-soft disabled:opacity-50"
+            className="min-h-[48px] rounded-[var(--radius-md)] border border-accent px-3 text-[var(--text-sm)] font-semibold text-accent active:bg-accent-soft disabled:opacity-50"
           >
             جزء عمّ (٧٨–١١٤)
           </button>
@@ -314,7 +314,7 @@ export function DownloadsPage() {
 
         {running && (
           <div className="space-y-2 rounded-[var(--radius-md)] border border-line bg-surface-2 p-3">
-            <p className="text-[12px]">
+            <p className="text-[var(--text-sm)]">
               بيحمّل سورة {current ? surahs[current.surah - 1]?.name : ''}{' '}
               {current && (
                 <span className="num text-muted">
@@ -326,14 +326,14 @@ export function DownloadsPage() {
             <button
               type="button"
               onClick={cancel}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-danger/40 px-3 text-[12px] text-danger"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-danger/40 px-3 text-[var(--text-sm)] text-danger"
             >
               <Icon name="close" size={14} />
               وقّف التحميل
             </button>
           </div>
         )}
-        {error && <p className="text-[12px] text-danger">{error}</p>}
+        {error && <p className="text-[var(--text-sm)] text-danger">{error}</p>}
       </Card>
 
       <div>
@@ -365,9 +365,9 @@ export function DownloadsPage() {
                 className="flex items-start justify-between gap-2 rounded-[var(--radius-md)] border border-line bg-surface-2 p-3"
               >
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold">{row.title}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">{row.note}</p>
-                  <p className={'mt-1 text-[11.5px] ' + (full ? 'text-accent' : 'text-muted')}>
+                  <p className="text-[var(--text-sm)] font-semibold">{row.title}</p>
+                  <p className="mt-0.5 text-[var(--text-xs)] text-muted">{row.note}</p>
+                  <p className={'mt-1 text-[var(--text-xs)] ' + (full ? 'text-accent' : 'text-muted')}>
                     {busy ? 'بيتحمّل…' : offlineLabel(row.saved, row.files.length)}
                   </p>
                 </div>
@@ -386,7 +386,7 @@ export function DownloadsPage() {
                     type="button"
                     disabled={busy || offlineBusy !== ''}
                     onClick={() => void downloadOffline(row.id, [...row.files])}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-accent px-3 text-[12.5px] font-semibold text-accent active:bg-accent-soft disabled:opacity-40"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-accent px-3 text-[var(--text-sm)] font-semibold text-accent active:bg-accent-soft disabled:opacity-40"
                   >
                     <Icon name="download" size={15} />
                     تحميل
@@ -395,9 +395,9 @@ export function DownloadsPage() {
               </div>
             );
           })}
-          {offlineMsg && <p className="text-[12px] text-muted">{offlineMsg}</p>}
+          {offlineMsg && <p className="text-[var(--text-sm)] text-muted">{offlineMsg}</p>}
           {isNative() && (
-            <p className="text-[11.5px] leading-relaxed text-muted">
+            <p className="text-[var(--text-xs)] leading-relaxed text-muted">
               جوه التطبيق الملفات دي متضمّنة أصلًا، فالتحميل هنا للمتصفح بس.
             </p>
           )}
@@ -411,7 +411,7 @@ export function DownloadsPage() {
             <button
               type="button"
               onClick={() => setOpenJuz(openJuz.length ? [] : groups.map(([juz]) => juz))}
-              className="mb-1 inline-flex min-h-[44px] items-center px-1 text-[11.5px] text-accent"
+              className="mb-1 inline-flex min-h-[44px] items-center px-1 text-[var(--text-xs)] text-accent"
             >
               {openJuz.length ? 'اقفل الكل' : 'افتح الكل'}
             </button>
@@ -423,7 +423,7 @@ export function DownloadsPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="دوّر على سورة بالاسم أو الرقم…"
           aria-label="دوّر على سورة"
-          className="mb-2 min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[13px]"
+          className="mb-2 min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[var(--text-sm)]"
         />
 
         {searching ? (
@@ -432,7 +432,7 @@ export function DownloadsPage() {
               {filtered.map(surahRow)}
             </ul>
           ) : (
-            <p className="rounded-[var(--radius-lg)] border border-line bg-card px-4 py-6 text-center text-[12.5px] text-muted">
+            <p className="rounded-[var(--radius-lg)] border border-line bg-card px-4 py-6 text-center text-[var(--text-sm)] text-muted">
               مفيش سورة بالاسم ده.
             </p>
           )
@@ -455,8 +455,8 @@ export function DownloadsPage() {
                     className="flex min-h-[52px] w-full items-center justify-between gap-2 px-3 text-start active:bg-surface-2"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold">الجزء {toArabicDigits(juz)}</span>
-                      <span className="num block text-[10.5px] text-muted">
+                      <span className="block text-[var(--text-sm)] font-semibold">الجزء {toArabicDigits(juz)}</span>
+                      <span className="num block text-[var(--text-2xs)] text-muted">
                         {toArabicDigits(list.length)} سور · {toArabicDigits(ready)} جاهزة
                       </span>
                     </span>

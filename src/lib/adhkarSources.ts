@@ -13,8 +13,8 @@
 export type AdhkarBook = 'الأذكار' | 'النسائي' | 'صحيح مسلم' | 'سنن أبي داود';
 
 export interface AdhkarSource {
-  /** the book the wording was read in */
-  book: AdhkarBook;
+  /** the book the wording was read in; absent only when the app cites nothing for it */
+  book?: AdhkarBook;
   /** printed page in that edition; absent for the hadith collections, which are cited by number */
   page?: number;
   /** hadith number in the collection named by `book`, in Arabic-Indic digits */
@@ -23,6 +23,12 @@ export interface AdhkarSource {
   bab: string;
   /** where our wording differs from the printed one, or he names it without quoting it */
   note?: string;
+  /**
+   * The app carries this dhikr without a citation, and says so rather than
+   * leaving a blank. Used only where the wording was looked for in every book
+   * the app cites and not found in any of them.
+   */
+  uncited?: true;
 }
 
 export const ADHKAR_SOURCE_TITLE = 'أذكار الصباح والمساء — من كتاب «الأذكار» للإمام النووي';
@@ -30,6 +36,20 @@ export const ADHKAR_SOURCE_SUBTITLE =
   'الأذكار وأحكامها من «حلية الأبرار» للنووي، وما ليس فيه من «عمل اليوم والليلة» للنسائي، وأذكار الصلاة من الصحيحين والسنن';
 
 const BY_WORKSHEET_ID: Record<string, AdhkarSource> = {
+  /**
+   * «اللهم صل وسلم على نبينا محمد» عشر مرات — kept by his decision (2026-12-23).
+   *
+   * Its wording is not in any book the app cites: it is Ḥiṣn al-Muslim 98,
+   * traced to al-Ṭabarānī through مجمع الزوائد ١٠/١٢٠, and the near hadith in
+   * Ṣaḥīḥ Muslim (٤٠٨) is a different wording with a different reward («من صلى
+   * عليّ واحدة»). Neither of those is a book this app cites, so it is carried
+   * with no citation and says so, instead of borrowing one it does not have.
+   */
+  '01-24': {
+    uncited: true,
+    bab: 'باب ما يقال عند الصباح وعند المساء',
+    note: 'مفيش إسناد ليه في مصادر التطبيق',
+  },
   '01-01': {
     book: 'الأذكار',
     page: 159,
@@ -583,6 +603,11 @@ const SOURCES: Record<string, AdhkarSource> = Object.fromEntries(
 );
 
 /** The items whose wording was not found in either book, so nothing is shown for them yet. */
+/**
+ * The one dhikr the app carries without a citation, in the app's own key form.
+ * It still has an entry — one that says, in words, that there is no citation —
+ * so the screen never shows a blank where every other dhikr shows a source.
+ */
 export const ADHKAR_WITHOUT_SOURCE = ['0:23'] as const;
 
 export function adhkarSource(sectionIndex: number, itemIndex: number): AdhkarSource | null {
@@ -601,7 +626,9 @@ const BOOK_LABELS: Record<AdhkarBook, string> = {
 };
 
 export function formatSource(source: AdhkarSource): string {
-  const book = BOOK_LABELS[source.book] ?? source.book;
+  if (source.uncited) return 'مفيش إسناد ليه في مصادر التطبيق';
+  const book = source.book ? (BOOK_LABELS[source.book] ?? source.book) : '';
+  if (!book) return 'مفيش إسناد ليه في مصادر التطبيق';
   if (source.hadith) return `${book}، حديث ${source.hadith}`;
   const page = String(source.page ?? '').replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
   return `${book} ص${page}`;

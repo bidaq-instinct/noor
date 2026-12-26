@@ -37,7 +37,7 @@ export function DhikrRemindersSection() {
   return (
     <div className="space-y-2">
       {locked && (
-        <p className="rounded-[12px] bg-gold/10 p-2.5 text-[11.5px] leading-relaxed text-muted">
+        <p className="rounded-[12px] bg-gold/10 p-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
           تذكيرات الأذكار بتتبعت من تطبيق الأندرويد بس. اختياراتك هنا محفوظة زي ما هي، والمفاتيح
           مقفولة عشان متوهمكش إنها شغالة في المتصفح.
         </p>
@@ -54,8 +54,8 @@ export function DhikrRemindersSection() {
               }
             >
               <span className="flex flex-col">
-                <span className="text-[13px]">{meta.short}</span>
-                <span className="text-[11px] text-muted">{describeReminder(reminder, toArabicDigits)}</span>
+                <span className="text-[var(--text-sm)]">{meta.short}</span>
+                <span className="text-[var(--text-xs)] text-muted">{describeReminder(reminder, toArabicDigits)}</span>
               </span>
               <Toggle
                 on={reminder.enabled}
@@ -71,7 +71,7 @@ export function DhikrRemindersSection() {
                   disabled={locked}
                   value={reminder.anchor}
                   onChange={(e) => update(id, { anchor: e.target.value as DhikrAnchor })}
-                  className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px] disabled:opacity-50"
+                  className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
                 >
                   {ANCHOR_OPTIONS.map((anchor) => (
                     <option key={anchor} value={anchor}>
@@ -86,10 +86,10 @@ export function DhikrRemindersSection() {
                     disabled={locked}
                     value={reminder.time}
                     onChange={(e) => update(id, { time: e.target.value })}
-                    className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px] disabled:opacity-50"
+                    className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)] disabled:opacity-50"
                   />
                 ) : (
-                  <label className="flex items-center gap-1.5 text-[11.5px] text-muted">
+                  <label className="flex items-center gap-1.5 text-[var(--text-xs)] text-muted">
                     {reminder.offset < 0 ? 'قبل' : 'بعد'} بـ
                     <input
                       type="number"
@@ -139,19 +139,19 @@ export function PrayerWidgetCard() {
 
   return (
     <div className="space-y-2 rounded-[12px] border border-line p-3">
-      <p className="text-[13px] font-semibold">ويدجت الصلاة على الشاشة الرئيسية</p>
-      <p className="text-[11.5px] leading-relaxed text-muted">
+      <p className="text-[var(--text-sm)] font-semibold">ويدجت الصلاة على الشاشة الرئيسية</p>
+      <p className="text-[var(--text-xs)] leading-relaxed text-muted">
         الصلاة الجاية ووقتها والعدّ التنازلي، من غير إنترنت. ضيفه من شاشة الموبايل: دوس مطوّل على
         الشاشة ← الودجات ← نور.
       </p>
       <button
         type="button"
         onClick={() => void refresh()}
-        className="w-full rounded-[12px] border border-line px-3 py-2 text-[12.5px]"
+        className="w-full rounded-[12px] border border-line px-3 py-2 text-[var(--text-sm)]"
       >
         {widgetSupported() ? 'حدّث الويدجت دلوقتي' : 'الويدجت في تطبيق الأندرويد فقط'}
       </button>
-      {note && <p className="text-[11.5px] text-muted">{note}</p>}
+      {note && <p className="text-[var(--text-xs)] text-muted">{note}</p>}
     </div>
   );
 }

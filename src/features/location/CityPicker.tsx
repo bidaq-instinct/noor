@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/ui/Icon';
 import { useSettings } from '../../app/store';
+import { useDialog } from '../../lib/useDialog';
 import type { City } from '../../types';
 
 interface NominatimHit {
@@ -59,14 +60,7 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
   const [remote, setRemote] = useState<City[]>([]);
   const [status, setStatus] = useState<'idle' | 'searching' | 'locating' | 'error'>('idle');
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const dialogRef = useDialog(onClose, 'input');
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/cities.json`)
@@ -150,6 +144,7 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="اختار المدينة"
@@ -157,7 +152,7 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[15px] font-bold">اختار المدينة</h2>
+          <h2 className="text-[var(--text-base)] font-bold">اختار المدينة</h2>
           <button type="button" onClick={onClose} aria-label="إغلاق" className="text-muted">
             <Icon name="close" size={18} />
           </button>
@@ -166,13 +161,13 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={useMyLocation}
-          className="mb-3 flex w-full items-center justify-center gap-2 rounded-[14px] bg-accent px-3 py-2.5 text-[13.5px] font-semibold text-white"
+          className="mb-3 flex w-full items-center justify-center gap-2 rounded-[14px] bg-accent px-3 py-2.5 text-[var(--text-base)] font-semibold text-white"
         >
           <Icon name="pin" size={17} />
           {status === 'locating' ? 'بحدد موقعك…' : 'استخدم موقعي الحالي'}
         </button>
 
-        {message && <p className="mb-3 rounded-[12px] bg-danger/10 p-2.5 text-[12px] text-danger">{message}</p>}
+        {message && <p className="mb-3 rounded-[12px] bg-danger/10 p-2.5 text-[var(--text-sm)] text-danger">{message}</p>}
 
         <label className="mb-2 flex items-center gap-2 rounded-[14px] border border-line bg-bg px-3 py-2.5">
           <Icon name="search" size={17} className="text-muted" />
@@ -182,16 +177,16 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
             placeholder="اسم المدينة…"
             aria-label="اسم المدينة"
             autoFocus
-            className="w-full bg-transparent text-[14px] outline-none placeholder:text-muted"
+            className="w-full bg-transparent text-[var(--text-base)] outline-none placeholder:text-muted"
           />
         </label>
 
-        <p className="mt-1.5 px-1 text-[10.5px] leading-relaxed text-muted">
+        <p className="mt-1.5 px-1 text-[var(--text-2xs)] leading-relaxed text-muted">
           البحث بيتبعت لخدمة OpenStreetMap (nominatim.openstreetmap.org) عشان يجيب اسم المكان. المواقيت نفسها
           بتتحسب على جهازك.
         </p>
 
-        <p className="mb-1 mt-3 px-1 text-[11.5px] text-muted">
+        <p className="mb-1 mt-3 px-1 text-[var(--text-xs)] text-muted">
           {query.trim() ? 'نتايج البحث' : 'مدن مصر'}
           {status === 'searching' && ' · بيدوّر…'}
         </p>
@@ -207,8 +202,8 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
                   (c.name === city.name ? 'border-accent bg-accent-soft' : 'border-line bg-bg')
                 }
               >
-                <span className="text-[13.5px]">{c.name}</span>
-                {c.name === city.name && <span className="text-[10.5px] text-accent">مدينتك الحالية</span>}
+                <span className="text-[var(--text-base)]">{c.name}</span>
+                {c.name === city.name && <span className="text-[var(--text-2xs)] text-accent">مدينتك الحالية</span>}
               </button>
             </li>
           ))}

@@ -29,20 +29,20 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="grid min-h-[70vh] place-items-center p-6 text-center">
         <div className="w-full max-w-sm space-y-3">
-          <p className="text-[17px] font-bold">حصل خطأ في الشاشة دي</p>
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-[var(--text-md)] font-bold">حصل خطأ في الشاشة دي</p>
+          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
             بياناتك كلها سليمة. جرّب تحديث الصفحة، ولو اتكرر ابعت صورة من الشاشة دي.
           </p>
           <pre
             dir="ltr"
-            className="max-h-32 overflow-auto rounded-[12px] bg-card p-2 text-start text-[10px] text-muted"
+            className="max-h-32 overflow-auto rounded-[12px] bg-card p-2 text-start text-[var(--text-2xs)] text-muted"
           >
             {this.state.error.message}
           </pre>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="w-full rounded-[14px] bg-accent py-3 text-[14px] text-white"
+            className="w-full rounded-[14px] bg-accent py-3 text-[var(--text-base)] text-white"
           >
             حدّث الصفحة
           </button>

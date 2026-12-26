@@ -47,7 +47,7 @@ export function SalihPage() {
               aria-pressed={active}
               onClick={() => setSelected(t.id)}
               className={
-                'min-h-[44px] rounded-full border px-3 text-[12px] ' +
+                'min-h-[44px] rounded-full border px-3 text-[var(--text-sm)] ' +
                 (active
                   ? 'border-accent bg-accent/10 font-semibold text-accent'
                   : 'border-line text-muted active:bg-surface-2')
@@ -60,44 +60,44 @@ export function SalihPage() {
       </div>
 
       <Card>
-        <p className="text-[11.5px] text-muted">{theme.hint}</p>
-        {error && <p className="mt-2 text-[12.5px] text-danger">{error}</p>}
-        {!error && !verse && <p className="mt-2 text-[12.5px] text-muted">بنحمّل الآية…</p>}
+        <p className="text-[var(--text-xs)] text-muted">{theme.hint}</p>
+        {error && <p className="mt-2 text-[var(--text-sm)] text-danger">{error}</p>}
+        {!error && !verse && <p className="mt-2 text-[var(--text-sm)] text-muted">بنحمّل الآية…</p>}
         {verse && (
           <>
             <p
               dir="rtl"
-              className="mt-2 text-[19px] leading-[2.1] font-medium"
+              className="mt-2 text-[var(--text-lg)] leading-[2.1] font-medium"
               style={{ fontFamily: "'Amiri Quran', 'Noto Kufi Arabic', serif" }}
             >
               {verse.text}
             </p>
-            <p className="mt-2 text-[11.5px] text-muted">سورة {verse.label}</p>
+            <p className="mt-2 text-[var(--text-xs)] text-muted">سورة {verse.label}</p>
           </>
         )}
       </Card>
 
       {hadith && (
         <Card>
-          <p className="text-[15px] leading-relaxed">{hadith.text}</p>
-          <p className="mt-2 text-[11.5px] text-muted">{hadith.narrator}</p>
-          <p className="mt-0.5 text-[11px] text-muted">{hadith.source}</p>
+          <p className="text-[var(--text-base)] leading-relaxed">{hadith.text}</p>
+          <p className="mt-2 text-[var(--text-xs)] text-muted">{hadith.narrator}</p>
+          <p className="mt-0.5 text-[var(--text-xs)] text-muted">{hadith.source}</p>
         </Card>
       )}
 
       <Card>
-        <p className="text-[12px] font-semibold">اقعد معاها شوية</p>
-        <p className="mt-1 text-[13px] leading-relaxed text-muted">{theme.prompt}</p>
+        <p className="text-[var(--text-sm)] font-semibold">اقعد معاها شوية</p>
+        <p className="mt-1 text-[var(--text-sm)] leading-relaxed text-muted">{theme.prompt}</p>
         <Link
           to={`/tawba?draft=${encodeURIComponent(theme.prompt)}`}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[12.5px] text-accent"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[var(--text-sm)] text-accent"
         >
           <Icon name="beads" size={14} />
           اكتب خاطرة في يومياتي
         </Link>
       </Card>
 
-      <p className="px-1 text-[10.5px] leading-relaxed text-muted">
+      <p className="px-1 text-[var(--text-2xs)] leading-relaxed text-muted">
         التأمّل هنا من غير أي نموذج ذكاء اصطناعي: آية من مصحف التطبيق نفسه، وحديث من صحيح البخاري ومسلم
         بالرقم اللي فيه. مفيش سؤال ولا جواب مكتوب من عندنا.
       </p>

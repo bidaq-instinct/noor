@@ -58,10 +58,10 @@ export function AnalysisPage() {
 
       <Card className="border-gold/50 bg-gold/10">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-[12.5px] font-semibold">
-            المستوى <span className="num text-[22px] font-bold text-gold-ink">{toArabicDigits(xp.level)}</span>
+          <p className="text-[var(--text-sm)] font-semibold">
+            المستوى <span className="num text-[var(--text-xl)] font-bold text-gold-ink">{toArabicDigits(xp.level)}</span>
           </p>
-          <p className="num text-[12.5px] text-muted">
+          <p className="num text-[var(--text-sm)] text-muted">
             {toArabicDigits(xp.xp)} XP · فاضل {toArabicDigits(Math.max(0, xp.nextAt - xp.xp))} للمستوى{' '}
             {toArabicDigits(xp.level + 1)}
           </p>
@@ -69,19 +69,19 @@ export function AnalysisPage() {
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line/60">
           <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(xp.progress * 100)}%` }} />
         </div>
-        <p className="mt-1 text-[10.5px] text-muted">
+        <p className="mt-1 text-[var(--text-2xs)] text-muted">
           ١٠ لكل عادة · ٥ لكل صلاة · ٢٥ لكل يوم ذهبي
         </p>
       </Card>
 
       <Card>
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-semibold">يوم الصبر</p>
-          <span className="rounded-full border border-line px-2 py-0.5 text-[10.5px] text-muted">
+          <p className="text-[var(--text-sm)] font-semibold">يوم الصبر</p>
+          <span className="rounded-full border border-line px-2 py-0.5 text-[var(--text-2xs)] text-muted">
             {usedThisMonth ? 'مستخدم الشهر ده' : 'متاح الشهر ده'}
           </span>
         </div>
-        <p className="mt-1 text-[11px] leading-relaxed text-muted">
+        <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
           يوم واحد في الشهر تحميه: السلسلة بتفضل شغالة واليوم مبيتحسبش ذهبي. اختار يوم من آخر أسبوع،
           ودوس تاني للتأكيد — وعندك «تراجع» بعدها.
         </p>
@@ -119,7 +119,7 @@ export function AnalysisPage() {
                   });
                 }}
                 className={
-                  'num grid h-11 flex-1 place-items-center rounded-[9px] border text-[11px] ' +
+                  'num grid h-11 flex-1 place-items-center rounded-[9px] border text-[var(--text-xs)] ' +
                   (confirmDay === day && !protectedDay ? 'border-accent bg-accent-soft font-bold text-accent ' : '') +
                   (protectedDay
                     ? 'border-gold bg-gold/20 font-bold text-gold-ink'
@@ -136,7 +136,7 @@ export function AnalysisPage() {
           })}
         </div>
         {usedThisMonth && (
-          <p className="mt-1.5 text-[10.5px] text-muted">
+          <p className="mt-1.5 text-[var(--text-2xs)] text-muted">
             محمي: {formatDayMonth(usedThisMonth)}
           </p>
         )}
@@ -145,11 +145,11 @@ export function AnalysisPage() {
       <SectionTitle>العادات</SectionTitle>
       <Card className="p-0">
         {stats.length === 0 ? (
-          <p className="px-4 py-4 text-[12px] text-muted">لسه مفيش عادات. ضيف واحدة من شاشة العادات.</p>
+          <p className="px-4 py-4 text-[var(--text-sm)] text-muted">لسه مفيش عادات. ضيف واحدة من شاشة العادات.</p>
         ) : (
           <table className="w-full border-separate border-spacing-y-1 px-3 py-2">
             <thead>
-              <tr className="text-[10px] text-muted">
+              <tr className="text-[var(--text-2xs)] text-muted">
                 <th className="text-start font-medium">العادة</th>
                 <th className="font-medium">٧ أيام</th>
                 <th className="font-medium">نسبة ٣٠ يوم</th>
@@ -159,8 +159,8 @@ export function AnalysisPage() {
             </thead>
             <tbody>
               {stats.map((row) => (
-                <tr key={row.id} className="text-[11.5px]">
-                  <td className="max-w-[110px] truncate pe-1 font-semibold">{row.name}</td>
+                <tr key={row.id} className="text-[var(--text-xs)]">
+                  <td className="max-w-[110px] break-words pe-1 font-semibold">{row.name}</td>
                   <td className="num text-center">{toArabicDigits(row.week)}</td>
                   <td className="num text-center">{toArabicDigits(row.rate)}٪</td>
                   <td className="text-center">
@@ -188,7 +188,7 @@ export function AnalysisPage() {
             const height = day.goldenDays === 0 ? 2 : Math.max(10, Math.round((day.goldenDays / maxGolden) * 64));
             return (
               <div key={day.index} className="flex flex-1 flex-col items-center gap-1">
-                <span className={'num text-[10px] ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')}>
+                <span className={'num text-[var(--text-2xs)] ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')}>
                   {toArabicDigits(day.goldenDays)}
                 </span>
                 <div className="flex h-[64px] w-full items-end justify-center">
@@ -200,7 +200,7 @@ export function AnalysisPage() {
                 </div>
                 <span
                   className={
-                    'whitespace-nowrap text-[8.5px] leading-none ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')
+                    'whitespace-nowrap text-[var(--text-2xs)] leading-none ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')
                   }
                 >
                   {SHORT_WEEKDAY[day.index]}
@@ -209,7 +209,7 @@ export function AnalysisPage() {
             );
           })}
         </div>
-        <p className="mt-2 text-[10.5px] text-muted">
+        <p className="mt-2 text-[var(--text-2xs)] text-muted">
           {bestWeekday.goldenDays > 0
             ? `أكتر أيام ذهبية عندك يوم ${WEEKDAY[bestWeekday.index]} — ${toArabicDigits(bestWeekday.goldenDays)} يوم في آخر ٦٠ يوم`
             : 'لسه مفيش أيام ذهبية في آخر ٦٠ يوم'}
@@ -219,17 +219,17 @@ export function AnalysisPage() {
       <SectionTitle>الصلوات</SectionTitle>
       <Card>
         <div className="flex items-center justify-between">
-          <p className="text-[12.5px]">
+          <p className="text-[var(--text-sm)]">
             آخر {toArabicDigits(prayers.days)} يوم:{' '}
             <span className="num font-semibold text-accent">{toArabicDigits(prayers.prayed)}</span> من{' '}
             {toArabicDigits(prayers.possible)} صلاة
           </p>
-          <span className="num text-[13px] font-bold">{toArabicDigits(prayers.rate)}٪</span>
+          <span className="num text-[var(--text-sm)] font-bold">{toArabicDigits(prayers.rate)}٪</span>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-line/60">
           <div className="h-full rounded-full bg-accent" style={{ width: `${prayers.rate}%` }} />
         </div>
-        <p className="mt-1.5 flex items-center gap-1 text-[10.5px] text-muted">
+        <p className="mt-1.5 flex items-center gap-1 text-[var(--text-2xs)] text-muted">
           <Icon name="check" size={11} /> بيتحسب من متتبع الصلوات في الرئيسية
         </p>
       </Card>

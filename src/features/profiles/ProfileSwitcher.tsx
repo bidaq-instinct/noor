@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../components/ui/Icon';
 import { useSettings } from '../../app/store';
 import { MAX_PROFILES } from '../../lib/profiles';
+import { useDialog } from '../../lib/useDialog';
 
 /**
  * أفراد البيت: the sheet that switches between the people sharing this phone.
@@ -21,6 +22,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [confirming, setConfirming] = useState<string | null>(null);
+  const dialogRef = useDialog(onClose);
 
   const canAdd = profiles.length < MAX_PROFILES;
   const canRemove = profiles.length > 1;
@@ -28,13 +30,15 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
+        aria-modal="true"
         aria-label="أفراد البيت"
         onClick={(e) => e.stopPropagation()}
         className="safe-b w-full max-w-[560px] rounded-t-[var(--radius-xl)] border-t border-line bg-card p-4 shadow-[var(--shadow-2)]"
       >
         <div className="flex items-center justify-between">
-          <p className="text-[14px] font-bold">أفراد البيت</p>
+          <p className="text-[var(--text-base)] font-bold">أفراد البيت</p>
           <button
             type="button"
             onClick={onClose}
@@ -44,7 +48,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
             <Icon name="close" size={14} />
           </button>
         </div>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+        <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
           كل فرد له عاداته وصلواته وأيامه الذهبية. كل حاجة على الجهاز، مفيش حسابات ولا مزامنة.
         </p>
 
@@ -66,7 +70,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                       autoFocus
                       aria-label="اسم الفرد"
                       onChange={(e) => setRenameValue(e.target.value)}
-                      className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px]"
+                      className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)]"
                     />
                     <button
                       type="button"
@@ -74,7 +78,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         renameProfile(profile.id, renameValue);
                         setRenaming(null);
                       }}
-                      className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white"
+                      className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[var(--text-sm)] font-semibold text-white"
                     >
                       حفظ
                     </button>
@@ -89,8 +93,8 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                       }}
                       className="min-w-0 flex-1 text-start"
                     >
-                      <span className="block truncate text-[13px] font-semibold">{profile.name}</span>
-                      <span className="mt-0.5 block text-[10.5px] text-muted">
+                      <span className="block truncate text-[var(--text-sm)] font-semibold">{profile.name}</span>
+                      <span className="mt-0.5 block text-[var(--text-2xs)] text-muted">
                         {active ? 'الفرد الحالي' : 'دوس للتبديل'}
                       </span>
                     </button>
@@ -102,7 +106,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         setRenaming(profile.id);
                         setRenameValue(profile.name);
                       }}
-                      className="shrink-0 rounded-[10px] border border-line px-2 py-1.5 text-[11px] text-muted"
+                      className="shrink-0 rounded-[10px] border border-line px-2 py-1.5 text-[var(--text-xs)] text-muted"
                     >
                       اسم
                     </button>
@@ -121,7 +125,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
 
                 {confirming === profile.id && (
                   <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2">
-                    <span className="text-[11px] text-muted">
+                    <span className="text-[var(--text-xs)] text-muted">
                       هتمسح بيانات {profile.name} من الجهاز. مش هينفع نرجّعها.
                     </span>
                     <button
@@ -130,7 +134,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         removeProfile(profile.id);
                         setConfirming(null);
                       }}
-                      className="shrink-0 rounded-[10px] bg-danger px-2.5 py-1.5 text-[11.5px] font-semibold text-white"
+                      className="shrink-0 rounded-[10px] bg-danger px-2.5 py-1.5 text-[var(--text-xs)] font-semibold text-white"
                     >
                       امسح
                     </button>
@@ -154,7 +158,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
               }}
               placeholder="اسم فرد جديد، مثلاً: ماما"
               aria-label="اسم فرد جديد"
-              className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[12.5px]"
+              className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
             />
             <button
               type="button"

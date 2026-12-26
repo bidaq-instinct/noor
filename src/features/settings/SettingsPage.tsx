@@ -5,6 +5,7 @@ import { ChoiceGroup, FieldLabel, Stepper, Switch } from '../../components/ui/Ch
 import { toArabicDigits } from '../../lib/format';
 import { METHODS, PRAYER_LABELS, PRAYER_ORDER } from '../../lib/prayer';
 import { APP_VERSION } from '../../lib/appInfo';
+import { BUILD_ID } from '../../lib/buildInfo';
 import { DATA_DEFAULTS, todayKey, useSettings } from '../../app/store';
 import { RECITERS } from '../../lib/reciters';
 import { NotificationsSection } from './NotificationsSection';
@@ -121,16 +122,16 @@ export function SettingsPage() {
         <Card className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-[13px] font-semibold">المدينة</p>
-              <p className="text-[14px] font-semibold">{city.name}</p>
-              <p className="num text-[11px] text-muted">
+              <p className="text-[var(--text-sm)] font-semibold">المدينة</p>
+              <p className="text-[var(--text-base)] font-semibold">{city.name}</p>
+              <p className="num text-[var(--text-xs)] text-muted">
                 {toArabicDigits(city.lat.toFixed(3))} · {toArabicDigits(city.lng.toFixed(3))}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="min-h-[44px] rounded-[12px] border border-line px-3 py-2 text-[12.5px] text-accent"
+              className="min-h-[44px] rounded-[12px] border border-line px-3 py-2 text-[var(--text-sm)] text-accent"
             >
               تغيير المدينة
             </button>
@@ -141,7 +142,7 @@ export function SettingsPage() {
             <select
               value={method}
               onChange={(e) => setMethod(e.target.value)}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5 text-[13.5px]"
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5 text-[var(--text-base)]"
             >
               {METHODS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -161,11 +162,11 @@ export function SettingsPage() {
 
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <span className="text-[12.5px] text-muted">تعديل يدوي بالدقايق</span>
+              <span className="text-[var(--text-sm)] text-muted">تعديل يدوي بالدقايق</span>
               <button
                 type="button"
                 onClick={resetAdjustments}
-                className="inline-flex min-h-[44px] items-center px-1 text-[11.5px] text-accent"
+                className="inline-flex min-h-[44px] items-center px-1 text-[var(--text-xs)] text-accent"
               >
                 صفّر الكل
               </button>
@@ -173,7 +174,7 @@ export function SettingsPage() {
             <ul className="divide-y divide-line rounded-[12px] border border-line">
               {PRAYER_ORDER.filter((key) => key !== 'sunrise').map((key) => (
                 <li key={key} className="flex min-h-[52px] items-center justify-between px-3 py-1">
-                  <span className="text-[13px]">{PRAYER_LABELS[key]}</span>
+                  <span className="text-[var(--text-sm)]">{PRAYER_LABELS[key]}</span>
                   <Stepper
                     label={PRAYER_LABELS[key]}
                     value={adjustments[key]}
@@ -189,8 +190,8 @@ export function SettingsPage() {
           </div>
 
           <div>
-            <p className="text-[13px]">تعديل يوم الهجري</p>
-            <p className="mb-2 text-[11px] text-muted">
+            <p className="text-[var(--text-sm)]">تعديل يوم الهجري</p>
+            <p className="mb-2 text-[var(--text-xs)] text-muted">
               التاريخ على تقويم أم القرى، ودار الإفتاء ممكن تختلف يوم. عدّل هنا لمطابقة إعلانها
             </p>
             <ChoiceGroup columns={3} value={hijriOffset} options={HIJRI_OPTIONS} onChange={setHijriOffset} />
@@ -202,7 +203,7 @@ export function SettingsPage() {
         <Card className="space-y-3">
           <ChoiceGroup columns={3} value={theme} options={THEMES} onChange={setTheme} />
           <div>
-            <div className="mb-1 flex items-center justify-between text-[13px]">
+            <div className="mb-1 flex items-center justify-between text-[var(--text-sm)]">
               <span>حجم خط المصحف</span>
               <span className="num text-muted">{toArabicDigits(fontPx)}</span>
             </div>
@@ -218,8 +219,8 @@ export function SettingsPage() {
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
             <div>
-              <p className="text-[13px]">إظهار حكم الحديث جنب الذكر</p>
-              <p className="text-[11px] text-muted">
+              <p className="text-[var(--text-sm)]">إظهار حكم الحديث جنب الذكر</p>
+              <p className="text-[var(--text-xs)] text-muted">
                 سطر قصير تحت كل ذكر من الأذكار اللي اتوثقت، ويتفتح على كلام العلماء بمراجعه
               </p>
             </div>
@@ -233,7 +234,7 @@ export function SettingsPage() {
 
         <Card className="space-y-3">
           <div>
-            <span className="mb-1 block text-[12.5px] text-muted">القارئ</span>
+            <span className="mb-1 block text-[var(--text-sm)] text-muted">القارئ</span>
             <div className="space-y-1.5">
               {RECITERS.map((item) => (
                 <button
@@ -241,21 +242,21 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => setReciter(item.id)}
                   className={
-                    'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] border px-3 py-2 text-[13px] ' +
+                    'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] border px-3 py-2 text-[var(--text-sm)] ' +
                     (reciter === item.id
                       ? 'border-accent bg-accent-soft font-semibold text-accent'
                       : 'border-line text-ink')
                   }
                 >
                   <span>{item.name}</span>
-                  <span className="text-[11px] text-muted">{item.note}</span>
+                  <span className="text-[var(--text-xs)] text-muted">{item.note}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <span className="mb-1 block text-[12.5px] text-muted">تكرار الآية</span>
+            <span className="mb-1 block text-[var(--text-sm)] text-muted">تكرار الآية</span>
             <div className="flex gap-2">
               {[1, 2, 3, 5].map((value) => (
                 <button
@@ -263,7 +264,7 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => setRepeat(value)}
                   className={
-                    'num min-h-[44px] flex-1 whitespace-nowrap rounded-[11px] border px-1.5 py-2 text-[12px] ' +
+                    'num min-h-[44px] flex-1 whitespace-nowrap rounded-[11px] border px-1.5 py-2 text-[var(--text-sm)] ' +
                     (repeat === value
                       ? 'border-accent bg-accent-soft font-semibold text-accent'
                       : 'border-line text-muted')
@@ -275,14 +276,14 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-muted">
+          <p className="text-[var(--text-xs)] leading-relaxed text-muted">
             الصوت بيتحمّل من الإنترنت وقت التشغيل، ولو حمّلت سورة بتبقى متاحة أوفلاين.
           </p>
         </Card>
       </SettingsSection>
 
       <SettingsSection title="البيانات" summary="نسخة احتياطية · تحميل أوفلاين">
-        <Card className="space-y-2 text-[12.5px] text-muted">
+        <Card className="space-y-2 text-[var(--text-sm)] text-muted">
           <p>
             بياناتك كلها على الجهاز بس: الختمة، العلامات، المفضلة، تقدم الأذكار، متتبع الصلوات، وموضعك.
             صدّر نسخة قبل ما تغيّر التليفون أو تمسح بيانات المتصفح.
@@ -291,11 +292,11 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={exportBackup}
-              className="min-h-[44px] flex-1 rounded-[12px] bg-accent px-3 py-3 text-[13px] font-semibold text-white"
+              className="min-h-[44px] flex-1 rounded-[12px] bg-accent px-3 py-3 text-[var(--text-sm)] font-semibold text-white"
             >
               صدّر نسخة
             </button>
-            <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-bg px-3 py-3 text-center text-[13px]">
+            <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-bg px-3 py-3 text-center text-[var(--text-sm)]">
               استورد نسخة
               <input
                 type="file"
@@ -309,12 +310,12 @@ export function SettingsPage() {
               />
             </label>
           </div>
-          {backupNote && <p className="text-[11.5px] text-accent">{backupNote}</p>}
+          {backupNote && <p className="text-[var(--text-xs)] text-accent">{backupNote}</p>}
         </Card>
 
         <Link
           to="/downloads"
-          className="flex items-center justify-between rounded-[16px] border border-line bg-card p-4 text-[13.5px] shadow-[var(--shadow-card)]"
+          className="flex items-center justify-between rounded-[16px] border border-line bg-card p-4 text-[var(--text-base)] shadow-[var(--shadow-card)]"
         >
           <span>التحميل للاستماع أوفلاين (الصوت والتفسير)</span>
           <span className="text-accent">‹</span>
@@ -323,15 +324,20 @@ export function SettingsPage() {
 
       <SettingsSection title="عن التطبيق" summary={`الإصدار ${toArabicDigits(APP_VERSION)}`}>
         <PrivacySection bare />
-        <Card className="divide-y divide-line p-0 text-[12.5px] text-muted">
+        <Card className="divide-y divide-line p-0 text-[var(--text-sm)] text-muted">
           {(
             [
               ['الإصدار', `${APP_VERSION} — تطبيق شخصي، بدون حساب أو سيرفر`],
+              ['البناء', BUILD_ID],
               ['المواقيت', 'بتوقيت جهازك، محسوبة لإحداثيات المدينة المختارة.'],
               ['القرآن', 'بالرسم العثماني، المنتخب والميسر والوسيط.'],
               [
                 'الأذكار',
-                'وأحكامها من كتاب «الأذكار» للنووي (حلية الأبرار)، وما ليس فيه من «عمل اليوم والليلة» للنسائي، وأذكار الصلاة من الصحيحين والسنن.',
+                'وأحكامها من كتاب «الأذكار» للنووي بصفحاته، وما ليس فيه من «عمل اليوم والليلة» للنسائي، وأذكار الصلاة من الصحيحين والسنن.',
+              ],
+              [
+                'الأسماء الحسنى',
+                'الأسماء من رواية الترمذي (حديث ٣٥٠٧)، وشروحها من «المقصد الأسنى في شرح معاني أسماء الله الحسنى» للغزالي (طبعة الجفان والجابي، قبرص، ١٤٠٧/١٩٨٧). الشرح يظهر أو يتقفل من مفتاح «إظهار الشرح» في شاشة الأسماء.',
               ],
               ['الأحاديث', 'من صحيح البخاري وصحيح مسلم، بالرقم في كل كتاب.'],
               ['الأذان', 'بصوت نصر الدين طوبار.'],
@@ -347,7 +353,7 @@ export function SettingsPage() {
             ] as const
           ).map(([label, value]) => (
             <div key={label} className="flex gap-3 px-4 py-3">
-              <span className="w-[74px] shrink-0 text-[12px] font-semibold text-ink">{label}</span>
+              <span className="w-[74px] shrink-0 text-[var(--text-sm)] font-semibold text-ink">{label}</span>
               <span className="leading-relaxed">{value}</span>
             </div>
           ))}

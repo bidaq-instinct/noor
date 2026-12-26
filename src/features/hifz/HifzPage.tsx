@@ -41,7 +41,7 @@ export function HifzPage() {
         <PageHeader to="/" title="وضع الحفظ" subtitle="خطة يومية للحفظ مع مراجعة متباعدة، كلها على جهازك" />
         <Card className="space-y-3">
           <label className="block">
-            <span className="mb-1 block text-[12.5px] text-muted">السورة</span>
+            <span className="mb-1 block text-[var(--text-sm)] text-muted">السورة</span>
             <select
               value={surah}
               onChange={(e) => {
@@ -50,7 +50,7 @@ export function HifzPage() {
                 setFrom(1);
                 setTo(Math.min(5, quran.surahs[n - 1].ayahs.length));
               }}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5 text-[13.5px]"
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5 text-[var(--text-base)]"
             >
               {quran.surahs.map((s) => (
                 <option key={s.n} value={s.n}>
@@ -62,7 +62,7 @@ export function HifzPage() {
 
           <div className="flex items-end gap-2">
             <label className="flex-1">
-              <span className="mb-1 block text-[12.5px] text-muted">من الآية</span>
+              <span className="mb-1 block text-[var(--text-sm)] text-muted">من الآية</span>
               <input
                 type="number"
                 min={1}
@@ -73,7 +73,7 @@ export function HifzPage() {
               />
             </label>
             <label className="flex-1">
-              <span className="mb-1 block text-[12.5px] text-muted">إلى الآية</span>
+              <span className="mb-1 block text-[var(--text-sm)] text-muted">إلى الآية</span>
               <input
                 type="number"
                 min={1}
@@ -86,7 +86,7 @@ export function HifzPage() {
           </div>
 
           <div>
-            <span className="mb-1 block text-[12.5px] text-muted">كام آية جديدة في اليوم</span>
+            <span className="mb-1 block text-[var(--text-sm)] text-muted">كام آية جديدة في اليوم</span>
             <div className="flex gap-2">
               {[1, 2, 3, 5].map((n) => (
                 <button
@@ -94,7 +94,7 @@ export function HifzPage() {
                   type="button"
                   onClick={() => setPerDay(n)}
                   className={
-                    'num min-h-[44px] flex-1 rounded-[11px] border px-2 py-2 text-[13px] ' +
+                    'num min-h-[44px] flex-1 rounded-[11px] border px-2 py-2 text-[var(--text-sm)] ' +
                     (perDay === n ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
                   }
                 >
@@ -111,11 +111,11 @@ export function HifzPage() {
               const next: HifzPlan = { surah, from: Math.min(from, safeTo), to: safeTo, perDay, startedAt: today };
               startHifzPlan(next);
             }}
-            className="w-full rounded-[12px] bg-accent px-4 py-3 text-[13.5px] font-semibold text-white"
+            className="w-full rounded-[12px] bg-accent px-4 py-3 text-[var(--text-base)] font-semibold text-white"
           >
             ابدأ الخطة
           </button>
-          <p className="text-[11px] leading-relaxed text-muted">
+          <p className="text-[var(--text-xs)] leading-relaxed text-muted">
             كل آية جديدة بترجع للمراجعة بعد يوم، ثم ٣، ثم ٧، ثم ١٤، ثم ٣٠ يوم. تقدر توقف الخطة في أي وقت
             وتقدّمك بيفضل محفوظ.
           </p>
@@ -138,22 +138,22 @@ export function HifzPage() {
 
       <Card className="grid grid-cols-2 gap-2">
         <div className="rounded-[14px] border border-line bg-bg px-3 py-2.5">
-          <p className="text-[11px] text-muted">محفوظ</p>
-          <p className="num text-[17px] font-semibold">
+          <p className="text-[var(--text-xs)] text-muted">محفوظ</p>
+          <p className="num text-[var(--text-md)] font-semibold">
             {toArabicDigits(summary.memorised)} من {toArabicDigits(summary.total)}
           </p>
         </div>
         <div className="rounded-[14px] border border-line bg-bg px-3 py-2.5">
-          <p className="text-[11px] text-muted">مراجعة النهارده</p>
-          <p className="num text-[17px] font-semibold">{toArabicDigits(summary.due)}</p>
+          <p className="text-[var(--text-xs)] text-muted">مراجعة النهارده</p>
+          <p className="num text-[var(--text-md)] font-semibold">{toArabicDigits(summary.due)}</p>
         </div>
         <div className="rounded-[14px] border border-line bg-bg px-3 py-2.5">
-          <p className="text-[11px] text-muted">التقدم</p>
-          <p className="num text-[17px] font-semibold">{toArabicDigits(summary.percent)}٪</p>
+          <p className="text-[var(--text-xs)] text-muted">التقدم</p>
+          <p className="num text-[var(--text-md)] font-semibold">{toArabicDigits(summary.percent)}٪</p>
         </div>
         <div className="rounded-[14px] border border-line bg-bg px-3 py-2.5">
-          <p className="text-[11px] text-muted">سلسلة الأيام</p>
-          <p className="num text-[17px] font-semibold">{toArabicDigits(summary.streak)} يوم</p>
+          <p className="text-[var(--text-xs)] text-muted">سلسلة الأيام</p>
+          <p className="num text-[var(--text-md)] font-semibold">{toArabicDigits(summary.streak)} يوم</p>
         </div>
       </Card>
 
@@ -165,14 +165,14 @@ export function HifzPage() {
               ? audio.stop()
               : audio.playRange(Math.min(...(fresh.length ? fresh : due).map((i) => i.ayah), plan.from), Math.max(...(fresh.length ? fresh : due).map((i) => i.ayah), plan.from))
           }
-          className="min-h-[44px] flex-1 rounded-[12px] border border-accent px-3 py-2 text-[12.5px] text-accent"
+          className="min-h-[44px] flex-1 rounded-[12px] border border-accent px-3 py-2 text-[var(--text-sm)] text-accent"
         >
           {audio.range ? 'إيقاف التكرار' : 'اسمع المقطع بتكرار'}
         </button>
         <button
           type="button"
           onClick={() => stopHifzPlan()}
-          className="min-h-[44px] rounded-[12px] border border-line px-3 py-2 text-[12.5px] text-muted"
+          className="min-h-[44px] rounded-[12px] border border-line px-3 py-2 text-[var(--text-sm)] text-muted"
         >
           وقف الخطة
         </button>
@@ -181,14 +181,14 @@ export function HifzPage() {
       <SectionTitle>آيات جديدة النهارده</SectionTitle>
       <Card className="space-y-2">
         {fresh.length === 0 ? (
-          <p className="text-[12.5px] text-muted">خلصت آيات النهارده. ربنا يوفقك.</p>
+          <p className="text-[var(--text-sm)] text-muted">خلصت آيات النهارده. ربنا يوفقك.</p>
         ) : (
           <ul className="space-y-2">
             {fresh.map((item) => (
               <li key={`${item.surah}:${item.ayah}`} className="rounded-[12px] border border-line bg-bg p-3">
-                <p className="text-[15px] leading-[2.05]">{ayahText(item.surah, item.ayah)}</p>
+                <p className="text-[var(--text-base)] leading-[2.05]">{ayahText(item.surah, item.ayah)}</p>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="num text-[11px] text-muted">
+                  <span className="num text-[var(--text-xs)] text-muted">
                     {surahName(item.surah)} · آية {toArabicDigits(item.ayah)}
                   </span>
                   <div className="flex gap-1.5">
@@ -203,7 +203,7 @@ export function HifzPage() {
                     <button
                       type="button"
                       onClick={() => markHifzMemorised(item.surah, item.ayah, today)}
-                      className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[12px] font-semibold text-white"
+                      className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
                     >
                       حفظتها
                     </button>
@@ -218,14 +218,14 @@ export function HifzPage() {
       <SectionTitle>مراجعة مستحقة</SectionTitle>
       <Card className="space-y-2">
         {due.length === 0 ? (
-          <p className="text-[12.5px] text-muted">مفيش مراجعة مستحقة النهارده.</p>
+          <p className="text-[var(--text-sm)] text-muted">مفيش مراجعة مستحقة النهارده.</p>
         ) : (
           <ul className="space-y-2">
             {due.map((item) => (
               <li key={item.key} className="rounded-[12px] border border-line bg-bg p-3">
-                <p className="text-[15px] leading-[2.05]">{ayahText(item.surah, item.ayah)}</p>
+                <p className="text-[var(--text-base)] leading-[2.05]">{ayahText(item.surah, item.ayah)}</p>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="num text-[11px] text-muted">
+                  <span className="num text-[var(--text-xs)] text-muted">
                     {surahName(item.surah)} · آية {toArabicDigits(item.ayah)}
                     {item.late > 0 ? ` · متأخرة ${toArabicDigits(item.late)} يوم` : ''}
                   </span>
@@ -241,7 +241,7 @@ export function HifzPage() {
                     <button
                       type="button"
                       onClick={() => markHifzReviewed(item.surah, item.ayah, today)}
-                      className="min-h-[44px] rounded-[11px] border border-accent px-3 text-[12px] font-semibold text-accent"
+                      className="min-h-[44px] rounded-[11px] border border-accent px-3 text-[var(--text-sm)] font-semibold text-accent"
                     >
                       راجعتها
                     </button>
@@ -253,7 +253,7 @@ export function HifzPage() {
         )}
       </Card>
 
-      <p className="px-1 text-[11px] leading-relaxed text-muted">
+      <p className="px-1 text-[var(--text-xs)] leading-relaxed text-muted">
         للإخفاء داخل المصحف: افتح المصحف ودوس على «وضع الحفظ»، وبعدها دوس على أي كلمة تخفيها أو على رقم
         الآية تخفيها كلها، وتدوس تاني ترجعها.
       </p>

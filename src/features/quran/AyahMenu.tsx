@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../../components/ui/Icon';
 import { toArabicDigits } from '../../lib/format';
+import { useDialog } from '../../lib/useDialog';
 
 interface Props {
   surah: number;
@@ -31,6 +32,7 @@ export function AyahMenu({
   onListen,
   onGoToAyah,
 }: Props) {
+  const dialogRef = useDialog(onClose);
   const actions: { key: string; label: string; icon: IconName; onClick: () => void; disabled?: boolean; hint?: string }[] = [
     ...(onListen ? [{ key: 'listen', label: 'اسمع الآية', icon: 'play' as IconName, onClick: onListen }] : []),
     { key: 'tafsir', label: 'التفسير', icon: 'book', onClick: onTafsir },
@@ -50,11 +52,15 @@ export function AyahMenu({
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`خيارات ${surahName} آية ${toArabicDigits(ayah)}`}
         className="w-full max-w-[560px] rounded-t-[22px] bg-card p-4 pb-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-[13px] font-semibold">
+          <p className="text-[var(--text-sm)] font-semibold">
             {surahName} · آية {toArabicDigits(ayah)}
           </p>
           <button type="button" onClick={onClose} aria-label="إغلاق" className="text-muted">
@@ -62,7 +68,7 @@ export function AyahMenu({
           </button>
         </div>
 
-        <p className="mb-3 line-clamp-3 rounded-[12px] bg-bg p-3 text-[13.5px] leading-[1.9] text-ink/85">
+        <p className="mb-3 line-clamp-3 rounded-[12px] bg-bg p-3 text-[var(--text-base)] leading-[1.9] text-ink/85">
           {ayahText}
         </p>
 
@@ -77,14 +83,14 @@ export function AyahMenu({
                   if (!action.disabled) onClose();
                 }}
                 className={
-                  'flex w-full items-center gap-3 px-4 py-3 text-start text-[13.5px] ' +
+                  'flex w-full items-center gap-3 px-4 py-3 text-start text-[var(--text-base)] ' +
                   (action.disabled ? 'text-muted/60' : 'active:bg-accent-soft/40')
                 }
               >
                 <Icon name={action.icon} size={18} className={action.disabled ? '' : 'text-accent'} />
                 <span className="flex-1">{action.label}</span>
                 {action.hint && (
-                  <span className="rounded-full bg-line px-2 py-0.5 text-[10px] text-muted">{action.hint}</span>
+                  <span className="rounded-full bg-line px-2 py-0.5 text-[var(--text-2xs)] text-muted">{action.hint}</span>
                 )}
               </button>
             </li>

@@ -178,7 +178,7 @@ export function QiblaPage() {
             {CARDINALS.map((item) => (
               <span
                 key={item.label}
-                className={'absolute text-[12px] font-medium text-muted ' + item.className}
+                className={'absolute text-[var(--text-sm)] font-medium text-muted ' + item.className}
               >
                 {item.label}
               </span>
@@ -198,46 +198,46 @@ export function QiblaPage() {
           <div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-ink/60" />
         </div>
 
-        <p className="num mt-1 text-[26px] font-bold leading-none text-accent">
+        <p className="num mt-1 text-[var(--text-xl)] font-bold leading-none text-accent">
           {toArabicDigits(Math.round(bearing))}°
         </p>
-        <p className="mt-1 text-[11.5px] text-muted">من الشمال، في اتجاه عقارب الساعة</p>
+        <p className="mt-1 text-[var(--text-xs)] text-muted">من الشمال، في اتجاه عقارب الساعة</p>
 
         {state === 'idle' && (
           <button
             type="button"
             onClick={start}
-            className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--radius-md)] bg-accent px-5 text-[13.5px] font-semibold text-white active:opacity-90"
+            className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--radius-md)] bg-accent px-5 text-[var(--text-base)] font-semibold text-white active:opacity-90"
           >
             <Icon name="compass" size={17} />
             شغّل البوصلة
           </button>
         )}
         {state === 'asking' && (
-          <p className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-2.5 text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-2.5 text-[var(--text-sm)] leading-relaxed text-muted">
             بنستأذن البوصلة… لو مظهرش حاجة بعد ثانية، خد الإذن من المتصفح. ولو الجهاز مفيهوش بوصلة
             هنقولك.
           </p>
         )}
         {aligned && (
-          <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gold/20 px-3 text-[12px] font-semibold text-gold-ink">
+          <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gold/20 px-3 text-[var(--text-sm)] font-semibold text-gold-ink">
             <Icon name="compass" size={14} />
             متوازي مع القبلة (±٥°)
           </p>
         )}
         {state === 'active' && heading !== null && !aligned && (
-          <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[12px] text-accent">
+          <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[var(--text-sm)] text-accent">
             <Icon name="compass" size={14} />
             البوصلة شغالة · اتجاهك {toArabicDigits(Math.round(heading))}°
           </p>
         )}
         {state === 'denied' && (
-          <p className="mt-3 rounded-[var(--radius-md)] border border-danger/40 bg-danger-soft p-2.5 text-[12px] leading-relaxed text-danger">
+          <p className="mt-3 rounded-[var(--radius-md)] border border-danger/40 bg-danger-soft p-2.5 text-[var(--text-sm)] leading-relaxed text-danger">
             المتصفح رفض إذن البوصلة. افتح الإذن من إعدادات الموقع وجرب تاني.
           </p>
         )}
         {state === 'unsupported' && (
-          <p className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-2.5 text-[12px] leading-relaxed text-muted">
+          <p className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-2.5 text-[var(--text-sm)] leading-relaxed text-muted">
             الجهاز ده مفيهوش حساس بوصلة، استخدم الزاوية فوق.
           </p>
         )}
@@ -246,7 +246,7 @@ export function QiblaPage() {
             <button
               type="button"
               onClick={() => void startCamera()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-accent"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[var(--text-sm)] text-accent"
             >
               <Icon name="search" size={15} />
               شغّل الكاميرا
@@ -256,25 +256,25 @@ export function QiblaPage() {
               type="button"
               onClick={stopCamera}
               disabled={camera === 'asking'}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-muted disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[var(--text-sm)] text-muted disabled:opacity-60"
             >
               <Icon name="close" size={14} />
               اقفل الكاميرا
             </button>
           )}
           {camera === 'on' && heading === null && (
-            <p className="text-[11px] text-muted">شغّل البوصلة كمان عشان السهم يتحرك مع الموبايل.</p>
+            <p className="text-[var(--text-xs)] text-muted">شغّل البوصلة كمان عشان السهم يتحرك مع الموبايل.</p>
           )}
           {camera === 'denied' && (
-            <p className="text-[11px] text-muted">إذن الكاميرا ما اتفتحش. تقدر تفتحه من إعدادات الموقع.</p>
+            <p className="text-[var(--text-xs)] text-muted">إذن الكاميرا ما اتفتحش. تقدر تفتحه من إعدادات الموقع.</p>
           )}
           {camera === 'unsupported' && (
-            <p className="text-[11px] text-muted">الجهاز ده مش بيدّي كاميرا للمتصفح.</p>
+            <p className="text-[var(--text-xs)] text-muted">الجهاز ده مش بيدّي كاميرا للمتصفح.</p>
           )}
         </div>
       </Card>
 
-      <Card className="text-[11.5px] leading-relaxed text-muted">
+      <Card className="text-[var(--text-xs)] leading-relaxed text-muted">
         الزاوية محسوبة من إحداثيات مدينتك. لو البوصلة مش دقيقة، ابعد الموبايل عن أي حاجة معدنية وحرّكه
         على شكل ٨ مرة واحدة.
       </Card>

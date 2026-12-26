@@ -44,9 +44,9 @@ export function StatsPage() {
 
   const stat = (label: string, value: string, hint?: string) => (
     <div className="rounded-[14px] border border-line bg-bg px-3 py-2.5">
-      <p className="text-[11px] text-muted">{label}</p>
-      <p className="num text-[17px] font-semibold">{value}</p>
-      {hint && <p className="text-[10.5px] text-muted">{hint}</p>}
+      <p className="text-[var(--text-xs)] text-muted">{label}</p>
+      <p className="num text-[var(--text-md)] font-semibold">{value}</p>
+      {hint && <p className="text-[var(--text-2xs)] text-muted">{hint}</p>}
     </div>
   );
 
@@ -68,7 +68,7 @@ export function StatsPage() {
         </div>
         <ul className="divide-y divide-line rounded-[12px] border border-line">
           {days.map((day) => (
-            <li key={day.day} className="flex items-center justify-between px-3 py-2 text-[12.5px]">
+            <li key={day.day} className="flex items-center justify-between px-3 py-2 text-[var(--text-sm)]">
               <span className="num text-muted">{formatDayMonth(day.day)}</span>
               <span className="flex items-center gap-1.5">
                 {[0, 1, 2, 3, 4].map((i) => (
@@ -81,7 +81,7 @@ export function StatsPage() {
                   />
                 ))}
               </span>
-              <span className="text-[11px] text-muted">
+              <span className="text-[var(--text-xs)] text-muted">
                 {toArabicDigits(day.prayed)} صلوات معلّمة
                 {day.missed > 0 ? ` · ${toArabicDigits(day.missed)} فايتة` : ''}
               </span>

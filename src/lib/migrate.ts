@@ -26,8 +26,10 @@ export const STORE_KEY = 'noor-settings';
  * older payload starts with all three empty.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
+ * 14 -> 15 added asmaMeaning (whether the name's explanation shows in its
+ * sheet); it starts on, so an older payload simply starts showing it.
  */
-export const STORE_VERSION = 14;
+export const STORE_VERSION = 15;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';

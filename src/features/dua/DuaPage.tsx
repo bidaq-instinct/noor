@@ -55,7 +55,7 @@ export function DuaPage() {
       <PageHeader to="/" title="الأدعية" subtitle="النووي والنسائي — بالصفحة والباب" />
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] leading-relaxed text-muted">
+        <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           دوس على <span className="font-semibold text-accent">+</span> جنب الدعاء تحفظه في المفضلة
         </p>
         <button
@@ -63,7 +63,7 @@ export function DuaPage() {
           aria-pressed={onlyFavorites}
           onClick={() => setOnlyFavorites((on) => !on)}
           className={
-            'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+            'rounded-full border px-2.5 py-1 text-[var(--text-xs)] ' +
             (onlyFavorites ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
           }
         >
@@ -81,7 +81,7 @@ export function DuaPage() {
               setOnlyFavorites(false);
               document.getElementById(`dua-${group.id}`)?.scrollIntoView?.({ block: 'start' });
             }}
-            className="inline-flex min-h-[44px] items-center rounded-full border border-line px-3 text-[11.5px] text-muted active:bg-surface-2"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-line px-3 text-[var(--text-xs)] text-muted active:bg-surface-2"
           >
             {group.title}
           </button>
@@ -90,26 +90,26 @@ export function DuaPage() {
 
       {failed && (
         <Card>
-          <p className="text-[12.5px] text-muted">مش قادر أحمّل الأدعية. جرّب تفتح الشاشة تاني.</p>
+          <p className="text-[var(--text-sm)] text-muted">مش قادر أحمّل الأدعية. جرّب تفتح الشاشة تاني.</p>
         </Card>
       )}
 
       {!sections && !failed && (
         <Card>
-          <p className="text-[12.5px] text-muted">بتحمّل…</p>
+          <p className="text-[var(--text-sm)] text-muted">بتحمّل…</p>
         </Card>
       )}
 
       {onlyFavorites && favorites.length === 0 && (
         <Card>
-          <p className="text-[12.5px] font-semibold">لسه مفيش أدعية في المفضلة</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+          <p className="text-[var(--text-sm)] font-semibold">لسه مفيش أدعية في المفضلة</p>
+          <p className="mt-1 text-[var(--text-sm)] leading-relaxed text-muted">
             دوس على + جنب أي دعاء، وهتلاقيه هنا في أي وقت — من غير إنترنت.
           </p>
           <button
             type="button"
             onClick={() => setOnlyFavorites(false)}
-            className="mt-2.5 inline-flex min-h-[44px] items-center rounded-[12px] border border-line px-3 text-[12px] text-accent"
+            className="mt-2.5 inline-flex min-h-[44px] items-center rounded-[12px] border border-line px-3 text-[var(--text-sm)] text-accent"
           >
             رجّع كل الأدعية
           </button>
@@ -118,7 +118,7 @@ export function DuaPage() {
 
       {onlyFavorites && favorites.length > 0 && !favorites.some((key) => rows.some(({ items }) => items.some((item) => item.key === key))) && (
         <Card>
-          <p className="text-[12.5px] leading-relaxed text-muted">
+          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
             الأدعية اللي في المفضلة مش موجودة في القايمة دي. جرّب تفتح الشاشة تاني.
           </p>
         </Card>
@@ -136,7 +136,7 @@ export function DuaPage() {
                 return (
                   <Card key={item.key} className="p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="min-w-0 flex-1 text-[14.5px] leading-[2.05]">{item.text}</p>
+                      <p className="min-w-0 flex-1 text-[var(--text-base)] leading-[2.05]">{item.text}</p>
                       <button
                         type="button"
                         aria-label={isFav ? 'شيل من المفضلة' : 'ضيف للمفضلة'}
@@ -149,11 +149,11 @@ export function DuaPage() {
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                       {item.count > 1 && (
-                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10.5px] text-accent">
+                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[var(--text-2xs)] text-accent">
                           {toArabicDigits(item.count)} مرة
                         </span>
                       )}
-                      {item.source && <span className="text-[10.5px] leading-relaxed text-muted">{item.source}</span>}
+                      {item.source && <span className="text-[var(--text-2xs)] leading-relaxed text-muted">{item.source}</span>}
                     </div>
                   </Card>
                 );

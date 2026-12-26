@@ -12,7 +12,7 @@ export function PrivacySection({ bare = false }: { bare?: boolean } = {}) {
   return (
     <div>
       {!bare && <SectionTitle>الخصوصية والاتصال</SectionTitle>}
-      <Card className="space-y-1.5 text-[12.5px] text-muted">
+      <Card className="space-y-1.5 text-[var(--text-sm)] text-muted">
         <p>مفيش حساب ولا تسجيل، ومفيش تحليلات ولا إعلانات، ومفيش أي حاجة عن استخدامك بتتبعت لحد.</p>
         <p>
           كل حاجة بتتخزن على جهازك: الإعدادات، الختمة، العلامات، المفضلة، وتقدم الأذكار. لو مسحت بيانات
@@ -28,15 +28,15 @@ export function PrivacySection({ bare = false }: { bare?: boolean } = {}) {
           جهازك.
         </p>
         <details className="mt-1 rounded-[10px] border border-line bg-bg p-2">
-          <summary className="cursor-pointer text-[12px]">آخر الأخطاء</summary>
+          <summary className="cursor-pointer text-[var(--text-sm)]">آخر الأخطاء</summary>
           {errors.length === 0 ? (
             <p className="mt-1.5">مفيش أخطاء مسجلة.</p>
           ) : (
             <>
-              <ul className="mt-1.5 space-y-1 text-[11.5px]">
+              <ul className="mt-1.5 space-y-1 text-[var(--text-xs)]">
                 {errors.map((e, i) => (
                   <li key={`${e.at}-${i}`} className="break-words">
-                    <span dir="ltr" className="text-[10px] text-muted">
+                    <span dir="ltr" className="text-[var(--text-2xs)] text-muted">
                       {e.at.slice(0, 16).replace('T', ' ')}
                     </span>{' '}
                     {e.message}
@@ -49,7 +49,7 @@ export function PrivacySection({ bare = false }: { bare?: boolean } = {}) {
                   clearErrors();
                   setErrors([]);
                 }}
-                className="mt-2 rounded-[10px] border border-line px-3 py-1.5 text-[12px]"
+                className="mt-2 rounded-[10px] border border-line px-3 py-1.5 text-[var(--text-sm)]"
               >
                 امسح السجل
               </button>

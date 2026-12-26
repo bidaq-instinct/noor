@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { toArabicDigits } from '../../lib/format';
 
 export function FieldLabel({ children }: { children: ReactNode }) {
-  return <span className="mb-1.5 block text-[12px] font-medium text-muted">{children}</span>;
+  return <span className="mb-1.5 block text-[var(--text-sm)] font-medium text-muted">{children}</span>;
 }
 
 /** Equal-width choice buttons: the one selected takes the accent surface. */
@@ -35,7 +35,7 @@ export function ChoiceGroup<T extends string | number>({
               aria-pressed={on}
               onClick={() => onChange(option.id)}
               className={
-                'num min-h-[44px] rounded-[var(--radius-md)] border px-3 py-2 text-[13px] transition-colors ' +
+                'num min-h-[44px] rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-sm)] transition-colors ' +
                 (on
                   ? 'border-accent bg-accent-soft font-semibold text-accent'
                   : 'border-line text-muted active:bg-bg')
@@ -75,11 +75,11 @@ export function Stepper({
         type="button"
         aria-label={'أنقص ' + label}
         onClick={() => onChange(clamp(value - 1))}
-        className="grid h-11 w-11 place-items-center rounded-full border border-line text-[16px] leading-none active:bg-bg"
+        className="grid h-11 w-11 place-items-center rounded-full border border-line text-[var(--text-md)] leading-none active:bg-bg"
       >
         −
       </button>
-      <span className="num min-w-[52px] whitespace-nowrap text-center text-[13px] font-semibold">
+      <span className="num min-w-[52px] whitespace-nowrap text-center text-[var(--text-sm)] font-semibold">
         {value === 0 && zeroLabel
           ? zeroLabel
           : (value > 0 ? '+' : value < 0 ? '−' : '') + toArabicDigits(Math.abs(value)) + (unit ?? '')}
@@ -88,7 +88,7 @@ export function Stepper({
         type="button"
         aria-label={'زوّد ' + label}
         onClick={() => onChange(clamp(value + 1))}
-        className="grid h-11 w-11 place-items-center rounded-full border border-line text-[16px] leading-none active:bg-bg"
+        className="grid h-11 w-11 place-items-center rounded-full border border-line text-[var(--text-md)] leading-none active:bg-bg"
       >
         +
       </button>

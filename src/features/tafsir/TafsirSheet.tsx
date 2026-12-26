@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/ui/Icon';
 import { toArabicDigits } from '../../lib/format';
 import { TAFSIR_EDITIONS, entryFor, isKnownMissing, useTafsir, type TafsirEdition } from './useTafsir';
+import { useDialog } from '../../lib/useDialog';
 
 interface Props {
   surah: number;
@@ -15,17 +16,13 @@ interface Props {
 export function TafsirSheet({ surah, surahName, ayah, ayahText, onClose }: Props) {
   const [edition, setEdition] = useState<TafsirEdition>('muntakhab');
   const { data, loading, error } = useTafsir(edition, surah);
+  const dialogRef = useDialog(onClose);
   const entry = entryFor(data, ayah, { missing: isKnownMissing(edition, surah, ayah) });
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
 
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`تفسير ${surahName} آية ${ayah}`}
@@ -34,10 +31,10 @@ export function TafsirSheet({ surah, surahName, ayah, ayahText, onClose }: Props
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
-            <h2 className="text-[14.5px] font-bold">
+            <h2 className="text-[var(--text-base)] font-bold">
               تفسير {surahName} · آية {toArabicDigits(ayah)}
             </h2>
-            <p className="text-[11px] text-muted">
+            <p className="text-[var(--text-xs)] text-muted">
               الطبعة: {TAFSIR_EDITIONS.find((e) => e.id === edition)?.label} · اضغط على تبويب تاني لو التفسير مش موجود
             </p>
           </div>
@@ -53,24 +50,24 @@ export function TafsirSheet({ surah, surahName, ayah, ayahText, onClose }: Props
               type="button"
               onClick={() => setEdition(item.id)}
               className={
-                'min-h-[48px] flex-1 rounded-[var(--radius-md)] border px-2 py-2 text-center text-[12px] ' +
+                'min-h-[48px] flex-1 rounded-[var(--radius-md)] border px-2 py-2 text-center text-[var(--text-sm)] ' +
                 (edition === item.id
                   ? 'border-accent bg-accent-soft font-semibold text-accent'
                   : 'border-line text-muted')
               }
             >
               <span className="block">{item.label}</span>
-              <span className="block text-[9.5px] font-normal opacity-80">{item.short}</span>
+              <span className="block text-[var(--text-2xs)] font-normal opacity-80">{item.short}</span>
             </button>
           ))}
         </div>
 
         <div className="overflow-y-auto px-4 pb-6 pt-3">
-          <p className="mb-3 rounded-[var(--radius-md)] border-s-2 border-accent/30 bg-bg p-3.5 text-[15px] leading-[2] text-ink/90">{ayahText}</p>
+          <p className="mb-3 rounded-[var(--radius-md)] border-s-2 border-accent/30 bg-bg p-3.5 text-[var(--text-base)] leading-[2] text-ink/90">{ayahText}</p>
 
-          {loading && <p className="py-6 text-center text-[13px] text-muted">بنجيب التفسير…</p>}
+          {loading && <p className="py-6 text-center text-[var(--text-sm)] text-muted">بنجيب التفسير…</p>}
           {error && (
-            <p className="py-6 text-center text-[13px] text-danger">
+            <p className="py-6 text-center text-[var(--text-sm)] text-danger">
               مش قادر أحمّل التفسير. اتأكد من الاتصال وجرب تاني.
             </p>
           )}
@@ -78,22 +75,22 @@ export function TafsirSheet({ surah, surahName, ayah, ayahText, onClose }: Props
           {!loading && !error && entry && (
             <>
               {!entry.exact && (
-                <p className="mb-2 rounded-[10px] border border-gold/40 bg-gold/10 p-2 text-[11.5px] leading-relaxed text-ink">
+                <p className="mb-2 rounded-[10px] border border-gold/40 bg-gold/10 p-2 text-[var(--text-xs)] leading-relaxed text-ink">
                   {entry.throughAyah && entry.throughAyah > entry.sourceAyah
                     ? `المصدر فسّر الآيات من ${toArabicDigits(entry.sourceAyah)} إلى ${toArabicDigits(entry.throughAyah)} في مدخل واحد، وده نصه:`
                     : `المصدر فسّر الآية دي مع اللي قبلها (آية ${toArabicDigits(entry.sourceAyah)})، وده نصه:`}
                 </p>
               )}
-              <p className="whitespace-pre-line text-[14.5px] leading-[2.05]">{entry.text}</p>
+              <p className="whitespace-pre-line text-[var(--text-base)] leading-[2.05]">{entry.text}</p>
             </>
           )}
 
           {!loading && !error && !entry && (
             <div className="py-6 text-center">
-              <p className="text-[13px] text-muted">
+              <p className="text-[var(--text-sm)] text-muted">
                 المصدر مفيهوش تفسير لهذه الآية في {TAFSIR_EDITIONS.find((e) => e.id === edition)?.label}.
               </p>
-              <p className="mt-1 text-[12px] text-accent">جرّب تبويب الوسيط أو الميسر.</p>
+              <p className="mt-1 text-[var(--text-sm)] text-accent">جرّب تبويب الوسيط أو الميسر.</p>
             </div>
           )}
         </div>

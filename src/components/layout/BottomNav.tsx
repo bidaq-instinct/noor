@@ -14,7 +14,7 @@ export function BottomNav() {
             to={item.to}
             end={item.to === '/'}
             className={({ isActive }) =>
-              'tap flex flex-1 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1 py-1.5 text-[11px] ' +
+              'tap flex flex-1 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1 py-1.5 text-[var(--text-xs)] ' +
               (isActive ? 'font-semibold text-accent' : 'text-muted')
             }
           >

@@ -220,11 +220,11 @@ export function MushafPage() {
           <Icon name="back" size={18} />
         </Link>
         <div className="min-w-0 text-center">
-          <h1 className="text-[15px] font-bold">
+          <h1 className="text-[var(--text-base)] font-bold">
             صفحة {toArabicDigits(page)}
-            <span className="text-[11px] font-normal text-muted"> · الجزء {toArabicDigits(current.juz)}</span>
+            <span className="text-[var(--text-xs)] font-normal text-muted"> · الجزء {toArabicDigits(current.juz)}</span>
           </h1>
-          <p className="truncate text-[11px] text-muted">
+          <p className="truncate text-[var(--text-xs)] text-muted">
             {textSurahs.length ? textSurahs.map((s) => `سورة ${surahName(s)}`).join(' · ') : 'المصحف الشريف'}
             {current.sajdah ? ' · بها سجدة' : ''}
           </p>
@@ -234,7 +234,7 @@ export function MushafPage() {
             type="button"
             onClick={() => setFontPx(Math.max(16, fontPx - 1))}
             aria-label="تصغير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-bg text-[13px]"
+            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-bg text-[var(--text-sm)]"
           >
             أ−
           </button>
@@ -242,7 +242,7 @@ export function MushafPage() {
             type="button"
             onClick={() => setFontPx(Math.min(30, fontPx + 1))}
             aria-label="تكبير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-bg text-[13px]"
+            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-bg text-[var(--text-sm)]"
           >
             أ+
           </button>
@@ -250,7 +250,7 @@ export function MushafPage() {
       </div>
 
       <div className="flex items-center justify-between gap-2 rounded-[14px] border border-line bg-card px-3 py-2">
-        <p className="text-[11px] leading-relaxed text-muted">
+        <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           {hifz.hideMode
             ? 'دوس على أي كلمة تخفيها، وعلى رقم الآية تخفيها كلها. دوس تاني ترجعها.'
             : 'اختبر حفظك: خبّي كلمة أو آية كاملة وارجع اكشفها.'}
@@ -260,7 +260,7 @@ export function MushafPage() {
           aria-pressed={hifz.hideMode}
           onClick={() => setHifzHideMode(!hifz.hideMode)}
           className={
-            'min-h-[44px] shrink-0 rounded-[10px] border px-3 text-[12px] ' +
+            'min-h-[44px] shrink-0 rounded-[10px] border px-3 text-[var(--text-sm)] ' +
             (hifz.hideMode ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-bg text-muted')
           }
         >
@@ -301,7 +301,7 @@ export function MushafPage() {
           type="button"
           onClick={() => go(page + 1)}
           disabled={page >= TOTAL_PAGES}
-          className="min-h-[44px] rounded-[12px] border border-line bg-bg px-4 py-2.5 text-[13px] disabled:opacity-40"
+          className="min-h-[44px] rounded-[12px] border border-line bg-bg px-4 py-2.5 text-[var(--text-sm)] disabled:opacity-40"
         >
           ‹ التالية
         </button>
@@ -310,14 +310,14 @@ export function MushafPage() {
             type="button"
             onClick={() => (isRead ? unmarkPageRead(page) : markPageRead(page))}
             className={
-              'min-h-[44px] rounded-[12px] px-3 py-2 text-[12.5px] ' +
+              'min-h-[44px] rounded-[12px] px-3 py-2 text-[var(--text-sm)] ' +
               (isRead ? 'bg-accent text-white' : 'border border-accent text-accent')
             }
           >
             {isRead ? 'اتقرأت ✓' : 'علّم إني قريتها'}
           </button>
         ) : (
-          <Link to="/khatma" className="inline-flex min-h-[44px] items-center px-2 text-[12.5px] text-accent">
+          <Link to="/khatma" className="inline-flex min-h-[44px] items-center px-2 text-[var(--text-sm)] text-accent">
             ابدأ ختمة
           </Link>
         )}
@@ -325,7 +325,7 @@ export function MushafPage() {
           type="button"
           onClick={() => go(page - 1)}
           disabled={page <= 1}
-          className="min-h-[44px] rounded-[12px] border border-line bg-bg px-4 py-2.5 text-[13px] disabled:opacity-40"
+          className="min-h-[44px] rounded-[12px] border border-line bg-bg px-4 py-2.5 text-[var(--text-sm)] disabled:opacity-40"
         >
           السابقة ›
         </button>
@@ -348,9 +348,9 @@ export function MushafPage() {
             setJump(latin ? toArabicDigits(latin) : '');
           }}
           placeholder={`روح لصفحة (١–${toArabicDigits(TOTAL_PAGES)})`}
-          className="num min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[13px]"
+          className="num min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
         />
-        <button type="submit" className="min-h-[44px] rounded-[12px] bg-accent px-4 py-2 text-[13px] text-white">
+        <button type="submit" className="min-h-[44px] rounded-[12px] bg-accent px-4 py-2 text-[var(--text-sm)] text-white">
           روح
         </button>
       </form>
@@ -366,7 +366,7 @@ export function MushafPage() {
               // page before it would otherwise open a page of the previous surah
               if (s) go(data ? pageOfAyah(data, s, 1) : 1);
             }}
-            className="min-h-[44px] w-full bg-transparent text-[12.5px] outline-none"
+            className="min-h-[44px] w-full bg-transparent text-[var(--text-sm)] outline-none"
           >
             <option value="">انتقل لسورة…</option>
             {quran.surahs.map((s) => (
@@ -380,7 +380,7 @@ export function MushafPage() {
           <button
             type="button"
             onClick={() => go(lastPage)}
-            className="shrink-0 text-[12px] text-accent"
+            className="shrink-0 text-[var(--text-sm)] text-accent"
           >
             آخر صفحة
           </button>
@@ -389,7 +389,7 @@ export function MushafPage() {
 
             </div>
 
-<p className="px-1 text-[11px] text-muted">
+<p className="px-1 text-[var(--text-xs)] text-muted">
         دوس مطول على أي كلمة تفتح خيارات الآية (تفسير، نسخ، علامة، مشاركة).
         {pageAyahs.length > 1 ? ` · ${toArabicDigits(pageAyahs.length)} آية في الصفحة` : ''}
       </p>
@@ -464,7 +464,7 @@ export function MushafPage() {
 
       {toast && (
         <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center">
-          <span className="rounded-full bg-ink/90 px-4 py-2 text-[12px] text-bg">{toast}</span>
+          <span className="rounded-full bg-ink/90 px-4 py-2 text-[var(--text-sm)] text-bg">{toast}</span>
         </div>
       )}
     </div>

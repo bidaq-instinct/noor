@@ -93,7 +93,7 @@ export function getNextAction(state: NextActionState): NextAction {
     return {
       id: 'prayer',
       title: `وقت ${prayer.name}`,
-      detail: 'لسه ما علّمتش إنك صليتها',
+      detail: 'سجّلها لما تخلص',
       to: '/',
     };
   }

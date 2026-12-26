@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { useDialog } from '../../lib/useDialog';
 import { Icon } from '../../components/ui/Icon';
 import { formatClock, formatDayMonth } from '../../lib/format';
 import { todayKey, useSettings } from '../../app/store';
@@ -38,10 +39,12 @@ export function DayDetailSheet({ day, onClose }: { day: string; onClose: () => v
   const at = new Date(year, month - 1, date, 12, 0, 0);
   const slots = daySlots(at, city, { method, madhab, adjustments }).filter((slot) => slot.isPrayer);
   const fast = fastingKind(at, hijriOffset);
+  const dialogRef = useDialog(onClose);
 
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`تفاصيل ${formatDayMonth(day)}`}
@@ -50,8 +53,8 @@ export function DayDetailSheet({ day, onClose }: { day: string; onClose: () => v
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-[15px] font-bold">{formatDayMonth(day)}</p>
-            <p className="mt-0.5 text-[11.5px] text-muted">
+            <p className="text-[var(--text-base)] font-bold">{formatDayMonth(day)}</p>
+            <p className="mt-0.5 text-[var(--text-xs)] text-muted">
               {WEEKDAY[at.getDay()]}
               {isToday ? ' · النهارده' : ''}
               {fast ? ` · ${FAST_LABEL[fast]}` : ''}
@@ -73,8 +76,8 @@ export function DayDetailSheet({ day, onClose }: { day: string; onClose: () => v
             return (
               <li key={slot.key} className="flex items-center justify-between gap-2 px-3 py-2">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="text-[13px]">{slot.name}</span>
-                  <span className="num text-[12.5px] text-muted">{formatClock(slot.at)}</span>
+                  <span className="text-[var(--text-sm)]">{slot.name}</span>
+                  <span className="num text-[var(--text-sm)] text-muted">{formatClock(slot.at)}</span>
                 </span>
                 {isToday ? (
                   <span className="flex shrink-0 items-center gap-1.5">
@@ -123,12 +126,12 @@ export function DayDetailSheet({ day, onClose }: { day: string; onClose: () => v
         </ul>
 
         {fast && (
-          <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
+          <p className="mt-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
             {FAST_LABEL[fast]} — صيام تطوّع، مش فرض.
           </p>
         )}
         {!isToday && (
-          <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+          <p className="mt-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
             الأيام اللي فاتت بتتعرض زي ما هي — التطبيق مابيخمّنش صلاة حد.
           </p>
         )}

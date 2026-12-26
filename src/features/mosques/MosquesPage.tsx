@@ -66,10 +66,10 @@ export function MosquesPage() {
       <Card>
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-semibold">
+            <p className="text-[var(--text-sm)] font-semibold">
               بترتّب من {place.source === 'gps' ? 'موقعك' : place.label}
             </p>
-            <p className="mt-0.5 text-[10.5px] text-muted">
+            <p className="mt-0.5 text-[var(--text-2xs)] text-muted">
               {place.source === 'gps'
                 ? 'المسافة محسوبة من مكانك دلوقتي'
                 : 'المسافة محسوبة من مدينتك في الإعدادات'}
@@ -79,7 +79,7 @@ export function MosquesPage() {
             type="button"
             onClick={useMyLocation}
             disabled={gps === 'asking'}
-            className="shrink-0 rounded-[12px] border border-line px-3 py-2 text-[11.5px] text-accent disabled:opacity-60"
+            className="shrink-0 rounded-[12px] border border-line px-3 py-2 text-[var(--text-xs)] text-accent disabled:opacity-60"
           >
             {gps === 'asking' ? 'بندوّر…' : 'استخدم موقعي'}
           </button>
@@ -88,33 +88,33 @@ export function MosquesPage() {
           <button
             type="button"
             onClick={() => setPlace({ lat: city.lat, lng: city.lng, label: city.name, source: 'city' })}
-            className="mt-2 text-[11px] text-muted underline"
+            className="mt-2 text-[var(--text-xs)] text-muted underline"
           >
             ارجع لمدينتي ({city.name})
           </button>
         )}
         {gps === 'denied' && (
-          <p className="mt-2 text-[11px] text-muted">
+          <p className="mt-2 text-[var(--text-xs)] text-muted">
             الموقع ما اتفتحش. الترتيب شغال من مدينتك عادي، وممكن تفتحه من إعدادات الموبايل لو حبيت.
           </p>
         )}
         {gps === 'unsupported' && (
-          <p className="mt-2 text-[11px] text-muted">الجهاز ده مش بيدّي الموقع للمتصفح. الترتيب من مدينتك.</p>
+          <p className="mt-2 text-[var(--text-xs)] text-muted">الجهاز ده مش بيدّي الموقع للمتصفح. الترتيب من مدينتك.</p>
         )}
       </Card>
 
-      {failed && <Card><p className="text-[12.5px] text-danger">مش قادر أحمّل قايمة المساجد.</p></Card>}
-      {!failed && !mosques && <Card><p className="text-[12.5px] text-muted">بنحمّل…</p></Card>}
+      {failed && <Card><p className="text-[var(--text-sm)] text-danger">مش قادر أحمّل قايمة المساجد.</p></Card>}
+      {!failed && !mosques && <Card><p className="text-[var(--text-sm)] text-muted">بنحمّل…</p></Card>}
 
       <div className="space-y-2">
         {sorted.map((mosque) => (
           <Card key={mosque.id}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[13.5px] font-semibold">{mosque.name}</p>
-                <p className="mt-0.5 text-[11px] text-muted">{mosque.city}</p>
+                <p className="text-[var(--text-base)] font-semibold">{mosque.name}</p>
+                <p className="mt-0.5 text-[var(--text-xs)] text-muted">{mosque.city}</p>
               </div>
-              <span className="num shrink-0 rounded-full border border-line px-2 py-1 text-[11px] text-muted">
+              <span className="num shrink-0 rounded-full border border-line px-2 py-1 text-[var(--text-xs)] text-muted">
                 {formatDistance(mosque.km)}
               </span>
             </div>
@@ -123,14 +123,14 @@ export function MosquesPage() {
                 href={mapsUrl(mosque)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-accent px-3 text-[12px] font-semibold text-white"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
               >
                 <Icon name="pin" size={13} />
                 الخريطة
               </a>
               <a
                 href={geoUrl(mosque)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[12px] text-muted"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[var(--text-sm)] text-muted"
               >
                 <Icon name="compass" size={13} />
                 تطبيق الخرايط
@@ -140,7 +140,7 @@ export function MosquesPage() {
         ))}
       </div>
 
-      <p className="px-1 text-[10.5px] leading-relaxed text-muted">
+      <p className="px-1 text-[var(--text-2xs)] leading-relaxed text-muted">
         القايمة دي {toArabicDigits(sorted.length || 0)} مسجد مشهور، بإحداثيات من OpenStreetMap. التطبيق مش
         بيسأل أي خدمة عن مساجد حواليك وقت الاستخدام؛ لو عايز كل المساجد القريبة منك، زرار الخريطة بيفتح
         تطبيق الخرايط اللي على موبايلك.
