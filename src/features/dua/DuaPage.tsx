@@ -1,0 +1,124 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Card, SectionTitle } from '../../components/ui/Card';
+import { Icon } from '../../components/ui/Icon';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { toArabicDigits } from '../../lib/format';
+import { useSettings } from '../../app/store';
+import { DUA_GROUPS, duaSource } from '../../lib/dua';
+import { formatSource } from '../../lib/adhkarSources';
+import type { AdhkarSection } from '../../types';
+
+/**
+ * الأدعية: a themed way into the duʿā the app already carries.
+ *
+ * Every card shows the app's own wording, the repeat count and the printed
+ * source (book, page, chapter). Nothing is written here and nothing is fetched:
+ * the file ships with the app.
+ */
+export function DuaPage() {
+  const favorites = useSettings((s) => s.favorites);
+  const toggleFavorite = useSettings((s) => s.toggleFavorite);
+  const [sections, setSections] = useState<AdhkarSection[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/adhkar.json`)
+      .then((res) => res.json())
+      .then((data: AdhkarSection[]) => setSections(data))
+      .catch(() => setFailed(true));
+  }, []);
+
+  const rows = useMemo(() => {
+    if (!sections) return [];
+    return DUA_GROUPS.map((group) => ({
+      group,
+      items: group.keys
+        .map((key) => {
+          const [sectionIndex, itemIndex] = key.split(':').map(Number);
+          const item = sections[sectionIndex]?.items[itemIndex];
+          if (!item) return null;
+          const source = duaSource(key);
+          return {
+            key,
+            text: item.x,
+            count: item.r,
+            source: source ? `${formatSource(source)} · ${source.bab}` : null,
+          };
+        })
+        .filter((item): item is { key: string; text: string; count: number; source: string | null } => item !== null),
+    }));
+  }, [sections]);
+
+  return (
+    <div className="fade-up space-y-3">
+      <PageHeader to="/" title="الأدعية" subtitle="من «الأذكار» للنووي، ومن «عمل اليوم والليلة» للنسائي — بصفحتها وبابها" />
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] text-muted">دوس على النجمة تحفظ الدعاء في المفضلة</p>
+        <button
+          type="button"
+          aria-pressed={onlyFavorites}
+          onClick={() => setOnlyFavorites((on) => !on)}
+          className={
+            'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+            (onlyFavorites ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
+          }
+        >
+          المفضلة
+        </button>
+      </div>
+
+      {failed && (
+        <Card>
+          <p className="text-[12.5px] text-muted">مش قادر أحمّل الأدعية. جرّب تفتح الشاشة تاني.</p>
+        </Card>
+      )}
+
+      {!sections && !failed && (
+        <Card>
+          <p className="text-[12.5px] text-muted">بتحمّل…</p>
+        </Card>
+      )}
+
+      {rows.map(({ group, items }) => {
+        const shown = onlyFavorites ? items.filter((item) => favorites.includes(item.key)) : items;
+        if (!shown.length) return null;
+        return (
+          <div key={group.id}>
+            <SectionTitle>{group.title}</SectionTitle>
+            <div className="space-y-2">
+              {shown.map((item) => {
+                const isFav = favorites.includes(item.key);
+                return (
+                  <Card key={item.key} className="p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 flex-1 text-[14.5px] leading-[2.05]">{item.text}</p>
+                      <button
+                        type="button"
+                        aria-label={isFav ? 'شيل من المفضلة' : 'ضيف للمفضلة'}
+                        aria-pressed={isFav}
+                        onClick={() => toggleFavorite(item.key)}
+                        className={'grid h-9 w-9 shrink-0 place-items-center rounded-full ' + (isFav ? 'text-gold' : 'text-muted')}
+                      >
+                        <Icon name={isFav ? 'bookmark' : 'plus'} size={14} />
+                      </button>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {item.count > 1 && (
+                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10.5px] text-accent">
+                          {toArabicDigits(item.count)} مرة
+                        </span>
+                      )}
+                      {item.source && <span className="text-[10.5px] leading-relaxed text-muted">{item.source}</span>}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
