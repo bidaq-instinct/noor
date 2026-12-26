@@ -68,7 +68,7 @@ export function SalihPage() {
             <p
               dir="rtl"
               className="mt-2 text-[19px] leading-[2.1] font-medium"
-              style={{ fontFamily: 'var(--font-quran, inherit)' }}
+              style={{ fontFamily: "'Amiri Quran', 'Noto Kufi Arabic', serif" }}
             >
               {verse.text}
             </p>
