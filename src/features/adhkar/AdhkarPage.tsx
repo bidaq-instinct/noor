@@ -26,7 +26,9 @@ interface Row {
 export function AdhkarPage() {
   const [sections, setSections] = useState<AdhkarSection[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [open, setOpen] = useState<number | null>(0);
+  // every section starts closed: the morning/evening one alone is thousands of
+  // pixels, and opening with it expanded hid the rest of the screen
+  const [open, setOpen] = useState<number | null>(null);
   const [tab, setTab] = useState<'all' | 'favorites'>('all');
   // a notification tap opens the section it was about: "#/adhkar?section=3"
   const [focusSection, setFocusSection] = useState<number | null>(() => sectionFromHash(window.location.hash));
@@ -367,4 +369,3 @@ export function AdhkarPage() {
     </div>
   );
 }
-
