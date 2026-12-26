@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { toArabicDigits } from '../../lib/format';
+import { flameFor } from '../../lib/flame';
 import { addDaysToKey } from '../../lib/dayKey';
 import { todayKey, useSettings } from '../../app/store';
 import {
@@ -53,6 +54,7 @@ export function HabitsPage() {
   const renameHabit = useSettings((s) => s.renameHabit);
   const removeHabit = useSettings((s) => s.removeHabit);
   const moveHabit = useSettings((s) => s.moveHabit);
+  const sabrDays = useSettings((s) => s.sabrDays);
 
   const today = todayKey();
   const [weekOffset, setWeekOffset] = useState(0);
@@ -172,7 +174,8 @@ export function HabitsPage() {
               </tr>
 
               {rows.map((habit) => {
-                const streak = habitStreak(habitLog, habit.id, today);
+                const streak = habitStreak(habitLog, habit.id, today, sabrDays);
+                const flame = flameFor(streak);
                 return (
                   <tr key={habit.id}>
                     <td className="pe-1">
@@ -185,7 +188,11 @@ export function HabitsPage() {
                         className="flex w-full items-center gap-1 text-start"
                       >
                         <span className="truncate text-[12px] font-semibold">{habit.name}</span>
-                        {streak > 0 && <span className="shrink-0 text-[10px] text-gold">{toArabicDigits(streak)}🔥</span>}
+                        {streak > 0 && (
+                          <span className="shrink-0 text-[10px] font-semibold" style={{ color: flame.color }}>
+                            {toArabicDigits(streak)}🔥
+                          </span>
+                        )}
                       </button>
                     </td>
                     {days.map((day) => {
