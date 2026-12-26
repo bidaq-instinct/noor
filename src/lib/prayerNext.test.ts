@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daySlots, nextPrayer } from './prayer';
+import { currentPrayerIndex, daySlots, nextPrayer } from './prayer';
 import { countdown, toArabicDigits } from './format';
 import { buildSchedule, DEFAULT_NOTIF, ID_STRIDE } from './notifications';
 import type { City } from '../types';
@@ -139,6 +139,35 @@ describe('the next-prayer card and the daily list read the same clock', () => {
       const day = Math.floor(item.id / ID_STRIDE);
       const fromList = pick(daySlots(noonOf(now, day), cairo, { rounding: 'none' }), 'fajr');
       expect(item.at.getTime(), `day ${day}`).toBe(fromList.at.getTime());
+    }
+  });
+});
+
+describe('currentPrayerIndex', () => {
+  const cairo = { name: 'القاهرة', lat: 30.0444, lng: 31.2357 };
+  const at = (h: number, m = 0) => new Date(2026, 11, 26, h, m, 0);
+  const slots = daySlots(at(12), cairo, {});
+  const indexOf = (key: string) => slots.findIndex((s) => s.key === key);
+
+  it('is nothing before Fajr', () => {
+    expect(currentPrayerIndex(slots, at(0, 30))).toBe(-1);
+  });
+
+  it('stays on Fajr through the sunrise window', () => {
+    // sunrise is between Fajr and Dhuhr, but it is not a prayer
+    expect(currentPrayerIndex(slots, at(6, 0))).toBe(indexOf('fajr'));
+  });
+
+  it('moves to each prayer as its time comes', () => {
+    expect(currentPrayerIndex(slots, at(13, 0))).toBe(indexOf('dhuhr'));
+    expect(currentPrayerIndex(slots, at(16, 0))).toBe(indexOf('asr'));
+    expect(currentPrayerIndex(slots, at(23, 30))).toBe(indexOf('isha'));
+  });
+
+  it('never points at sunrise', () => {
+    for (let h = 0; h < 24; h++) {
+      const i = currentPrayerIndex(slots, at(h));
+      if (i >= 0) expect(slots[i].isPrayer).toBe(true);
     }
   });
 });
