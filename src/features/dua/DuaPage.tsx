@@ -55,7 +55,9 @@ export function DuaPage() {
       <PageHeader to="/" title="الأدعية" subtitle="النووي والنسائي — بالصفحة والباب" />
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-muted">دوس على النجمة تحفظ الدعاء في المفضلة</p>
+        <p className="text-[11px] leading-relaxed text-muted">
+          دوس على <span className="font-semibold text-accent">+</span> جنب الدعاء تحفظه في المفضلة
+        </p>
         <button
           type="button"
           aria-pressed={onlyFavorites}
@@ -65,7 +67,7 @@ export function DuaPage() {
             (onlyFavorites ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
           }
         >
-          المفضلة
+          المفضلة{favorites.length > 0 ? ` (${toArabicDigits(favorites.length)})` : ''}
         </button>
       </div>
 
@@ -78,6 +80,30 @@ export function DuaPage() {
       {!sections && !failed && (
         <Card>
           <p className="text-[12.5px] text-muted">بتحمّل…</p>
+        </Card>
+      )}
+
+      {onlyFavorites && favorites.length === 0 && (
+        <Card>
+          <p className="text-[12.5px] font-semibold">لسه مفيش أدعية في المفضلة</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+            دوس على + جنب أي دعاء، وهتلاقيه هنا في أي وقت — من غير إنترنت.
+          </p>
+          <button
+            type="button"
+            onClick={() => setOnlyFavorites(false)}
+            className="mt-2.5 inline-flex min-h-[40px] items-center rounded-[12px] border border-line px-3 text-[12px] text-accent"
+          >
+            رجّع كل الأدعية
+          </button>
+        </Card>
+      )}
+
+      {onlyFavorites && favorites.length > 0 && !favorites.some((key) => rows.some(({ items }) => items.some((item) => item.key === key))) && (
+        <Card>
+          <p className="text-[12.5px] leading-relaxed text-muted">
+            الأدعية اللي في المفضلة مش موجودة في القايمة دي. جرّب تفتح الشاشة تاني.
+          </p>
         </Card>
       )}
 

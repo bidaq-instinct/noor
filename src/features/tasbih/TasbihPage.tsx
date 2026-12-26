@@ -61,8 +61,25 @@ export function TasbihPage() {
       />
 
       <Card className="text-center">
-        <div className="relative mx-auto grid h-60 w-60 place-items-center">
-          <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full -rotate-90">
+        {/*
+          One tap target: the button is the whole circle, and the ring is drawn
+          inside it. It used to be the other way round — a decorative SVG laid
+          over a smaller button — and the SVG took the taps, so the counter never
+          moved. The SVG is pointer-events-none and aria-hidden now, and the
+          pressed feedback is on the circle the finger actually lands on.
+        */}
+        <button
+          type="button"
+          onClick={tap}
+          aria-label="عدّ التسبيحة"
+          className="relative mx-auto grid h-60 w-60 touch-manipulation select-none place-items-center rounded-full transition-transform active:scale-[0.97]"
+        >
+          <svg
+            viewBox="0 0 120 120"
+            aria-hidden
+            focusable="false"
+            className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+          >
             <circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" strokeWidth="6" />
             {progress > 0 && (
               <circle
@@ -78,12 +95,7 @@ export function TasbihPage() {
               />
             )}
           </svg>
-          <button
-            type="button"
-            onClick={tap}
-            aria-label="عدّ التسبيحة"
-            className="grid h-44 w-44 place-items-center rounded-full border border-line bg-surface-2 shadow-[var(--shadow-1)] transition-transform active:scale-[0.98]"
-          >
+          <span className="pointer-events-none grid h-44 w-44 place-items-center rounded-full border border-line bg-surface-2 shadow-[var(--shadow-1)]">
             <span>
               <span
                 className={
@@ -97,8 +109,8 @@ export function TasbihPage() {
                 من {toArabicDigits(tasbih.target)}
               </span>
             </span>
-          </button>
-        </div>
+          </span>
+        </button>
 
         <p className="mt-1 text-[12px] text-muted">
           {rounds > 0 ? `خلّصت ${toArabicDigits(rounds)} دورة · ` : ''}دوس في أي مكان في الدايرة
