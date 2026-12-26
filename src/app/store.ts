@@ -28,6 +28,16 @@ import {
   type HabitLog,
 } from '../lib/habits';
 import { normaliseHabitReminder } from '../lib/habitReminders';
+import {
+  MAX_PROFILES,
+  cleanProfileName,
+  emptyPersonal,
+  firstProfile,
+  newProfileId,
+  snapshotPersonal,
+  type Profile,
+  type ProfileSnapshot,
+} from '../lib/profiles';
 import type { PlanHabit } from '../lib/habitPlan';
 import { dateKey } from '../lib/dayKey';
 import { STORE_KEY, STORE_VERSION, migrateState } from '../lib/migrate';
@@ -71,6 +81,16 @@ interface SettingsState {
   /** true once the first-run screen is finished or skipped */
   onboarded: boolean;
   setOnboarded: (done: boolean) => void;
+  /** وضع العيلة: the people sharing this phone, and which one is using it now */
+  profiles: Profile[];
+  activeProfileId: string;
+  /** the snapshots of the people who are not active right now */
+  profileData: Record<string, ProfileSnapshot>;
+  switchProfile: (id: string) => void;
+  addProfile: (name: string) => void;
+  renameProfile: (id: string, name: string) => void;
+  /** removes a person and their data; the last profile is never removed */
+  removeProfile: (id: string) => void;
   notif: NotifSettings;
   setNotif: (patch: Partial<NotifSettings>) => void;
   khatma: Khatma | null;
@@ -213,6 +233,10 @@ export const DATA_DEFAULTS = {
   mushafPage: 1,
   notif: DEFAULT_NOTIF,
   khatma: null as Khatma | null,
+  /** the first profile keeps whatever an older install already had */
+  profiles: [firstProfile()] as Profile[],
+  activeProfileId: 'p1',
+  profileData: {} as Record<string, ProfileSnapshot>,
 };
 
 export const useSettings = create<SettingsState>()(
@@ -223,6 +247,51 @@ export const useSettings = create<SettingsState>()(
       setAdhkarRulings: (adhkarRulings) => set({ adhkarRulings }),
       setMushafPage: (mushafPage) => set({ mushafPage }),
       setOnboarded: (onboarded) => set({ onboarded }),
+
+      /**
+       * Switching saves the person leaving into `profileData` and lifts the
+       * person arriving back into the flat fields, in one write: no page ever
+       * sees half of one profile and half of another.
+       */
+      switchProfile: (id) =>
+        set((state) => {
+          if (id === state.activeProfileId) return {};
+          if (!state.profiles.some((p) => p.id === id)) return {};
+          const profileData = { ...state.profileData, [state.activeProfileId]: snapshotPersonal(state as unknown as Record<string, unknown>) };
+          const next = profileData[id] ?? emptyPersonal(DATA_DEFAULTS);
+          delete profileData[id];
+          return { activeProfileId: id, profileData, ...next };
+        }),
+      addProfile: (name) =>
+        set((state) => {
+          if (state.profiles.length >= MAX_PROFILES) return {};
+          const clean = cleanProfileName(name, `فرد ${state.profiles.length + 1}`);
+          const id = newProfileId(state.profiles);
+          const profileData = { ...state.profileData, [state.activeProfileId]: snapshotPersonal(state as unknown as Record<string, unknown>) };
+          return {
+            profiles: [...state.profiles, { id, name: clean }],
+            profileData,
+            activeProfileId: id,
+            ...emptyPersonal(DATA_DEFAULTS),
+          };
+        }),
+      renameProfile: (id, name) =>
+        set((state) => ({
+          profiles: state.profiles.map((p) => (p.id === id ? { ...p, name: cleanProfileName(name, p.name) } : p)),
+        })),
+      removeProfile: (id) =>
+        set((state) => {
+          if (state.profiles.length <= 1) return {};
+          const profiles = state.profiles.filter((p) => p.id !== id);
+          if (profiles.length === state.profiles.length) return {};
+          const profileData = { ...state.profileData };
+          delete profileData[id];
+          if (id !== state.activeProfileId) return { profiles, profileData };
+          const next = profiles[0];
+          const data = profileData[next.id] ?? emptyPersonal(DATA_DEFAULTS);
+          delete profileData[next.id];
+          return { profiles, profileData, activeProfileId: next.id, ...data };
+        }),
       startKhatma: (targetDays) =>
         set({ khatma: { startedAt: todayKey(), targetDays, read: [], log: {}, completed: 0 } }),
       setKhatmaDays: (targetDays) =>
