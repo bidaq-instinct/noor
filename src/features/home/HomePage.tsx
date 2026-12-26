@@ -238,7 +238,7 @@ export function HomePage() {
           <p className="text-[11.5px] font-semibold text-accent">آية اليوم</p>
           <p className="line-clamp-2 text-[13px] leading-[1.95]">{ayah.text}</p>
           <Link to={ayahHref(ayah.surah, ayah.ayah)} className="mt-0.5 block truncate text-[10.5px] text-muted">
-            سورة {ayah.surahName} · آية {toArabicDigits(ayah.ayah)} — افتحها في المصحف
+            سورة {ayah.surahName} · آية {toArabicDigits(ayah.ayah)} — افتحها في السورة
           </Link>
         </div>
       </Card>
@@ -247,7 +247,7 @@ export function HomePage() {
         <div className="flex items-center justify-between px-4 pb-0.5 pt-3.5">
           <h2 className="text-[13.5px] font-semibold">كمّل من حيث ما وقفت</h2>
           <Link to="/mushaf/1" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[12px] text-accent">
-            المصحف
+            صفحة ١
           </Link>
         </div>
         <div className="space-y-2 px-4 pb-3.5 pt-2">
