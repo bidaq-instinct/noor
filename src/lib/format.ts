@@ -34,6 +34,23 @@ const clock = new Intl.DateTimeFormat('ar-EG', {
  *  meridiem where an Arabic reader expects it: "٦:٠٦ ص". */
 const lri = (text: string) => `\u2066${text}\u2069`;
 
+const AR_MONTHS = [
+  'يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر',
+];
+
+/**
+ * «٢٦ ديسمبر» — one date format for the whole app.
+ *
+ * The screens used to disagree: MM/DD in الإحصائيات, DD/MM in يومياتي, «١٢ / ٢٠»
+ * in التحليل. A day number next to a month name cannot be read the wrong way
+ * round, which is the point.
+ */
+export function formatDayMonth(dayKey: string): string {
+  const [, month, day] = dayKey.split('-').map(Number);
+  const name = AR_MONTHS[(month ?? 1) - 1] ?? '';
+  return `${toArabicDigits(day ?? 0)} ${name}`.trim();
+}
+
 export function formatClock(date: Date): string {
   const parts = clock.formatToParts(date);
   const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
