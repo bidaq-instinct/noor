@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { TopBar } from './TopBar';
 import { BottomNav } from './BottomNav';
+import { LiveRegion } from '../ui/LiveRegion';
 
 export function AppShell() {
   return (
@@ -13,6 +14,7 @@ export function AppShell() {
         </Suspense>
       </main>
       <BottomNav />
+      <LiveRegion />
     </div>
   );
 }
