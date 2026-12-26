@@ -222,7 +222,7 @@ export function SurahPage() {
               onClick={download.download}
               className="inline-flex min-h-[44px] items-center px-1.5 text-[11.5px] text-muted"
             >
-              حمّل السورة
+              تحميل السورة
             </button>
           )}
           <button
