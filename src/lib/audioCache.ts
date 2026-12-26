@@ -49,6 +49,25 @@ export async function cacheAudio(url: string): Promise<number> {
   return blob.size;
 }
 
+/**
+ * مجموع أحجام الملفات اللي فعلاً في الكاش، أو null لو مفيش ولا ملف منها.
+ * الحجم بيتقري من هيدر content-length، ولو مش موجود بيتقاس من البلوب نفسه.
+ */
+export async function cachedBytes(urls: string[]): Promise<number | null> {
+  const cache = await openCache();
+  if (!cache) return null;
+  let total = 0;
+  let found = 0;
+  for (const url of urls) {
+    const hit = await cache.match(url);
+    if (!hit) continue;
+    found += 1;
+    const declared = Number(hit.headers.get('content-length') ?? 0);
+    total += declared > 0 ? declared : (await hit.blob()).size;
+  }
+  return found ? total : null;
+}
+
 export async function cachedCount(urls: string[]): Promise<number> {
   const cache = await openCache();
   if (!cache) return 0;
