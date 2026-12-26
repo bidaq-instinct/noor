@@ -84,6 +84,11 @@ describe('a backup from the release build (store v6) imported into today\'s code
     for (const [key, value] of Object.entries(OLD_STATE)) {
       // notif is merged key by key with the new defaults, checked on its own below
       if (key === 'notif') continue;
+      // v13 added the per-day bead history; it starts empty and every old value stays
+      if (key === 'tasbih') {
+        expect(out[key], key).toEqual({ ...(value as Record<string, unknown>), history: {} });
+        continue;
+      }
       expect(out[key], key).toEqual(value);
     }
     const notif = out.notif as Record<string, unknown>;
@@ -127,7 +132,9 @@ describe('a backup from the release build (store v6) imported into today\'s code
     const live = useSettings.getState();
     expect(live.khatma?.read).toEqual(OLD_STATE.khatma.read);
     expect(live.adhkarProgress).toEqual(OLD_STATE.adhkarProgress);
-    expect(live.tasbih).toEqual(OLD_STATE.tasbih);
+    // v13 added the per-day bead history the growing goal reads; it starts empty
+    // and every value the old build stored is untouched
+    expect(live.tasbih).toEqual({ ...OLD_STATE.tasbih, history: {} });
     expect(live.custom).toEqual(OLD_STATE.custom);
     expect(live.city).toEqual(OLD_STATE.city);
     expect(live.bookmarks).toEqual(OLD_STATE.bookmarks);
