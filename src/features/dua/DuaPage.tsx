@@ -71,6 +71,23 @@ export function DuaPage() {
         </button>
       </div>
 
+      {/* topic shortcuts: the list is long, so the reader jumps to a group instead of scrolling */}
+      <div className="flex flex-wrap gap-1.5">
+        {rows.map(({ group }) => (
+          <button
+            key={group.id}
+            type="button"
+            onClick={() => {
+              setOnlyFavorites(false);
+              document.getElementById(`dua-${group.id}`)?.scrollIntoView?.({ block: 'start' });
+            }}
+            className="min-h-[34px] rounded-full border border-line px-2.5 text-[11.5px] text-muted active:bg-surface-2"
+          >
+            {group.title}
+          </button>
+        ))}
+      </div>
+
       {failed && (
         <Card>
           <p className="text-[12.5px] text-muted">مش قادر أحمّل الأدعية. جرّب تفتح الشاشة تاني.</p>
@@ -111,7 +128,7 @@ export function DuaPage() {
         const shown = onlyFavorites ? items.filter((item) => favorites.includes(item.key)) : items;
         if (!shown.length) return null;
         return (
-          <div key={group.id}>
+          <div key={group.id} id={`dua-${group.id}`}>
             <SectionTitle>{group.title}</SectionTitle>
             <div className="space-y-2">
               {shown.map((item) => {

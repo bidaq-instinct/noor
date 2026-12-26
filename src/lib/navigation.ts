@@ -10,7 +10,7 @@ export interface NavItem {
 /** One-handed bottom bar: five destinations, nothing more. */
 export const BOTTOM_NAV: NavItem[] = [
   { to: '/', label: 'الرئيسية', icon: 'home' },
-  { to: '/quran', label: 'المصحف', icon: 'book' },
+  { to: '/quran', label: 'السور', icon: 'book' },
   { to: '/adhkar', label: 'الأذكار', icon: 'beads' },
   { to: '/qibla', label: 'القبلة', icon: 'compass' },
   { to: '/settings', label: 'الإعدادات', icon: 'settings' },
@@ -18,7 +18,7 @@ export const BOTTOM_NAV: NavItem[] = [
 
 /** The few actions the home screen shows first. */
 export const HOME_PRIMARY: NavItem[] = [
-  { to: '/mushaf/1', label: 'المصحف', icon: 'book', hint: '٦٠٤ صفحة' },
+  { to: '/mushaf/1', label: 'المصحف', icon: 'book', hint: 'صفحة ١ من ٦٠٤' },
   { to: '/khatma', label: 'الختمة', icon: 'bookmark', hint: 'ورد يومي' },
   { to: '/adhkar', label: 'الأذكار', icon: 'beads', hint: 'صباح ومساء' },
   { to: '/qibla', label: 'القبلة', icon: 'compass', hint: 'اتجاه الكعبة' },
