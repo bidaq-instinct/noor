@@ -143,7 +143,7 @@ export function TasbihPage() {
           <div className="flex items-center justify-between">
             <p className="text-[11.5px] font-semibold">جلسة</p>
             {session.startedAt > 0 && session.minutes > 0 && (
-              <p className={'num text-[12px] ' + (sessionOver ? 'text-gold' : 'text-accent')}>
+              <p className={'num text-[12px] ' + (sessionOver ? 'text-gold-ink' : 'text-accent')}>
                 {sessionOver ? 'خلصت الجلسة' : formatSession(sessionLeft)}
               </p>
             )}
