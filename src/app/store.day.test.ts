@@ -55,7 +55,7 @@ describe('adhkar daily reset', () => {
 describe('tasbih daily reset', () => {
   it('resets the day count at local midnight and keeps the total', () => {
     setCairoTime('2026-11-28T21:30:00Z');
-    useSettings.setState({ tasbih: { count: 0, total: 100, target: 33, day: todayKey() } });
+    useSettings.setState({ tasbih: { count: 0, total: 100, target: 33, day: todayKey(), history: {} } });
     useSettings.getState().countTasbih();
     expect(useSettings.getState().tasbih).toMatchObject({ count: 1, total: 101 });
     setCairoTime('2026-11-28T22:05:00Z'); // 00:05 Cairo
