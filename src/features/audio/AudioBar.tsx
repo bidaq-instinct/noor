@@ -52,10 +52,10 @@ export function AudioBar({
           </button>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-semibold">
+            <p className="truncate text-[var(--text-sm)] font-semibold">
               {loading ? 'بيحمّل…' : error || `${surahName} · آية ${toArabicDigits(ayah ?? 1)}`}
             </p>
-            <p className="truncate text-[10.5px] text-muted">
+            <p className="truncate text-[var(--text-2xs)] text-muted">
               {name} · من {toArabicDigits(ayahCount)} آية
             </p>
           </div>
@@ -77,14 +77,14 @@ export function AudioBar({
         </div>
 
         <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="text-[10.5px] text-muted">تكرار الآية</span>
+          <span className="text-[var(--text-2xs)] text-muted">تكرار الآية</span>
           {REPEATS.map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => setRepeat(value)}
               className={
-                'num rounded-full px-2 py-0.5 text-[10.5px] ' +
+                'num rounded-full px-2 py-0.5 text-[var(--text-2xs)] ' +
                 (repeat === value
                   ? 'bg-accent-soft font-semibold text-accent'
                   : 'text-muted')
