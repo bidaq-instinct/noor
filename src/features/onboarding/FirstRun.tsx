@@ -112,29 +112,29 @@ export function FirstRun() {
           className="h-10 w-10 shrink-0 rounded-[12px]"
         />
         <div className="min-w-0">
-          <p className="text-[15px] font-bold leading-tight">نور</p>
-          <p className="text-[11px] text-muted">مواقيت وأذكار ومصحف</p>
+          <p className="text-[var(--text-base)] font-bold leading-tight">نور</p>
+          <p className="text-[var(--text-xs)] text-muted">مواقيت وأذكار ومصحف</p>
         </div>
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-[11.5px] text-muted">
+        <p className="text-[var(--text-xs)] text-muted">
           خطوة {toArabicDigits(stepNumber(step))} من {toArabicDigits(FIRST_RUN_STEPS.length)}
         </p>
         <button
           type="button"
           onClick={finish}
-          className="inline-flex min-h-[44px] items-center px-1 text-[12px] text-muted"
+          className="inline-flex min-h-[44px] items-center px-1 text-[var(--text-sm)] text-muted"
         >
           تخطي الآن
         </button>
       </div>
 
-      <h1 className="mt-1 text-[19px] font-bold">{STEP_TITLES[step]}</h1>
+      <h1 className="mt-1 text-[var(--text-lg)] font-bold">{STEP_TITLES[step]}</h1>
 
       {step === 'city' && (
         <div className="mt-3 space-y-3">
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
             المواقيت بتتحسب من إحداثيات مدينتك على جهازك، مفيش نت مطلوب للحساب. اختارها الأول عشان
             المواقيت تطلع صح من أول يوم.
           </p>
@@ -144,46 +144,46 @@ export function FirstRun() {
               <div className="flex min-h-[56px] w-full items-center gap-2.5 rounded-[var(--radius-lg)] border border-accent/50 bg-accent/5 px-4 shadow-[var(--shadow-1)]">
                 <Icon name="pin" size={18} className="shrink-0 text-accent" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-semibold">{city.name}</span>
-                  <span className="num block text-[11px] text-muted">
+                  <span className="block text-[var(--text-base)] font-semibold">{city.name}</span>
+                  <span className="num block text-[var(--text-xs)] text-muted">
                     {toArabicDigits(city.lat.toFixed(2))} · {toArabicDigits(city.lng.toFixed(2))}
                   </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setPicker(true)}
-                  className="shrink-0 text-[12px] text-accent"
+                  className="shrink-0 text-[var(--text-sm)] text-accent"
                 >
                   غيّر المدينة
                 </button>
               </div>
-              <p className="text-[11.5px] text-muted">المواقيت هتتحسب لـ{city.name}. تقدر تغيّرها في أي وقت.</p>
+              <p className="text-[var(--text-xs)] text-muted">المواقيت هتتحسب لـ{city.name}. تقدر تغيّرها في أي وقت.</p>
             </>
           ) : (
             <>
               <div className="rounded-[var(--radius-lg)] border border-line bg-card px-4 py-3 shadow-[var(--shadow-1)]">
-                <p className="text-[12.5px] font-semibold">إنت في {city.name}؟</p>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                <p className="text-[var(--text-sm)] font-semibold">إنت في {city.name}؟</p>
+                <p className="mt-0.5 text-[var(--text-xs)] leading-relaxed text-muted">
                   دي المدينة اللي هنحسب بيها المواقيت لحد ما تقول غير كده.
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => setCityConfirmed(true)}
-                    className="min-h-[44px] rounded-[12px] bg-accent px-4 text-[12.5px] font-semibold text-white"
+                    className="min-h-[44px] rounded-[12px] bg-accent px-4 text-[var(--text-sm)] font-semibold text-white"
                   >
                     أيوه، أنا في {city.name}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPicker(true)}
-                    className="min-h-[44px] rounded-[12px] border border-line px-4 text-[12.5px] text-accent"
+                    className="min-h-[44px] rounded-[12px] border border-line px-4 text-[var(--text-sm)] text-accent"
                   >
                     اختار مدينة تانية
                   </button>
                 </div>
               </div>
-              <p className="text-[11.5px] leading-relaxed text-muted">
+              <p className="text-[var(--text-xs)] leading-relaxed text-muted">
                 مش عارف إحداثياتك؟ دوس «اختار مدينة تانية» واختار من القايمة أو استخدم موقعك.
               </p>
             </>
@@ -193,10 +193,10 @@ export function FirstRun() {
 
       {step === 'method' && (
         <div className="mt-3 space-y-3">
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
             المواقيت اللي هتشوفها محسوبة بـ«{methodName}»، وهي الطريقة المعتمدة في مصر.
           </p>
-          <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3.5 text-[12.5px] leading-relaxed text-muted shadow-[var(--shadow-1)]">
+          <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3.5 text-[var(--text-sm)] leading-relaxed text-muted shadow-[var(--shadow-1)]">
             تقدر تغيّرها في أي وقت من الإعدادات، ومعاها تعديل دقايق لكل صلاة لو مواقيت مسجدك بتختلف.
           </div>
         </div>
@@ -204,7 +204,7 @@ export function FirstRun() {
 
       {step === 'notif' && (
         <div className="mt-3 space-y-3">
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
             لو شغّلت التنبيهات، هيوصلك تنبيه عند دخول وقت كل صلاة (بصوت أذان طوبار لو حبيت)، وتذكير
             بأذكار الصباح والمساء. الإذن بيتطلب بس لما تدوس الزرار، ومش بيتفتح إعداد المنبهات الدقيقة
             لوحده.
@@ -213,12 +213,12 @@ export function FirstRun() {
             type="button"
             disabled={busy}
             onClick={() => void enableNotif()}
-            className="min-h-[48px] w-full rounded-[var(--radius-md)] bg-accent px-4 text-[13.5px] font-semibold text-white disabled:opacity-60"
+            className="min-h-[48px] w-full rounded-[var(--radius-md)] bg-accent px-4 text-[var(--text-base)] font-semibold text-white disabled:opacity-60"
           >
             {busy ? 'بنجهّز…' : 'شغّل التنبيهات وجرّبها'}
           </button>
-          {notifMsg && <p className="text-[12px] text-muted">{notifMsg}</p>}
-          <p className="text-[11.5px] text-muted">
+          {notifMsg && <p className="text-[var(--text-sm)] text-muted">{notifMsg}</p>}
+          <p className="text-[var(--text-xs)] text-muted">
             مش دلوقتي؟ عادي — القرآن والأذكار شغالين من غير أي إذن.
           </p>
         </div>
@@ -226,13 +226,13 @@ export function FirstRun() {
 
       {step === 'plan' && (
         <div className="mt-3 space-y-3.5">
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
             تلات أسئلة صغيرة، وهنجهّزلك عادات تبدأ بيها من بكرة. تقدر تغيّرها أو تمسحها في أي وقت من
             صفحة العادات.
           </p>
 
           <div>
-            <p className="text-[12.5px] font-semibold">قرآن كل يوم؟</p>
+            <p className="text-[var(--text-sm)] font-semibold">قرآن كل يوم؟</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {QURAN_OPTIONS.map((option) => (
                 <Chip
@@ -247,9 +247,9 @@ export function FirstRun() {
           </div>
 
           <div>
-            <p className="text-[12.5px] font-semibold">
+            <p className="text-[var(--text-sm)] font-semibold">
               إيه كمان عايز تبنيه؟{' '}
-              <span className="text-[11px] font-normal text-muted">(تقدر تختار أكتر من واحدة)</span>
+              <span className="text-[var(--text-xs)] font-normal text-muted">(تقدر تختار أكتر من واحدة)</span>
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {FOCUS_OPTIONS.map((option) => (
@@ -265,7 +265,7 @@ export function FirstRun() {
           </div>
 
           <div>
-            <p className="text-[12.5px] font-semibold">إمتى تحب التذكير؟</p>
+            <p className="text-[var(--text-sm)] font-semibold">إمتى تحب التذكير؟</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {TIME_OPTIONS.map((option) => (
                 <Chip
@@ -280,14 +280,14 @@ export function FirstRun() {
           </div>
 
           <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3.5 shadow-[var(--shadow-1)]">
-            <p className="text-[12.5px] font-semibold">{planCountLabel(plan.length)} في خطتك</p>
+            <p className="text-[var(--text-sm)] font-semibold">{planCountLabel(plan.length)} في خطتك</p>
             {plan.length ? (
               <ul className="mt-1.5 space-y-1">
                 {plan.map((habit) => (
                   <li key={habit.name} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[12px] text-muted">{habit.name}</span>
+                    <span className="truncate text-[var(--text-sm)] text-muted">{habit.name}</span>
                     {habit.reminder && (
-                      <span className="num shrink-0 text-[11px] text-muted">
+                      <span className="num shrink-0 text-[var(--text-xs)] text-muted">
                         {reminderLabel(habit.reminder)}
                       </span>
                     )}
@@ -295,7 +295,7 @@ export function FirstRun() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+              <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
                 مفيش حاجة مختارة — عادي، تقدر تبدأ بعادة واحدة من صفحة العادات وقت ما تحب.
               </p>
             )}
@@ -303,8 +303,8 @@ export function FirstRun() {
             {plan.length > 0 && planReminder && (
               <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2.5">
                 <div className="min-w-0">
-                  <p className="text-[12px] font-semibold">شغّل تذكير العادات</p>
-                  <p className="mt-0.5 text-[10.5px] text-muted">
+                  <p className="text-[var(--text-sm)] font-semibold">شغّل تذكير العادات</p>
+                  <p className="mt-0.5 text-[var(--text-2xs)] text-muted">
                     إشعار يومي في الوقت اللي اخترته، من غير إنترنت
                   </p>
                 </div>
@@ -337,12 +337,12 @@ export function FirstRun() {
           type="button"
           onClick={goNext}
           disabled={step === 'city' && !cityChosen}
-          className="min-h-[50px] w-full rounded-[var(--radius-md)] bg-accent px-4 text-[14px] font-semibold text-white active:opacity-90 disabled:opacity-50"
+          className="min-h-[50px] w-full rounded-[var(--radius-md)] bg-accent px-4 text-[var(--text-base)] font-semibold text-white active:opacity-90 disabled:opacity-50"
         >
           {nextStep(step) === 'done' ? 'ابدأ' : 'التالي'}
         </button>
         {step === 'city' && !cityChosen && (
-          <p className="text-center text-[11px] text-muted">قول لنا مدينتك الأول، أو تخطى الخطوات كلها من فوق.</p>
+          <p className="text-center text-[var(--text-xs)] text-muted">قول لنا مدينتك الأول، أو تخطى الخطوات كلها من فوق.</p>
         )}
       </div>
 
@@ -366,7 +366,7 @@ function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={
-        'min-h-[44px] rounded-full border px-3 text-[12px] ' +
+        'min-h-[44px] rounded-full border px-3 text-[var(--text-sm)] ' +
         (selected
           ? 'border-accent bg-accent/10 font-semibold text-accent'
           : 'border-line text-muted active:bg-surface-2')
