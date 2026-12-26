@@ -105,7 +105,7 @@ export function TawbaPage() {
                   aria-pressed={done}
                   aria-label={item.label}
                   onClick={() => toggleSunnah(today, item.id)}
-                  className="flex min-h-[42px] w-full items-center gap-2 py-1.5 text-start"
+                  className="flex min-h-[44px] w-full items-center gap-2 py-1.5 text-start"
                 >
                   <span
                     className={
@@ -194,7 +194,7 @@ export function TawbaPage() {
                   type="button"
                   aria-label="امسح الخاطرة"
                   onClick={() => removeTawba(entry.id)}
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted"
                 >
                   <Icon name="trash" size={13} />
                 </button>

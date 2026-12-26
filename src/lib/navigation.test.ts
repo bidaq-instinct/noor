@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOTTOM_NAV, HOME_ALL, HOME_MORE, HOME_PRIMARY } from './navigation';
+import { BOTTOM_NAV, HOME_ALL, HOME_GROUPS, HOME_MORE, HOME_PRIMARY } from './navigation';
 
 describe('navigation model', () => {
   it('keeps the bottom bar at five destinations', () => {
@@ -33,5 +33,24 @@ describe('navigation model', () => {
   it('never repeats a destination twice on the home screen', () => {
     const targets = HOME_ALL.map((item) => item.to);
     expect(new Set(targets).size).toBe(targets.length);
+  });
+
+  it('never repeats a bottom-bar destination inside the home list', () => {
+    const bar = new Set(BOTTOM_NAV.map((item) => item.to));
+    const grouped = HOME_GROUPS.flatMap((group) => group.to);
+    for (const to of grouped) expect(bar.has(to), `${to} is already in the bar`).toBe(false);
+    expect(new Set(grouped).size).toBe(grouped.length);
+  });
+
+  it('keeps الواحة reachable without advertising it as a destination', () => {
+    const grouped = HOME_GROUPS.flatMap((group) => group.to);
+    expect(grouped).not.toContain('/oasis');
+    expect(HOME_ALL.map((item) => item.to)).toContain('/oasis');
+  });
+
+  it('gives every grouped destination a label to render', () => {
+    for (const group of HOME_GROUPS) {
+      for (const to of group.to) expect(HOME_MORE.some((item) => item.to === to), to).toBe(true);
+    }
   });
 });

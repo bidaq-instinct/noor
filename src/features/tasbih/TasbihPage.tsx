@@ -156,7 +156,7 @@ export function TasbihPage() {
                 aria-pressed={session.minutes === minutes && session.startedAt > 0}
                 onClick={() => chooseSession(minutes)}
                 className={
-                  'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+                  'inline-flex min-h-[44px] items-center rounded-full border px-3 text-[11.5px] ' +
                   (session.minutes === minutes && session.startedAt > 0
                     ? 'border-accent bg-accent-soft font-semibold text-accent'
                     : 'border-line text-muted')
@@ -170,7 +170,7 @@ export function TasbihPage() {
               aria-pressed={session.startedAt > 0 && session.minutes === 0}
               onClick={() => chooseSession(0)}
               className={
-                'rounded-full border px-2.5 py-1 text-[11.5px] ' +
+                'inline-flex min-h-[44px] items-center rounded-full border px-3 text-[11.5px] ' +
                 (session.startedAt > 0 && session.minutes === 0
                   ? 'border-accent bg-accent-soft font-semibold text-accent'
                   : 'border-line text-muted')
@@ -185,7 +185,7 @@ export function TasbihPage() {
                 في الجلسة: {toArabicDigits(session.beads)} تسبيحة
                 {session.minutes > 0 ? ` · ${toArabicDigits(Math.round(sessionProgress(session, now) * 100))}٪` : ''}
               </p>
-              <button type="button" onClick={() => setSession(EMPTY_SESSION)} className="text-[11px] text-muted underline">
+              <button type="button" onClick={() => setSession(EMPTY_SESSION)} className="inline-flex min-h-[44px] items-center text-[11px] text-muted underline">
                 اقفل الجلسة
               </button>
             </div>

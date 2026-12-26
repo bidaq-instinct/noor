@@ -203,7 +203,7 @@ export function HifzPage() {
                     <button
                       type="button"
                       onClick={() => markHifzMemorised(item.surah, item.ayah, today)}
-                      className="min-h-[40px] rounded-[11px] bg-accent px-3 text-[12px] font-semibold text-white"
+                      className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[12px] font-semibold text-white"
                     >
                       حفظتها
                     </button>
@@ -241,7 +241,7 @@ export function HifzPage() {
                     <button
                       type="button"
                       onClick={() => markHifzReviewed(item.surah, item.ayah, today)}
-                      className="min-h-[40px] rounded-[11px] border border-accent px-3 text-[12px] font-semibold text-accent"
+                      className="min-h-[44px] rounded-[11px] border border-accent px-3 text-[12px] font-semibold text-accent"
                     >
                       راجعتها
                     </button>

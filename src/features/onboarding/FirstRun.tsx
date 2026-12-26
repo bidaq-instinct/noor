@@ -16,6 +16,7 @@ import {
   type PlanAnswers,
 } from '../../lib/habitPlan';
 import { reminderLabel } from '../../lib/habitReminders';
+import { toArabicDigits } from '../../lib/format';
 import { CityPicker } from '../location/CityPicker';
 
 /**
@@ -101,6 +102,21 @@ export function FirstRun() {
 
   return (
     <div className="safe-p mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-4 py-5">
+      {/* the mark, once, so the first screen says what app this is */}
+      <div className="mb-4 flex items-center gap-2.5">
+        <img
+          src={`${import.meta.env.BASE_URL}icons/icon-192.png`}
+          alt=""
+          width={40}
+          height={40}
+          className="h-10 w-10 shrink-0 rounded-[12px]"
+        />
+        <div className="min-w-0">
+          <p className="text-[15px] font-bold leading-tight">نور</p>
+          <p className="text-[11px] text-muted">مواقيت وأذكار ومصحف</p>
+        </div>
+      </div>
+
       <div className="flex items-center justify-between">
         <p className="text-[11.5px] text-muted">
           خطوة {toArabicDigits(stepNumber(step))} من {toArabicDigits(FIRST_RUN_STEPS.length)}
@@ -328,13 +344,6 @@ export function FirstRun() {
         {step === 'city' && !cityChosen && (
           <p className="text-center text-[11px] text-muted">قول لنا مدينتك الأول، أو تخطى الخطوات كلها من فوق.</p>
         )}
-        <button
-          type="button"
-          onClick={finish}
-          className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-muted"
-        >
-          تعديل لاحقًا
-        </button>
       </div>
 
       {picker && <CityPicker onClose={() => setPicker(false)} />}
@@ -357,7 +366,7 @@ function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={
-        'min-h-[38px] rounded-full border px-3 text-[12px] ' +
+        'min-h-[44px] rounded-full border px-3 text-[12px] ' +
         (selected
           ? 'border-accent bg-accent/10 font-semibold text-accent'
           : 'border-line text-muted active:bg-surface-2')
@@ -366,9 +375,4 @@ function Chip({
       {children}
     </button>
   );
-}
-
-function toArabicDigits(value: number | string): string {
-  const map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return String(value).replace(/[0-9]/g, (d) => map[Number(d)]);
 }

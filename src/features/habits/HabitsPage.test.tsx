@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { HabitsPage } from './HabitsPage';
 import { todayKey, useSettings } from '../../app/store';
 import { addDaysToKey } from '../../lib/dayKey';
+import { formatDayMonth } from '../../lib/format';
 
 const renderPage = () =>
   render(
@@ -61,14 +62,13 @@ describe('HabitsPage', () => {
     expect(useSettings.getState().habitLog[tomorrow]).toBeUndefined();
   });
 
-  it('sends the prayers row to the home screen for today only', () => {
+  it('opens that day from the prayers row instead of sending everyone to Home', () => {
     renderPage();
     const today = todayKey();
-    const todayCell = screen.getByLabelText(`الصلوات الخمس ${today}`);
-    expect(todayCell.tagName).toBe('A');
-    // every other day in the week is a state, not a link: the prayers are marked on Home
-    const otherDay = document.querySelector(`[aria-label="الصلوات الخمس ${addDaysToKey(today, 1)}"]`);
-    expect(otherDay?.tagName).toBe('SPAN');
+    const cell = screen.getByLabelText(`الصلوات الخمس ${today}`);
+    expect(cell.tagName).toBe('BUTTON');
+    fireEvent.click(cell);
+    expect(screen.getByRole('dialog', { name: new RegExp(formatDayMonth(today)) })).toBeTruthy();
   });
 
   it('explains the three cell states under the grid', () => {

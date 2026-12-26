@@ -63,7 +63,13 @@ export const TIME_OPTIONS: (PlanOption & { reminder: HabitReminderTime | null })
 /** The plan stays small enough to be a starter plan, not a second job. */
 export const MAX_PLAN_HABITS = 5;
 
-export const EMPTY_ANSWERS: PlanAnswers = { quran: 'page', focus: [], time: 'fajr' };
+/**
+ * Nothing is answered for the reader: the plan starts empty and stays empty
+ * until they choose. A pre-ticked "صفحة في اليوم / بعد الفجر" looked like a
+ * decision they had already made (audit N-39), and it created a habit with a
+ * reminder time nobody asked for.
+ */
+export const EMPTY_ANSWERS: PlanAnswers = { quran: '', focus: [], time: '' };
 
 /** Adds or removes one focus id, keeping the answer list free of duplicates. */
 export function toggleFocus(focus: string[], id: string): string[] {

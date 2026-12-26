@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { PrePrayerFastingSection } from './PrePrayerFastingSection';
 import { DATA_DEFAULTS, useSettings } from '../../app/store';
+
+/** the phone, where these reminders really are delivered */
+const native = { value: true };
+vi.mock('../../lib/notifications', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../lib/notifications')>();
+  return { ...actual, isNative: () => native.value };
+});
+
+const { PrePrayerFastingSection } = await import('./PrePrayerFastingSection');
 
 const stored = () => JSON.parse(localStorage.getItem('noor-settings') ?? '{}').state?.notif;
 
 beforeEach(() => {
+  native.value = true;
   localStorage.clear();
   useSettings.setState({ ...DATA_DEFAULTS });
 });
@@ -60,5 +69,18 @@ describe('the pre-prayer and fasting settings rows', () => {
     expect(after.prayers).toEqual(before.prayers);
     expect(after.dhikrReminders).toEqual(before.dhikrReminders);
     expect(after.khatma).toEqual(before.khatma);
+  });
+
+  it('locks every switch in a browser, where no reminder can be delivered', () => {
+    native.value = false;
+    render(<PrePrayerFastingSection />);
+    for (const label of ['تذكير قبل الصلاة', 'تذكير صيام الأيام البيض', 'تذكير صيام الاثنين والخميس']) {
+      const input = screen.getByLabelText(label) as HTMLInputElement;
+      expect(input.disabled).toBe(true);
+      // and the track is never painted in the on colour
+      const track = input.parentElement?.querySelector('span[aria-hidden]');
+      expect(track?.className).not.toContain('bg-accent');
+    }
+    expect(screen.getByText(/بتوصل من تطبيق الأندرويد بس/)).toBeTruthy();
   });
 });

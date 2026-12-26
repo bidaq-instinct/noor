@@ -26,6 +26,8 @@ interface Row {
 export function AdhkarPage() {
   const [sections, setSections] = useState<AdhkarSection[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  /** whether the copy the service worker precached is actually on this device */
+  const [copyOnDevice, setCopyOnDevice] = useState(false);
   // every section starts closed: the morning/evening one alone is thousands of
   // pixels, and opening with it expanded hid the rest of the screen
   const [open, setOpen] = useState<number | null>(null);
@@ -74,10 +76,21 @@ export function AdhkarPage() {
   }, [highlight]);
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/adhkar.json`)
+    const url = `${import.meta.env.BASE_URL}data/adhkar.json`;
+    fetch(url)
       .then((res) => res.json())
       .then((data: AdhkarSection[]) => setSections(data))
-      .catch(() => {
+      .catch(async () => {
+        // the adhkar ship in the service worker's precache, so "no connection" is
+        // not the whole story: say whether a copy is on the device before blaming
+        // the network, and never imply the adhkar need a connection to open
+        let saved = false;
+        try {
+          saved = typeof caches !== 'undefined' && Boolean(await caches.match(url));
+        } catch {
+          saved = false;
+        }
+        setCopyOnDevice(saved);
         setSections([]);
         setLoadFailed(true);
       });
@@ -222,7 +235,11 @@ export function AdhkarPage() {
   if (loadFailed)
     return (
       <div className="space-y-3 p-4 text-center">
-        <p className="text-[13.5px] text-danger">مش قادر أحمّل الأذكار. اتأكد من الاتصال وجرب تاني.</p>
+        <p className="text-[13.5px] text-danger">
+          {copyOnDevice
+            ? 'الأذكار محفوظة على الجهاز، بس مش قادر أقراها دلوقتي. جرّب تحديث الصفحة.'
+            : 'الأذكار بتتحفظ على الجهاز أول مرة تفتحها والنت شغال، وبعد كده بتشتغل أوفلاين. النسخة المحفوظة مش موجودة دلوقتي.'}
+        </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
@@ -321,6 +338,11 @@ export function AdhkarPage() {
 
           {rowsBySection.map((group, i) => {
             const isOpen = open === i;
+            // how far into this section he is, shown on the closed header so the
+            // reader knows where he stands without opening 24 items to find out
+            const finished = group.rows.filter((row) => (progress[row.id] ?? 0) >= row.count).length;
+            const total = group.rows.length;
+            const sectionDone = total > 0 && finished === total;
             return (
               <div
                 key={group.section.t}
@@ -337,17 +359,34 @@ export function AdhkarPage() {
                   onClick={() => setOpen(isOpen ? null : i)}
                   className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-start"
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="text-[14.5px] font-semibold">{group.section.t}</span>
-                    <span className="num rounded-full bg-accent-soft px-2 py-0.5 text-[10.5px] text-accent">
-                      {toArabicDigits(group.rows.length)}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-[14.5px] font-semibold">{group.section.t}</span>
+                    <span
+                      className={
+                        'num shrink-0 rounded-full px-2 py-0.5 text-[10.5px] ' +
+                        (sectionDone ? 'bg-gold/20 font-semibold text-gold-ink' : 'bg-accent-soft text-accent')
+                      }
+                    >
+                      {finished > 0
+                        ? `${toArabicDigits(finished)} من ${toArabicDigits(total)}`
+                        : toArabicDigits(total)}
                     </span>
+                    {sectionDone && <Icon name="check" size={13} className="shrink-0 text-gold-ink" />}
                   </span>
                   <span className={'text-[13px] text-muted transition-transform ' + (isOpen ? 'rotate-90' : '')}>
                     ‹
                   </span>
                 </button>
-                {isOpen && <ul className="space-y-2.5 border-t border-line px-4 py-3">{group.rows.map(renderRow)}</ul>}
+                {isOpen && (
+                  <>
+                    <ul className="space-y-2.5 border-t border-line px-4 py-3">{group.rows.map(renderRow)}</ul>
+                    {sectionDone && (
+                      <p className="border-t border-line px-4 py-2.5 text-[12px] text-gold-ink">
+                        خلصت القسم ده — تقبّل الله. تقدر تقفله وتكمّل اللي بعده.
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             );
           })}

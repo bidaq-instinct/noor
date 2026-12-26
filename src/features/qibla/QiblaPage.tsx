@@ -129,6 +129,19 @@ export function QiblaPage() {
   };
 
   const rotation = heading === null ? bearing : bearing - heading;
+  const offBy = Math.min(Math.abs(((rotation % 360) + 360) % 360), 360 - Math.abs(((rotation % 360) + 360) % 360));
+  const aligned = heading !== null && offBy <= 5;
+
+  // one short haptic the moment it lines up, and not again until it leaves
+  const wasAligned = useRef(false);
+  useEffect(() => {
+    if (aligned && !wasAligned.current) {
+      wasAligned.current = true;
+      navigator.vibrate?.(25);
+    } else if (!aligned) {
+      wasAligned.current = false;
+    }
+  }, [aligned]);
 
   return (
     <div className="fade-up space-y-3">
@@ -206,7 +219,13 @@ export function QiblaPage() {
             هنقولك.
           </p>
         )}
-        {state === 'active' && heading !== null && (
+        {aligned && (
+          <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gold/20 px-3 text-[12px] font-semibold text-gold-ink">
+            <Icon name="compass" size={14} />
+            متوازي مع القبلة (±٥°)
+          </p>
+        )}
+        {state === 'active' && heading !== null && !aligned && (
           <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[12px] text-accent">
             <Icon name="compass" size={14} />
             البوصلة شغالة · اتجاهك {toArabicDigits(Math.round(heading))}°
@@ -227,7 +246,7 @@ export function QiblaPage() {
             <button
               type="button"
               onClick={() => void startCamera()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-accent"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-accent"
             >
               <Icon name="search" size={15} />
               شغّل الكاميرا
@@ -237,7 +256,7 @@ export function QiblaPage() {
               type="button"
               onClick={stopCamera}
               disabled={camera === 'asking'}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-muted disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-muted disabled:opacity-60"
             >
               <Icon name="close" size={14} />
               اقفل الكاميرا

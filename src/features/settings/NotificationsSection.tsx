@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Card, SectionTitle } from '../../components/ui/Card';
+import { Toggle } from '../../components/ui/Toggle';
 import { useSettings } from '../../app/store';
 import { PRAYER_LABELS } from '../../lib/prayer';
 import { DhikrRemindersSection, PrayerWidgetCard } from './DhikrRemindersSection';
@@ -80,27 +81,11 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
       <label
         className={
           'flex min-h-[44px] items-center justify-between gap-3 px-3 ' +
-          (disabled ? 'opacity-50' : 'cursor-pointer')
+          (disabled ? 'opacity-60' : 'cursor-pointer')
         }
       >
         <span className="text-[13px]">{label}</span>
-        <span className="relative inline-flex h-6 w-11 shrink-0 items-center">
-          <input
-            type="checkbox"
-            checked={on}
-            disabled={disabled}
-            onChange={(e) => onChange(e.target.checked)}
-            className="peer sr-only"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 rounded-full bg-line transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
-          />
-          <span
-            aria-hidden
-            className="absolute start-[2px] h-5 w-5 rounded-full bg-white shadow transition-all peer-checked:start-[22px]"
-          />
-        </span>
+        <Toggle on={on} onChange={onChange} label={label} disabled={disabled} />
       </label>
     </li>
   );
@@ -132,6 +117,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
               <input
                 type="time"
                 aria-label="وقت تذكير ورد الختمة"
+                disabled={!native}
                 value={khatma.time}
                 onChange={(e) => {
                   setNotif({ khatma: { ...khatma, time: e.target.value } });
@@ -175,8 +161,11 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
             </li>
           )}
           {KEYS.map((k) =>
-            row(PRAYER_LABELS[k], notif.prayers[k], (v) =>
-              setNotif({ prayers: { ...notif.prayers, [k]: v } }),
+            row(
+              PRAYER_LABELS[k],
+              notif.prayers[k],
+              (v) => setNotif({ prayers: { ...notif.prayers, [k]: v } }),
+              !native || !notif.enabled,
             ),
           )}
         </ul>

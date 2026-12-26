@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { toArabicDigits } from '../../lib/format';
+import { formatDayMonth, toArabicDigits } from '../../lib/format';
+import { dateKey } from '../../lib/dayKey';
+import { DayDetailSheet } from '../day/DayDetailSheet';
 import { HIJRI_MONTHS, hijriNumbers, weekdayName } from '../../lib/hijri';
 import { DISPUTED_LABEL, nextFastingDays, occasionsInMonth, upcomingOccasions } from '../../lib/occasions';
 import { useSettings } from '../../app/store';
@@ -11,7 +13,13 @@ const WEEKDAYS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خم�
 
 const shortDate = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
 
+/** a Date at noon of its own day → the day key the rest of the app uses */
+function dayKeyOf(date: Date): string {
+  return dateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0));
+}
+
 export function CalendarPage() {
+  const [daySheet, setDaySheet] = useState<string | null>(null);
   const hijriOffset = useSettings((s) => s.hijriOffset);
   const [cursor, setCursor] = useState(() => new Date());
   const today = new Date();
@@ -88,14 +96,18 @@ export function CalendarPage() {
         </div>
         <div className="mt-1 grid grid-cols-7 gap-1 text-center">
           {cells.map((cell, i) => (
-            <div
+            <button
               key={i}
+              type="button"
+              disabled={!cell.date}
+              onClick={() => cell.date && setDaySheet(dayKeyOf(cell.date))}
+              aria-label={cell.date ? formatDayMonth(dayKeyOf(cell.date)) : undefined}
               className={
                 'flex h-12 flex-col items-center justify-center rounded-[var(--radius-sm)] ' +
                 (cell.date
                   ? cell.isToday
-                    ? 'bg-accent font-semibold text-white shadow-[var(--shadow-1)]'
-                    : 'bg-bg'
+                    ? 'bg-accent font-semibold text-white shadow-[var(--shadow-1)] active:opacity-90'
+                    : 'bg-bg active:bg-accent-soft'
                   : '')
               }
             >
@@ -113,9 +125,10 @@ export function CalendarPage() {
                   </span>
                 </>
               )}
-            </div>
+            </button>
           ))}
         </div>
+        <p className="mt-2 text-[10.5px] text-muted">دوس على أي يوم تشوف مواقيته وحال الصلوات فيه.</p>
       </Card>
 
       {monthOccasions.length > 0 && (
@@ -184,6 +197,7 @@ export function CalendarPage() {
           ))}
         </Card>
       </div>
+      {daySheet && <DayDetailSheet day={daySheet} onClose={() => setDaySheet(null)} />}
     </div>
   );
 }

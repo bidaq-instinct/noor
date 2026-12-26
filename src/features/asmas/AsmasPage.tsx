@@ -1,19 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Icon } from '../../components/ui/Icon';
 import { toArabicDigits } from '../../lib/format';
 import { ASMA_COUNT, ASMA_NAMES, ASMA_NOTE, ASMA_SOURCE } from '../../lib/asmas';
+import { announce } from '../../lib/feedback';
 import { useShareImage } from '../share/ShareImage';
 
 /**
  * أسماء الله الحسنى, as one transmission prints them. The list ships with the
- * app (lib/asmas.ts), so it reads offline; tapping a name shares it as an image
- * through the same ShareImage the ayahs and adhkar use.
+ * app (lib/asmas.ts), so it reads offline. Tapping a name opens it on its own
+ * reading surface — the name large, its place in the list, the narration it
+ * comes from — and sharing stays a second action there instead of being what a
+ * tap does (audit N-27).
+ *
+ * What the sheet deliberately does not carry is a meaning for each name: the
+ * app has the wording of one narration, and a meaning is a different text that
+ * needs its own accepted source. None was invented here.
  */
 export function AsmasPage() {
   const { share, overlay } = useShareImage();
   const [query, setQuery] = useState('');
+  /** the name on the reading surface, by its place in the list */
+  const [open, setOpen] = useState<number | null>(null);
 
   const shown = useMemo(() => {
     const q = query.trim();
@@ -21,6 +31,8 @@ export function AsmasPage() {
       q ? item.name.includes(q) : true,
     );
   }, [query]);
+
+  const opened = open === null ? null : { name: ASMA_NAMES[open - 1], index: open };
 
   return (
     <div className="fade-up space-y-3">
@@ -47,22 +59,118 @@ export function AsmasPage() {
           <button
             key={`${name}-${index}`}
             type="button"
-            onClick={() =>
-              share({ text: name, reference: `${ASMA_SOURCE} — ${toArabicDigits(index)}`, kind: 'dhikr' })
-            }
+            onClick={() => setOpen(index)}
+            aria-label={`الاسم ${toArabicDigits(index)}: ${name}`}
             className="flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[14px] border border-line bg-card px-1.5 py-2 active:scale-[0.99]"
           >
             <span className="text-[15px] leading-[1.9]">{name}</span>
-            <span className="num flex items-center gap-1 text-[10px] text-muted">
-              {toArabicDigits(index)}
-              <Icon name="share" size={10} />
-            </span>
+            <span className="num text-[10px] text-muted">{toArabicDigits(index)}</span>
           </button>
         ))}
       </div>
 
       {shown.length === 0 && <p className="py-6 text-center text-[13px] text-muted">مفيش اسم بالبحث ده.</p>}
+
+      {opened && (
+        <AsmaSheet
+          name={opened.name}
+          index={opened.index}
+          onClose={() => setOpen(null)}
+          onShare={() => {
+            void share({
+              text: opened.name,
+              reference: `${ASMA_SOURCE} — ${toArabicDigits(opened.index)}`,
+              kind: 'dhikr',
+            });
+            setOpen(null);
+          }}
+        />
+      )}
       {overlay}
     </div>
+  );
+}
+
+/** One name, read on its own: large, numbered, and with the narration it came from. */
+function AsmaSheet({
+  name,
+  index,
+  onClose,
+  onShare,
+}: {
+  name: string;
+  index: number;
+  onClose: () => void;
+  onShare: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(name);
+      announce(`اتنسخ «${name}»`);
+    } catch {
+      announce('مش قادر أنسخ دلوقتي — علّم على الاسم وانسخه');
+    }
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`الاسم ${toArabicDigits(index)}: ${name}`}
+        className="flex max-h-[88vh] w-full max-w-[560px] flex-col rounded-t-[var(--radius-xl)] bg-card"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <div>
+            <h2 className="text-[14.5px] font-bold">الاسم {toArabicDigits(index)}</h2>
+            <p className="text-[11px] text-muted">من {toArabicDigits(ASMA_COUNT)} اسم · {ASMA_SOURCE}</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="إغلاق" className="grid h-11 w-11 place-items-center text-muted">
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto px-4 pb-6 pt-4">
+          <p
+            className="rounded-[var(--radius-md)] border border-line bg-bg px-4 py-6 text-center text-[30px] leading-[1.8]"
+            style={{ fontFamily: "'Amiri Quran', 'Noto Kufi Arabic', serif" }}
+          >
+            {name}
+          </p>
+
+          <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+            الاسم مكتوب زي ما هو في الرواية، بس من غير شرح معناه هنا: المعنى نص تاني وله مصدره، ومش
+            هنكتبه من عندنا.
+          </p>
+
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => void copy()}
+              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-accent px-3 text-[12.5px] font-semibold text-accent active:bg-accent-soft"
+            >
+              <Icon name="check" size={15} />
+              انسخ الاسم
+            </button>
+            <button
+              type="button"
+              onClick={onShare}
+              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-3 text-[12.5px] font-semibold text-white active:opacity-90"
+            >
+              <Icon name="share" size={15} />
+              شارك كصورة
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

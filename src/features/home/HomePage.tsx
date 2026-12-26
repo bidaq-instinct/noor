@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
-import { HOME_MORE, HOME_PRIMARY } from '../../lib/navigation';
+import { HOME_GROUPS, HOME_MORE } from '../../lib/navigation';
+import type { PrayerSlot } from '../../types';
 import { useNow } from '../../hooks/useNow';
 import { countdown, formatClock, toArabicDigits } from '../../lib/format';
 import { ayahHref } from '../../lib/links';
@@ -11,17 +12,18 @@ import { hijriDate, weekdayName } from '../../lib/hijri';
 import { isRamadan, nextRamadanEvent, normaliseRamadan, ramadanDay, ramadanTimes } from '../../lib/ramadan';
 import { travelSuggestion } from '../../lib/travel';
 import { currentPrayerIndex, daySlots, nextPrayer } from '../../lib/prayer';
+import { getNextAction } from '../../lib/nextAction';
+import { dueReviews } from '../../lib/hifz';
 import { todayKey, useSettings } from '../../app/store';
 import { markFor } from '../../lib/prayerLog';
-import { dayScore, prayerStreak, prayerTotals } from '../../lib/stats';
-import { dayProgress, goldenStreak } from '../../lib/habits';
+import { dayScore } from '../../lib/stats';
 import { hadithForDay } from '../../lib/hadith';
-import { ayahForDay } from '../../lib/ayahsOfDay';
 import { useShareImage } from '../share/ShareImage';
 import { CityPicker } from '../location/CityPicker';
 import type { City } from '../../types';
 
 
+/** كل الأقسام, grouped by what the reader is trying to do rather than by screen name. */
 export function HomePage() {
   const now = useNow(1000);
   const city = useSettings((s) => s.city);
@@ -36,6 +38,9 @@ export function HomePage() {
   const markPrayer = useSettings((s) => s.markPrayer);
   const habits = useSettings((s) => s.habits);
   const habitLog = useSettings((s) => s.habitLog);
+  const adhkarDay = useSettings((s) => s.adhkarDay);
+  const adhkarProgress = useSettings((s) => s.adhkarProgress);
+  const hifz = useSettings((s) => s.hifz);
   const { share: shareImage, overlay: shareOverlay } = useShareImage();
   const [pickerOpen, setPickerOpen] = useState(false);
   const setCity = useSettings((s) => s.setCity);
@@ -77,6 +82,8 @@ export function HomePage() {
     };
   }, [city]);
 
+  const [hadithOpen, setHadithOpen] = useState(false);
+
   const dayKey = now.toDateString();
   const options = { method, madhab, adjustments };
   const slots = useMemo(() => daySlots(now, city, options), [dayKey, city, method, madhab, adjustments]);
@@ -91,12 +98,34 @@ export function HomePage() {
    */
   const currentIndex = currentPrayerIndex(slots, now);
   const todayPortion = khatma ? portionFor(khatma, todayKey(now)) : null;
+  const adhkarCountedToday = adhkarDay === todayKey(now) ? Object.keys(adhkarProgress).length : 0;
+  const khatmaPagesLeft = todayPortion ? Math.max(0, todayPortion.target - todayPortion.doneToday) : 0;
+  const nextAction = getNextAction({
+    now,
+    prayers: slots
+      .filter((slot) => slot.isPrayer && slot.key !== 'sunrise')
+      .map((slot) => ({ key: slot.key as Exclude<typeof slot.key, 'sunrise'>, name: slot.name, at: slot.at })),
+    prayerLog,
+    today: todayKey(now),
+    adhkarCountedToday,
+    habits,
+    habitLog,
+    khatma,
+    khatmaPagesLeft,
+    hifzDue: dueReviews(hifz, todayKey(now)).length,
+    hasReading: Boolean(lastRead) || mushafPage > 1,
+  });
   const today = todayKey(now);
-  const streak = prayerStreak(prayerLog, today);
-  const week = prayerTotals(prayerLog, today, 7);
   const todayScore = dayScore(prayerLog, today);
+  /** the one line the home screen says about today */
+  const todayLine = [
+    `صليت ${toArabicDigits(todayScore.prayed)} من ${toArabicDigits(5)}`,
+    khatmaPagesLeft > 0 ? `فاضل ${toArabicDigits(khatmaPagesLeft)} صفحة ختمة` : null,
+    adhkarCountedToday === 0 ? 'الأذكار لسه' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const hadith = hadithForDay(today);
-  const ayah = ayahForDay(today);
 
   // the prayer after the next one, so the card answers "and then what?"
   const prayersToday = slots.filter((slot) => slot.isPrayer);
@@ -131,7 +160,7 @@ export function HomePage() {
                 setCity(travel.city);
                 setTravel(null);
               }}
-              className="min-h-[40px] rounded-[11px] bg-accent px-3 text-[12px] font-semibold text-white"
+              className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[12px] font-semibold text-white"
             >
               حدّث
             </button>
@@ -141,7 +170,7 @@ export function HomePage() {
                 localStorage.setItem(`noor-travel-dismissed-${todayKey()}`, '1');
                 setTravel(null);
               }}
-              className="min-h-[40px] rounded-[11px] border border-line px-3 text-[12px] text-muted"
+              className="min-h-[44px] rounded-[11px] border border-line px-3 text-[12px] text-muted"
             >
               مش دلوقتي
             </button>
@@ -168,27 +197,25 @@ export function HomePage() {
         </Card>
       )}
 
-      <section className="relative overflow-hidden rounded-[var(--radius-xl)] bg-gradient-to-br from-hero-from to-hero-to p-4 text-white shadow-[var(--shadow-2)]">
+      {/* 1. الصلاة الجاية — the whole card opens the day's times, and the city chip
+             sits under it because a button cannot live inside a link */}
+      <Link
+        to="/times"
+        className="relative block overflow-hidden rounded-[var(--radius-xl)] bg-gradient-to-br from-hero-from to-hero-to p-3.5 text-white shadow-[var(--shadow-2)] active:opacity-95"
+      >
         <div className="relative">
           <div className="flex items-center justify-between text-[12.5px] text-white/90">
             <span>الصلاة الجاية</span>
-            <button
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className="flex min-h-[44px] items-center gap-1 rounded-full bg-white/15 px-3 py-1.5"
-            >
-              <Icon name="pin" size={13} />
-              {city.name}
-            </button>
+            <span className="text-[11px] text-white/80">المواقيت والتفاصيل ›</span>
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-[26px] font-bold">{next.slot.name}</span>
             <span className="text-[18px] font-semibold text-white">{formatClock(next.slot.at)}</span>
             {next.tomorrow && <span className="text-[12px] text-white/90">بكرة</span>}
           </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="mt-1.5 flex items-baseline gap-1.5">
             <small className="text-[12px] font-normal text-white/90">فاضل</small>
-            <span className="text-[30px] font-bold tracking-tight">{cd.label}</span>
+            <span className="text-[26px] font-bold tracking-tight">{cd.label}</span>
           </div>
           {afterNext && (
             <p className="mt-1 text-[12.5px] text-white/85">
@@ -196,7 +223,7 @@ export function HomePage() {
               {afterNextIsTomorrow ? ' بكرة' : ''}
             </p>
           )}
-          <div className="mt-3 flex items-center justify-between border-t border-white/20 pt-2.5 text-[12.5px] text-white/90">
+          <div className="mt-2.5 flex items-center justify-between border-t border-white/20 pt-2 text-[12.5px] text-white/90">
             <span>{weekdayName(now)}</span>
             <span title="تقويم أم القرى، ودار الإفتاء ممكن تختلف يوم">
               {hijri.text}
@@ -204,60 +231,155 @@ export function HomePage() {
             </span>
           </div>
         </div>
-      </section>
+      </Link>
 
-      <Card className="flex items-start gap-2.5 border-gold/30 p-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-gold/15 text-gold-ink">
-          <Icon name="book" size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11.5px] font-semibold text-gold-ink">حديث اليوم</p>
+      {/* 2. the prayers of the day: the one that is now and the one after it */}
+      <Card className="p-0">
+        <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
+          <h2 className="text-[13.5px] font-semibold">مواقيت النهارده</h2>
+          <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[12px] text-accent">
+            كل المواقيت
+          </Link>
+        </div>
+        <ul className="divide-y divide-line">
+          {/* now first, then what comes after it: reading down the card is reading forward in the day */}
+          {((): PrayerSlot[] => {
+            const current = slots[currentIndex];
+            if (!current || current.key === next.slot.key) return [next.slot];
+            return [current, next.slot];
+          })().map((slot) => {
+              const isCurrent = slot.key === slots[currentIndex]?.key;
+              const isNext = slot.key === next.slot.key;
+              const nextIsTomorrow = isNext && next.tomorrow;
+              return (
+                <li
+                  key={slot.key}
+                  className={'flex items-center justify-between gap-2 px-4 py-2 ' + (isNext ? 'bg-accent-soft/60' : '')}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={isNext ? 'font-semibold text-accent' : ''}>{slot.name}</span>
+                    {isCurrent && (
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] text-accent">دلوقتي</span>
+                    )}
+                    {nextIsTomorrow && (
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] text-accent">بكرة</span>
+                    )}
+                    <span className={'num text-[14px] ' + (isNext ? 'font-semibold text-accent' : 'text-muted')}>
+                      {formatClock(slot.at)}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label={`${slot.name}: صليتها`}
+                      aria-pressed={markFor(prayerLog, today, slot.key) === 'prayed'}
+                      onClick={() => markPrayer(today, slot.key, 'prayed')}
+                      className={
+                        'grid h-11 w-11 place-items-center rounded-full border ' +
+                        (markFor(prayerLog, today, slot.key) === 'prayed'
+                          ? 'border-accent bg-accent text-white'
+                          : 'border-line text-muted')
+                      }
+                    >
+                      <Icon name="check" size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`${slot.name}: فاتتني`}
+                      aria-pressed={markFor(prayerLog, today, slot.key) === 'missed'}
+                      onClick={() => markPrayer(today, slot.key, 'missed')}
+                      className={
+                        'grid h-11 w-11 place-items-center rounded-full border ' +
+                        (markFor(prayerLog, today, slot.key) === 'missed'
+                          ? 'border-danger bg-danger text-white'
+                          : 'border-line text-muted')
+                      }
+                    >
+                      <Icon name="close" size={15} />
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+        </ul>
+      </Card>
+
+      {/* 3. the one next step, computed from what the app already knows */}
+      {nextAction.id !== 'none' && nextAction.to && (
+        <Link
+          to={nextAction.to}
+          className="flex items-center gap-2.5 rounded-[18px] border border-accent/40 bg-accent-soft/50 p-3 active:opacity-95"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-accent/15 text-accent">
+            <Icon name="check" size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10.5px] font-semibold text-accent">الخطوة الجاية</span>
+            <span className="block text-[13.5px] font-semibold">{nextAction.title}</span>
+            <span className="block text-[11px] text-muted">{nextAction.detail}</span>
+          </span>
+          <Icon name="back" size={14} className="shrink-0 rotate-180 text-muted" />
+        </Link>
+      )}
+
+      {/* 4. one line about today, and the city it is all calculated for */}
+      <Card className="flex items-center justify-between gap-2 p-2.5">
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[12px] text-accent"
+        >
+          <Icon name="pin" size={13} />
+          {city.name}
+        </button>
+        <p className="min-w-0 flex-1 text-end text-[11.5px] leading-relaxed text-muted">
+          {todayLine}
+        </p>
+      </Card>
+
+      {/* 5. حديث اليوم, readable in place instead of only as an exported image */}
+      <Card className="border-gold/30 p-3">
+        <button
+          type="button"
+          onClick={() => setHadithOpen((open) => !open)}
+          aria-expanded={hadithOpen}
+          className="flex w-full items-start gap-2.5 text-start"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-gold/15 text-gold-ink">
+            <Icon name="book" size={16} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11.5px] font-semibold text-gold-ink">حديث اليوم</span>
+            <span className={'block text-[13px] leading-[1.95] ' + (hadithOpen ? '' : 'line-clamp-2')}>
+              {hadith.text}
+            </span>
+            <span className="mt-0.5 block truncate text-[10.5px] text-muted">
+              {hadith.narrator} — {hadith.source} · {hadith.grading}
+            </span>
+            <span className="mt-1 block text-[10.5px] text-accent">
+              {hadithOpen ? 'اقفل الحديث' : 'اقرا الحديث كامل'}
+            </span>
+          </span>
+        </button>
+        {hadithOpen && (
+          <div className="mt-2 flex justify-end">
             <button
               type="button"
               onClick={() =>
-                shareImage({
-                  text: hadith.text,
-                  reference: `${hadith.source} — ${hadith.grading}`,
-                  kind: 'hadith',
-                })
+                shareImage({ text: hadith.text, reference: `${hadith.source} — ${hadith.grading}`, kind: 'hadith' })
               }
-              aria-label="مشاركة حديث اليوم كصورة"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[11.5px] text-muted"
             >
-              <Icon name="share" size={14} />
+              <Icon name="share" size={13} />
+              شارك كصورة
             </button>
           </div>
-          <p className="line-clamp-2 text-[13px] leading-[1.95]">{hadith.text}</p>
-          <p className="mt-0.5 truncate text-[10.5px] text-muted">
-            {hadith.narrator} — {hadith.source} · {hadith.grading}
-          </p>
-        </div>
+        )}
       </Card>
 
-      <Card className="flex items-start gap-2.5 border-accent/30 p-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent">
-          <Icon name="book" size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[11.5px] font-semibold text-accent">آية اليوم</p>
-          <p className="line-clamp-2 text-[13px] leading-[1.95]">{ayah.text}</p>
-          <Link to={ayahHref(ayah.surah, ayah.ayah)} className="mt-0.5 block truncate text-[10.5px] text-muted">
-            سورة {ayah.surahName} · آية {toArabicDigits(ayah.ayah)} — افتحها في السورة
-          </Link>
-        </div>
-      </Card>
-
+      {/* 6. one resume card */}
       <Card className="p-0">
-        <div className="flex items-center justify-between px-4 pb-0.5 pt-3.5">
-          <h2 className="text-[13.5px] font-semibold">كمّل من حيث ما وقفت</h2>
-          <Link to="/mushaf/1" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[12px] text-accent">
-            صفحة ١
-          </Link>
-        </div>
-        <div className="space-y-2 px-4 pb-3.5 pt-2">
-          {/* one resume card: the position he marked on purpose wins, the last page
-              he opened is the fallback, and with neither there is one plain line */}
+        <div className="space-y-2 px-4 py-3">
           <Link
             to={lastRead ? ayahHref(lastRead.surah, lastRead.ayah) : mushafPage > 1 ? `/mushaf/${mushafPage}` : '/quran/1'}
             className="flex items-center gap-2.5 rounded-[14px] border border-line bg-card px-3 py-2.5"
@@ -281,185 +403,32 @@ export function HomePage() {
             </span>
             <Icon name="back" size={14} className="rotate-180 text-muted" />
           </Link>
-
-          {todayPortion && (
-            <Link
-              to="/khatma"
-              className="flex items-center gap-2.5 rounded-[14px] border border-line bg-card px-3 py-2.5"
-            >
-              <Icon name="beads" size={16} className="shrink-0 text-accent" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold">
-                  ورد النهارده: {toArabicDigits(todayPortion.doneToday)} من{' '}
-                  {toArabicDigits(todayPortion.target)} صفحة
-                </span>
-                <span className="block text-[11px] text-muted">
-                  {todayPortion.doneTodayEnough
-                    ? 'خلصت وردك النهارده، تقبّل الله'
-                    : `فاضل ${toArabicDigits(Math.max(0, todayPortion.target - todayPortion.doneToday))} صفحة — افتح الختمة`}
-                </span>
-              </span>
-              <Icon name="back" size={14} className="rotate-180 text-muted" />
-            </Link>
-          )}
         </div>
       </Card>
-
-      <Card className="p-0">
-        <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
-          <h2 className="text-[13.5px] font-semibold">مواقيت النهارده</h2>
-          <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[12px] text-accent">
-            مواقيت الشهر
-          </Link>
-        </div>
-        <ul className="divide-y divide-line">
-          {slots.map((slot, i) => {
-            const isCurrent = i === currentIndex;
-            const isNext = !next.tomorrow && slot.key === next.slot.key;
-            return (
-              <li
-                key={slot.key}
-                className={'flex items-center justify-between px-4 py-2.5 ' + (isNext ? 'bg-accent-soft/60' : '')}
-              >
-                <span className="flex items-center gap-2">
-                  <Icon
-                    name={slot.key === 'sunrise' ? 'sun' : 'clock'}
-                    size={16}
-                    className={isNext ? 'text-accent' : 'text-muted'}
-                  />
-                  <span className={isNext ? 'font-semibold text-accent' : ''}>{slot.name}</span>
-                  {isCurrent && slot.isPrayer && (
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] text-accent">
-                      دلوقتي
-                    </span>
-                  )}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className={'num text-[14px] ' + (isNext ? 'font-semibold text-accent' : 'text-muted')}>
-                    {formatClock(slot.at)}
-                  </span>
-                  {slot.isPrayer && (
-                    <span className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={`${slot.name}: صليتها`}
-                        aria-pressed={markFor(prayerLog, today, slot.key) === 'prayed'}
-                        onClick={() => markPrayer(today, slot.key, 'prayed')}
-                        className={
-                          'grid h-8 w-8 place-items-center rounded-full border ' +
-                          (markFor(prayerLog, today, slot.key) === 'prayed'
-                            ? 'border-accent bg-accent text-white'
-                            : 'border-line text-muted')
-                        }
-                      >
-                        <Icon name="check" size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`${slot.name}: فاتتني`}
-                        aria-pressed={markFor(prayerLog, today, slot.key) === 'missed'}
-                        onClick={() => markPrayer(today, slot.key, 'missed')}
-                        className={
-                          'grid h-8 w-8 place-items-center rounded-full border ' +
-                          (markFor(prayerLog, today, slot.key) === 'missed'
-                            ? 'border-danger bg-danger text-white'
-                            : 'border-line text-muted')
-                        }
-                      >
-                        <Icon name="close" size={13} />
-                      </button>
-                    </span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
-
-      <Card className="p-0">
-        <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
-          <h2 className="text-[13.5px] font-semibold">متتبع الصلوات</h2>
-          <Link to="/stats" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[12px] text-accent">
-            الإحصائيات
-          </Link>
-        </div>
-        <div className="px-4 pb-3.5 pt-2">
-          <p className="text-[13px]">
-            {todayScore.complete
-              ? 'النهارده كامل، ربنا يتقبل'
-              : `النهارده ${toArabicDigits(todayScore.prayed)} من ${toArabicDigits(5)} صلاة`}
-          </p>
-          <p className="mt-0.5 text-[11px] text-muted">
-            سلسلة {toArabicDigits(streak)} يوم · آخر ٧ أيام {toArabicDigits(week.prayed)} من{' '}
-            {toArabicDigits(week.days * 5)}
-          </p>
-        </div>
-      </Card>
-
-      {(() => {
-        const progress = dayProgress(habits, habitLog, prayerLog, today);
-        const goldStreak = goldenStreak(habits, habitLog, prayerLog, today);
-        return (
-          <Card className={progress.golden ? 'border-gold/60 bg-gold/10' : ''}>
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[13.5px] font-semibold">{progress.golden ? '✨ يوم ذهبي' : 'اليوم الذهبي'}</p>
-                <p className="mt-0.5 text-[11px] text-muted">
-                  {progress.golden
-                    ? 'خلصت كل حاجة النهارده، ربنا يتقبل'
-                    : `${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
-                </p>
-                {goldStreak > 0 && (
-                  <p className="mt-0.5 text-[11px] text-gold-ink">
-                    سلسلة {toArabicDigits(goldStreak)} يوم ذهبي
-                  </p>
-                )}
-              </div>
-              <Link
-                to="/habits"
-                className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[12px] font-semibold text-accent"
-              >
-                العادات
-              </Link>
-            </div>
-          </Card>
-        );
-      })()}
-
-      <div className="grid grid-cols-2 gap-2.5">
-        {HOME_PRIMARY.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className="flex min-h-[74px] items-center gap-2.5 rounded-[18px] border border-line bg-card p-3 shadow-[var(--shadow-card)] active:scale-[0.99]"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-accent-soft text-accent">
-              <Icon name={item.icon} size={20} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[13.5px] font-semibold">{item.label}</span>
-              <span className="block text-[10.5px] text-muted">{item.hint}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
 
       <Card className="p-0">
         <div className="px-4 pb-1 pt-3.5">
-          <h2 className="text-[13.5px] font-semibold">كل حاجة تانية</h2>
+          <h2 className="text-[13.5px] font-semibold">كل الأقسام</h2>
         </div>
         <ul className="divide-y divide-line">
-          {HOME_MORE.map((item) => (
-            <li key={item.to}>
-              <Link to={item.to} className="flex min-h-[52px] items-center gap-3 px-4 py-2 active:bg-accent-soft/40">
-                <Icon name={item.icon} size={17} className="shrink-0 text-accent" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium">{item.label}</span>
-                  <span className="block text-[10.5px] text-muted">{item.hint}</span>
-                </span>
-                <Icon name="back" size={13} className="rotate-180 text-muted" />
-              </Link>
+          {HOME_GROUPS.map((group) => (
+            <li key={group.title} className="px-4 py-1.5">
+              <p className="mb-1 text-[11px] font-semibold text-muted">{group.title}</p>
+              <div className="grid grid-cols-3 gap-1">
+                {group.to
+                  .map((to) => HOME_MORE.find((item) => item.to === to))
+                  .filter((item): item is (typeof HOME_MORE)[number] => Boolean(item))
+                  .map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line bg-card px-2 active:bg-accent-soft/40"
+                    >
+                      <Icon name={item.icon} size={13} className="shrink-0 text-accent" />
+                      <span className="min-w-0 truncate text-[11.5px] font-medium">{item.label}</span>
+                    </Link>
+                  ))}
+              </div>
             </li>
           ))}
         </ul>

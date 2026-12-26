@@ -47,7 +47,7 @@ export function SalihPage() {
               aria-pressed={active}
               onClick={() => setSelected(t.id)}
               className={
-                'min-h-[38px] rounded-full border px-3 text-[12px] ' +
+                'min-h-[44px] rounded-full border px-3 text-[12px] ' +
                 (active
                   ? 'border-accent bg-accent/10 font-semibold text-accent'
                   : 'border-line text-muted active:bg-surface-2')
@@ -90,7 +90,7 @@ export function SalihPage() {
         <p className="mt-1 text-[13px] leading-relaxed text-muted">{theme.prompt}</p>
         <Link
           to={`/tawba?draft=${encodeURIComponent(theme.prompt)}`}
-          className="mt-3 inline-flex min-h-[42px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[12.5px] text-accent"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[12.5px] text-accent"
         >
           <Icon name="beads" size={14} />
           اكتب خاطرة في يومياتي
