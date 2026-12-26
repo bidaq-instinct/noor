@@ -18,8 +18,9 @@ export const STORE_KEY = 'noor-settings';
  * payload starts with none protected and every streak is unchanged.
  * 11 -> 12 added habitReminderOn (the habit reminder switch); an older payload
  * starts with it off, and habits carry their own optional reminder time.
- * 12 -> 13 added tawba (the mood and the private journal) and sunan (the daily
- * checklist); an older payload starts with both empty.
+ * 12 -> 13 added tawba (the mood and the private journal), sunan (the daily
+ * checklist) and tasbih.history (the beads per day the growing goal reads); an
+ * older payload starts with all three empty.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
  */
@@ -31,6 +32,7 @@ import { normaliseHabitLog, normaliseHabits } from './habits';
 import { normaliseSabrDays } from './sabrDay';
 import { normaliseTawba } from './tawba';
 import { normaliseSunanLog } from './sunan';
+import { normaliseBeadHistory } from './tasbihGoal';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -116,7 +118,14 @@ export function migrateState<T extends Record<string, unknown>>(
           : fallback;
         break;
       case 'tasbih':
-        base[key] = isObject(value) ? { ...(fallback as Record<string, unknown>), ...value } : fallback;
+        base[key] = isObject(value)
+          ? {
+              ...(fallback as Record<string, unknown>),
+              ...value,
+              // 12 -> 13 added the per-day bead history the growing goal reads
+              history: normaliseBeadHistory((value as Record<string, unknown>).history),
+            }
+          : fallback;
         break;
       case 'city':
         base[key] =
