@@ -14,6 +14,7 @@ import {
 } from '../../lib/habitReminders';
 import { addDaysToKey } from '../../lib/dayKey';
 import { todayKey, useSettings } from '../../app/store';
+import { DayDetailSheet } from '../day/DayDetailSheet';
 import {
   PRAYERS_HABIT_NAME,
   STARTER_HABITS,
@@ -71,6 +72,7 @@ export function HabitsPage() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
+  const [daySheet, setDaySheet] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
 
   const days = useMemo(() => weekDays(addDaysToKey(today, weekOffset * 7)), [today, weekOffset]);
@@ -119,7 +121,7 @@ export function HabitsPage() {
             type="button"
             aria-label="الأسبوع اللي قبله"
             onClick={() => setWeekOffset((w) => w - 1)}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted active:bg-surface-2"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted active:bg-surface-2"
           >
             <Icon name="back" size={14} className="rotate-180" />
           </button>
@@ -134,7 +136,7 @@ export function HabitsPage() {
             type="button"
             aria-label="الأسبوع اللي بعده"
             onClick={() => setWeekOffset((w) => w + 1)}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted active:bg-surface-2"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted active:bg-surface-2"
           >
             <Icon name="back" size={14} />
           </button>
@@ -184,31 +186,23 @@ export function HabitsPage() {
                   </Link>
                 </td>
                 {days.map((day) => {
-                  const isToday = day === today;
                   const future = day > today;
                   const done = prayersDone(prayerLog, day);
                   const box =
-                    'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
+                    'mx-auto grid h-11 w-full max-w-[40px] place-items-center rounded-[9px] border ' +
                     (done ? 'border-gold bg-gold/20 text-gold-ink' : 'border-line text-muted/40');
-                  // only today leads anywhere: the prayers are marked on the home screen,
-                  // and a day that has not happened yet cannot be marked at all
-                  if (!isToday) {
-                    return (
-                      <td key={day} className="text-center">
-                        <span
-                          aria-label={`${PRAYERS_HABIT_NAME} ${day}`}
-                          className={box + (future ? ' opacity-40' : '')}
-                        >
-                          <Icon name="check" size={13} />
-                        </span>
-                      </td>
-                    );
-                  }
+                  // every day opens its own sheet: the times, the marks, the fast —
+                  // which is what the cell was pretending to do when it linked to Home
                   return (
                     <td key={day} className="text-center">
-                      <Link to="/" aria-label={`${PRAYERS_HABIT_NAME} ${day}`} className={box}>
+                      <button
+                        type="button"
+                        aria-label={`${PRAYERS_HABIT_NAME} ${day}`}
+                        onClick={() => setDaySheet(day)}
+                        className={box + (future ? ' opacity-40' : '')}
+                      >
                         <Icon name="check" size={13} />
-                      </Link>
+                      </button>
                     </td>
                   );
                 })}
@@ -265,7 +259,7 @@ export function HabitsPage() {
                             disabled={future}
                             onClick={() => cycleHabit(day, habit.id)}
                             className={
-                              'mx-auto grid h-8 w-full max-w-[32px] place-items-center rounded-[9px] border ' +
+                              'mx-auto grid h-11 w-full max-w-[40px] place-items-center rounded-[9px] border ' +
                               (future ? 'opacity-40 ' : '') +
                               (mark === 'done'
                                 ? 'border-accent bg-accent text-white'
@@ -318,7 +312,7 @@ export function HabitsPage() {
                 type="button"
                 aria-label="طلّع"
                 onClick={() => moveHabit(editing, -1)}
-                className="grid h-8 w-8 place-items-center rounded-[10px] border border-line text-muted"
+                className="grid h-11 w-11 place-items-center rounded-[10px] border border-line text-muted"
               >
                 <Icon name="back" size={13} className="rotate-90" />
               </button>
@@ -326,7 +320,7 @@ export function HabitsPage() {
                 type="button"
                 aria-label="نزّل"
                 onClick={() => moveHabit(editing, 1)}
-                className="grid h-8 w-8 place-items-center rounded-[10px] border border-line text-muted"
+                className="grid h-11 w-11 place-items-center rounded-[10px] border border-line text-muted"
               >
                 <Icon name="back" size={13} className="-rotate-90" />
               </button>
@@ -337,7 +331,7 @@ export function HabitsPage() {
                   removeHabit(editing);
                   setEditing(null);
                 }}
-                className="grid h-8 w-8 place-items-center rounded-[10px] border border-danger/50 text-danger"
+                className="grid h-11 w-11 place-items-center rounded-[10px] border border-danger/50 text-danger"
               >
                 <Icon name="trash" size={13} />
               </button>
@@ -435,6 +429,7 @@ export function HabitsPage() {
           </button>
         </div>
       </Card>
+      {daySheet && <DayDetailSheet day={daySheet} onClose={() => setDaySheet(null)} />}
     </div>
   );
 }
