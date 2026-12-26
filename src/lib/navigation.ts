@@ -33,6 +33,7 @@ export const HOME_MORE: NavItem[] = [
   { to: '/tasbih', label: 'السبحة', icon: 'clock', hint: 'عداد وورد' },
   { to: '/hifz', label: 'وضع الحفظ', icon: 'book', hint: 'خطة حفظ ومراجعة' },
   { to: '/asmas', label: 'أسماء الله الحسنى', icon: 'beads', hint: 'ومشاركة كصورة' },
+  { to: '/habits', label: 'العادات', icon: 'check', hint: 'يوم ذهبي' },
   { to: '/stats', label: 'إحصائياتي', icon: 'check', hint: 'صلوات وختمة وأذكار' },
   { to: '/downloads', label: 'التحميل أوفلاين', icon: 'download', hint: 'صوت وتفسير' },
   { to: '/settings', label: 'الإعدادات', icon: 'settings', hint: 'الحساب والإشعارات' },
