@@ -12,6 +12,7 @@ import { useShareImage } from '../share/ShareImage';
 import { useSurahAudio } from '../audio/useSurahAudio';
 import { useSurahDownload } from '../audio/useSurahDownload';
 import { AudioBar } from '../audio/AudioBar';
+import { displayAyahText } from '../../lib/quranText';
 
 const LONG_PRESS_MS = 450;
 
@@ -81,7 +82,7 @@ export function SurahPage() {
   if (error) return <p className="p-4 text-center text-danger">{error}</p>;
   if (!current) return <p className="p-4 text-center text-muted">السورة مش موجودة</p>;
 
-  const ayahText = (ayah: number) => current.ayahs[ayah - 1];
+  const ayahText = (ayah: number) => displayAyahText(n, ayah, current.ayahs[ayah - 1]);
   const reference = (ayah: number) => `سورة ${current.name} · آية ${toArabicDigits(ayah)}`;
 
   const copyAyah = async (ayah: number) => {
