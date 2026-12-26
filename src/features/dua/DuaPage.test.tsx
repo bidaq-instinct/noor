@@ -39,7 +39,7 @@ describe('DuaPage', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('الأدعية')).toBeTruthy();
-    expect(await screen.findByText('همّ وكرب')).toBeTruthy();
+    expect((await screen.findAllByText('همّ وكرب')).length).toBeGreaterThan(0);
     // the distress group starts at section 4, item 0
     expect(screen.getByText('دعاء الهم والكرب 0')).toBeTruthy();
     // and the istighfar group includes the 100x istighfar from the morning section
@@ -63,7 +63,7 @@ describe('DuaPage', () => {
         <DuaPage />
       </MemoryRouter>,
     );
-    await screen.findByText('همّ وكرب');
+    await screen.findAllByText('همّ وكرب');
     fireEvent.click(screen.getByRole('button', { name: /المفضلة/ }));
     expect(screen.getByText('لسه مفيش أدعية في المفضلة')).toBeTruthy();
     expect(screen.getByRole('button', { name: /رجّع كل الأدعية/ })).toBeTruthy();
@@ -77,7 +77,7 @@ describe('DuaPage', () => {
         <DuaPage />
       </MemoryRouter>,
     );
-    await screen.findByText('همّ وكرب');
+    await screen.findAllByText('همّ وكرب');
     expect(screen.getByText(/جنب الدعاء تحفظه في المفضلة/)).toBeTruthy();
     fireEvent.click(screen.getAllByLabelText('ضيف للمفضلة')[0]);
     expect(useSettings.getState().favorites).toHaveLength(1);
