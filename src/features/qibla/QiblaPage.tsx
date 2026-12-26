@@ -7,6 +7,7 @@ import { useSettings } from '../../app/store';
 import { qiblaBearing } from '../../lib/qibla';
 
 type CompassState = 'idle' | 'active' | 'denied' | 'unsupported';
+type CameraState = 'off' | 'asking' | 'on' | 'denied' | 'unsupported';
 
 type CompassEvent = DeviceOrientationEvent & { webkitCompassHeading?: number };
 
@@ -23,7 +24,10 @@ export function QiblaPage() {
   const [heading, setHeading] = useState<number | null>(null);
   const [state, setState] = useState<CompassState>('idle');
   const [started, setStarted] = useState(false);
+  const [camera, setCamera] = useState<CameraState>('off');
   const listener = useRef<((event: DeviceOrientationEvent) => void) | null>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const stream = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     if (!started) return;
@@ -59,6 +63,51 @@ export function QiblaPage() {
     };
   }, [started]);
 
+  // never leave the camera running behind the user's back
+  useEffect(
+    () => () => {
+      stream.current?.getTracks().forEach((track) => track.stop());
+      stream.current = null;
+    },
+    [],
+  );
+
+  const stopCamera = () => {
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+    if (video.current) video.current.srcObject = null;
+    setCamera('off');
+  };
+
+  /**
+   * The camera is only a background for the dial: the phone sees in front of it
+   * and the arrow sits on top. It is asked for only when the button is tapped,
+   * and the tracks are stopped the moment it is turned off or the page closes.
+   */
+  const startCamera = async () => {
+    const media = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+    if (!media || typeof media.getUserMedia !== 'function') {
+      setCamera('unsupported');
+      return;
+    }
+    setCamera('asking');
+    try {
+      const next = await media.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      stream.current = next;
+      if (video.current) {
+        video.current.srcObject = next;
+        try {
+          await video.current.play();
+        } catch {
+          // a browser that refuses autoplay still shows the frame once it is ready
+        }
+      }
+      setCamera('on');
+    } catch {
+      setCamera('denied');
+    }
+  };
+
   const start = async () => {
     const requestPermission = (
       window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
@@ -86,7 +135,15 @@ export function QiblaPage() {
 
       <Card className="text-center">
         <div className="relative mx-auto my-2 grid h-[260px] w-[260px] place-items-center">
-          <div className="absolute inset-0 rounded-full border border-line bg-surface-2" />
+          <div className="absolute inset-0 overflow-hidden rounded-full border border-line bg-surface-2">
+            <video
+              ref={video}
+              muted
+              playsInline
+              aria-label="صورة الكاميرا"
+              className={'h-full w-full object-cover ' + (camera === 'on' ? 'opacity-90' : 'opacity-0')}
+            />
+          </div>
           <div className="absolute inset-[10px] rounded-full border border-line/70" />
 
           <div
@@ -158,6 +215,37 @@ export function QiblaPage() {
             الجهاز ده مفيهوش حساس بوصلة، استخدم الزاوية فوق.
           </p>
         )}
+        <div className="mt-3 flex flex-col items-center gap-1.5">
+          {camera === 'off' || camera === 'denied' || camera === 'unsupported' ? (
+            <button
+              type="button"
+              onClick={() => void startCamera()}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-accent"
+            >
+              <Icon name="search" size={15} />
+              شغّل الكاميرا
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={stopCamera}
+              disabled={camera === 'asking'}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-md)] border border-line px-4 text-[12.5px] text-muted disabled:opacity-60"
+            >
+              <Icon name="close" size={14} />
+              اقفل الكاميرا
+            </button>
+          )}
+          {camera === 'on' && heading === null && (
+            <p className="text-[11px] text-muted">شغّل البوصلة كمان عشان السهم يتحرك مع الموبايل.</p>
+          )}
+          {camera === 'denied' && (
+            <p className="text-[11px] text-muted">إذن الكاميرا ما اتفتحش. تقدر تفتحه من إعدادات الموقع.</p>
+          )}
+          {camera === 'unsupported' && (
+            <p className="text-[11px] text-muted">الجهاز ده مش بيدّي كاميرا للمتصفح.</p>
+          )}
+        </div>
       </Card>
 
       <Card className="text-[11.5px] leading-relaxed text-muted">
