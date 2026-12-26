@@ -6,17 +6,18 @@
  * read in the Arabic text on sunnah.com on 2026-12-23. The wording of every name
  * below is exactly what that narration carries, with its diacritics.
  *
- * One honest note that the UI repeats: the hadith says «تسعة وتسعين» (ninety-
- * nine), while this printed narration lists 101 names — a well-known difference
- * the scholars of hadith discussed. Nothing here was trimmed or added to force
- * the count to 99; the list is shown as transmitted, with the count stated.
+ * The count is 99, as the hadith says («تسعة وتسعين اسما»). The narration opens
+ * the list with «الله» and writes «مالك الملك» and «ذو الجلال والإكرام» as one
+ * name each; it is only when those two compounds are split into their words that
+ * the printed text reads as 101. Nothing here was trimmed or added.
  */
 export const ASMA_SOURCE = 'سنن الترمذي، حديث ٣٥٠٧ — كتاب الدعوات';
 
 export const ASMA_NOTE =
-  'الحديث نفسه بيقول «تسعة وتسعين»، والرواية المطبوعة عند الترمذي فيها ١٠١ اسم، والعلماء نبّهوا للفرق ده. سايبينها زي ما اتقالت من غير ما نشيل أو نزوّد.';
+  'الحديث بيقول «تسعة وتسعين اسم»، والرواية دي فيها ٩٩ اسم بالظبط: بتبدأ بـ«الله»، و«مالك الملك» و«ذو الجلال والإكرام» كل واحد فيهم اسم واحد. سايبينها زي ما اتقالت من غير ما نشيل أو نزوّد.';
 
 export const ASMA_NAMES: string[] = [
+  'اللَّهُ',
   'الرَّحْمَنُ',
   'الرَّحِيمُ',
   'الْمَلِكُ',
@@ -99,11 +100,8 @@ export const ASMA_NAMES: string[] = [
   'الْمُنْتَقِمُ',
   'الْعَفُوُّ',
   'الرَّءُوفُ',
-  'مَالِكُ',
-  'الْمُلْكِ',
-  'ذُو',
-  'الْجَلاَلِ',
-  'وَالإِكْرَامِ',
+  'مَالِكُ الْمُلْكِ',
+  'ذُو الْجَلاَلِ وَالإِكْرَامِ',
   'الْمُقْسِطُ',
   'الْجَامِعُ',
   'الْغَنِيُّ',
