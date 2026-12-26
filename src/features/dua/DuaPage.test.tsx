@@ -56,4 +56,33 @@ describe('DuaPage', () => {
     fireEvent.click(stars[0]);
     expect(useSettings.getState().favorites.length).toBe(1);
   });
+
+  it('shows a real empty state when nothing is saved yet, instead of a blank screen', async () => {
+    render(
+      <MemoryRouter>
+        <DuaPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText('همّ وكرب');
+    fireEvent.click(screen.getByRole('button', { name: /المفضلة/ }));
+    expect(screen.getByText('لسه مفيش أدعية في المفضلة')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /رجّع كل الأدعية/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /رجّع كل الأدعية/ }));
+    expect(screen.getByText('دعاء الهم والكرب 0')).toBeTruthy();
+  });
+
+  it('names the control that saves a duʿā, and counts what is saved', async () => {
+    render(
+      <MemoryRouter>
+        <DuaPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText('همّ وكرب');
+    expect(screen.getByText(/جنب الدعاء تحفظه في المفضلة/)).toBeTruthy();
+    fireEvent.click(screen.getAllByLabelText('ضيف للمفضلة')[0]);
+    expect(useSettings.getState().favorites).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /المفضلة \(١\)/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /المفضلة \(١\)/ }));
+    expect(screen.queryByText('لسه مفيش أدعية في المفضلة')).toBeNull();
+  });
 });
