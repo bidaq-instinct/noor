@@ -33,9 +33,9 @@ export function PageHeader({
         <Icon name="back" size={18} />
       </button>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[16.5px] font-bold leading-tight">{title}</h1>
+        <h1 className="truncate text-[var(--text-md)] font-bold leading-tight">{title}</h1>
         {subtitle ? (
-          <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-muted">{subtitle}</p>
+          <p className="mt-0.5 line-clamp-2 text-[var(--text-xs)] leading-snug text-muted">{subtitle}</p>
         ) : null}
       </div>
       {action}
