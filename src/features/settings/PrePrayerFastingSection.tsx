@@ -11,28 +11,8 @@ import {
 } from '../../lib/prePrayer';
 import { WHITE_DAYS, normaliseFasting, type FastingSetting } from '../../lib/fasting';
 import { resync } from '../../lib/resync';
-
-function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <span className="relative inline-flex h-6 w-11 shrink-0 items-center">
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={on}
-        onChange={(e) => onChange(e.target.checked)}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden
-        className="absolute inset-0 rounded-full bg-line transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
-      />
-      <span
-        aria-hidden
-        className="absolute start-[2px] h-5 w-5 rounded-full bg-white shadow transition-all peer-checked:start-[22px]"
-      />
-    </span>
-  );
-}
+import { Toggle } from '../../components/ui/Toggle';
+import { isNative } from '../../lib/notifications';
 
 /**
  * Two reminders that sit next to the prayers: one a few minutes before each
@@ -58,10 +38,18 @@ export function PrePrayerFastingSection() {
   };
 
   const presetValue = PRE_PRAYER_PRESETS.includes(prePrayer.minutes) ? String(prePrayer.minutes) : 'custom';
+  /** every switch here schedules a notification, and a browser sends none */
+  const locked = !isNative();
   const whiteDaysLabel = WHITE_DAYS.map((day) => toArabicDigits(day)).join(' و');
 
   return (
     <div className="space-y-2">
+      {locked && (
+        <p className="rounded-[12px] bg-gold/10 p-2.5 text-[11.5px] leading-relaxed text-muted">
+          تذكيرات ما قبل الصلاة والصيام بتوصل من تطبيق الأندرويد بس. الإعدادات محفوظة، والمفاتيح مقفولة
+          عشان متوهمكش إنها شغالة في المتصفح.
+        </p>
+      )}
       <ul className="divide-y divide-line rounded-[12px] border border-line">
         <li className="px-3 py-2">
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3">
@@ -71,9 +59,10 @@ export function PrePrayerFastingSection() {
                 {prePrayer.enabled ? prePrayerLabel(prePrayer.minutes, 'all', toArabicDigits) : 'مقفول'}
               </span>
             </span>
-            <Switch
+            <Toggle
               on={prePrayer.enabled}
               label="تذكير قبل الصلاة"
+              disabled={locked}
               onChange={(enabled) => savePrePrayer({ enabled })}
             />
           </label>
@@ -86,7 +75,7 @@ export function PrePrayerFastingSection() {
                   const value = e.target.value;
                   savePrePrayer({ minutes: value === 'custom' ? prePrayer.minutes : Number(value) });
                 }}
-                className="min-h-[40px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px]"
+                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px] disabled:opacity-50"
               >
                 {PRE_PRAYER_PRESETS.map((minutes) => (
                   <option key={minutes} value={minutes}>
@@ -106,7 +95,7 @@ export function PrePrayerFastingSection() {
                     aria-label="دقايق التذكير قبل الصلاة"
                     value={prePrayer.minutes}
                     onChange={(e) => savePrePrayer({ minutes: clampPrePrayerMinutes(Number(e.target.value)) })}
-                    className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center"
+                    className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center disabled:opacity-50"
                   />
                   دقيقة
                 </label>
@@ -129,9 +118,10 @@ export function PrePrayerFastingSection() {
                 {whiteDaysLabel} من كل شهر هجري
               </span>
             </span>
-            <Switch
+            <Toggle
               on={fasting.whiteDays}
               label="تذكير صيام الأيام البيض"
+              disabled={locked}
               onChange={(whiteDays) => saveFasting({ whiteDays })}
             />
           </label>
@@ -142,9 +132,10 @@ export function PrePrayerFastingSection() {
               <span className="text-[13px]">الاثنين والخميس</span>
               <span className="text-[11px] text-muted">صيام تطوّع</span>
             </span>
-            <Switch
+            <Toggle
               on={fasting.weekdays}
               label="تذكير صيام الاثنين والخميس"
+              disabled={locked}
               onChange={(weekdays) => saveFasting({ weekdays })}
             />
           </label>
@@ -157,7 +148,7 @@ export function PrePrayerFastingSection() {
                 aria-label="وقت تذكير الصيام"
                 value={fasting.anchor}
                 onChange={(e) => saveFasting({ anchor: e.target.value as FastingSetting['anchor'] })}
-                className="min-h-[40px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px]"
+                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[12.5px] disabled:opacity-50"
               >
                 <option value="fajr">بعد الفجر</option>
                 <option value="clock">وقت ثابت</option>
@@ -168,7 +159,7 @@ export function PrePrayerFastingSection() {
                   aria-label="ساعة تذكير الصيام"
                   value={fasting.time}
                   onChange={(e) => saveFasting({ time: e.target.value })}
-                  className="min-h-[40px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px]"
+                  className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[12.5px] disabled:opacity-50"
                 />
               ) : (
                 <label className="flex items-center gap-1.5 text-[11.5px] text-muted">
@@ -181,7 +172,7 @@ export function PrePrayerFastingSection() {
                     aria-label="دقايق تذكير الصيام بعد الفجر"
                     value={fasting.offset}
                     onChange={(e) => saveFasting({ offset: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
-                    className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center"
+                    className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center disabled:opacity-50"
                   />
                   دقيقة
                 </label>
