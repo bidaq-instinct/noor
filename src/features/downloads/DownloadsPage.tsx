@@ -3,6 +3,10 @@ import { Icon } from '../../components/ui/Icon';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { toArabicDigits } from '../../lib/format';
+import { cachedBytes } from '../../lib/audioCache';
+import { surahAudioUrls } from '../../lib/reciters';
+import { loadPageMeta } from '../../lib/pages';
+import type { Surah } from '../../types';
 import { useSettings } from '../../app/store';
 import { reciterById, RECITERS } from '../../lib/reciters';
 import { useQuran } from '../quran/useQuran';
@@ -41,6 +45,11 @@ export function DownloadsPage() {
   const [offline, setOffline] = useState<{ mushaf: number; tafsir: number } | null>(null);
   const [offlineBusy, setOfflineBusy] = useState<'' | 'mushaf' | 'tafsir'>('');
   const [offlineMsg, setOfflineMsg] = useState('');
+  /** the surah list is searchable and grouped by juz: 114 rows was 7,413 px (audit N-33) */
+  const [query, setQuery] = useState('');
+  const [openJuz, setOpenJuz] = useState<number[]>([]);
+  const [juzOf, setJuzOf] = useState<Record<number, number>>({});
+  const [sizes, setSizes] = useState<Record<number, number>>({});
 
   const tafsirFiles = useMemo(() => tafsirUrls(TAFSIR_EDITIONS.map((e) => e.id)), []);
   const mushafFiles = useMemo(() => mushafUrls(), []);
@@ -66,6 +75,23 @@ export function DownloadsPage() {
 
   const surahs = data?.surahs ?? [];
   const doneCount = surahs.filter((s) => downloaded[`${reciter}:${s.n}`]).length;
+
+  useEffect(() => {
+    let alive = true;
+    loadPageMeta()
+      .then((meta) => {
+        if (!alive) return;
+        const map: Record<number, number> = {};
+        for (let s = 1; s <= meta.juz.length; s++) map[s] = meta.juz[s - 1]?.[0] ?? 1;
+        setJuzOf(map);
+      })
+      .catch(() => {
+        // without the page map the list still works: one group, every surah
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const donePercent = surahs.length ? Math.round((doneCount / surahs.length) * 100) : 0;
 
   const downloadOffline = async (id: 'mushaf' | 'tafsir', files: string[]) => {
@@ -97,6 +123,104 @@ export function DownloadsPage() {
     await refreshOffline();
   };
 
+  /** Arabic-Indic digits typed on an Arabic keyboard search the same as Latin ones */
+  const searchTerm = query.trim().replace(/[\u0660-\u0669]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const searching = searchTerm.length > 0;
+  const filtered = useMemo(
+    () => (searching ? surahs.filter((s) => s.name.includes(searchTerm) || String(s.n) === searchTerm) : []),
+    [searching, searchTerm, surahs],
+  );
+
+  /** every surah, under the juz it opens in */
+  const groups = useMemo(() => {
+    const byJuz = new Map<number, Surah[]>();
+    for (const surah of surahs) {
+      const juz = juzOf[surah.n] ?? 1;
+      byJuz.set(juz, [...(byJuz.get(juz) ?? []), surah]);
+    }
+    return [...byJuz.entries()].sort((a, b) => a[0] - b[0]);
+  }, [surahs, juzOf]);
+
+  /** the rows on screen right now: search hits, or the groups that are open */
+  const visibleKey = (
+    searching ? filtered : groups.filter(([juz]) => openJuz.includes(juz)).flatMap(([, list]) => list)
+  )
+    .map((s) => s.n)
+    .join(',');
+
+  // a size is only shown for a surah the cache really holds, and only for rows on screen
+  useEffect(() => {
+    if (!data || !visibleKey) return;
+    const wanted = visibleKey
+      .split(',')
+      .map(Number)
+      .filter((n) => downloaded[`${reciter}:${n}`] && sizes[n] === undefined);
+    if (!wanted.length) return;
+    let alive = true;
+    void (async () => {
+      const found: Record<number, number> = {};
+      for (const n of wanted) {
+        const count = data.surahs[n - 1]?.ayahs.length ?? 0;
+        const bytes = await cachedBytes(surahAudioUrls(reciter, n, count));
+        if (bytes !== null) found[n] = bytes;
+      }
+      if (alive) setSizes((prev) => ({ ...prev, ...found }));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [visibleKey, data, reciter, downloaded, sizes]);
+
+  const surahRow = (s: Surah) => {
+    const isDone = Boolean(downloaded[`${reciter}:${s.n}`]);
+    const isCurrent = current?.surah === s.n;
+    const isQueued = queued.includes(s.n);
+    return (
+      <li key={s.n} className="flex min-h-[56px] items-center justify-between gap-2 px-3 py-1.5">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[11px] text-muted">
+            {toArabicDigits(s.n)}
+          </span>
+          <span className="truncate text-[13.5px]">{s.name}</span>
+        </span>
+        {isDone ? (
+          <span className="flex shrink-0 items-center gap-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-accent">
+              <Icon name="check" size={12} />
+              محمّلة
+            </span>
+            {sizes[s.n] !== undefined && (
+              <span className="num text-[10px] text-muted">{mb(sizes[s.n])} ميجا</span>
+            )}
+            <button
+              type="button"
+              onClick={() => void remove(s.n)}
+              aria-label={`احذف تحميل سورة ${s.name}`}
+              className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] text-muted active:bg-surface-2"
+            >
+              <Icon name="trash" size={16} />
+            </button>
+          </span>
+        ) : isCurrent ? (
+          <span className="num text-[12px] text-muted">
+            {toArabicDigits(current!.done)}/{toArabicDigits(current!.total)}
+          </span>
+        ) : isQueued ? (
+          <span className="text-[11.5px] text-muted">في الانتظار</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => enqueue([s.n])}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-line px-2.5 text-[11.5px] text-accent active:bg-accent-soft"
+          >
+            <Icon name="download" size={14} />
+            تحميل
+          </button>
+        )}
+      </li>
+    );
+  };
+
   return (
     <div className="fade-up space-y-3">
       <PageHeader
@@ -115,8 +239,24 @@ export function DownloadsPage() {
           <div className="rounded-[var(--radius-md)] bg-surface-2 px-3 py-2.5">
             <p className="text-[11px] text-muted">المساحة المستخدمة</p>
             <p className="num mt-0.5 text-[17px] font-bold">
-              {usage ? `${mb(usage.used)} ميجا` : '—'}
+              {/* the two cells must never contradict each other: a surah count with
+                  «no files saved» beside it reads as a bug, so an unmeasured size is
+                  said as unmeasured, and only a real empty state says «none» */}
+              {usage ? (
+                usage.used > 0 ? (
+                  `${mb(usage.used)} ميجا`
+                ) : doneCount > 0 ? (
+                  <span className="text-[12.5px] font-semibold text-muted">مش مقاس</span>
+                ) : (
+                  <span className="text-[12.5px] font-semibold text-muted">مفيش ملفات محفوظة</span>
+                )
+              ) : (
+                '—'
+              )}
             </p>
+            {usage && usage.used === 0 && doneCount > 0 && (
+              <p className="text-[10px] leading-snug text-muted">المتصفح مش بيدّي حجم التخزين</p>
+            )}
           </div>
         </div>
 
@@ -160,7 +300,7 @@ export function DownloadsPage() {
             onClick={() => enqueue(surahs.map((s) => s.n))}
             className="min-h-[48px] rounded-[var(--radius-md)] bg-accent px-3 text-[12.5px] font-semibold text-white active:opacity-90 disabled:opacity-50"
           >
-            حمّل المصحف كله
+            تحميل المصحف كله
           </button>
           <button
             type="button"
@@ -249,7 +389,7 @@ export function DownloadsPage() {
                     className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-accent px-3 text-[12.5px] font-semibold text-accent active:bg-accent-soft disabled:opacity-40"
                   >
                     <Icon name="download" size={15} />
-                    حمّل
+                    تحميل
                   </button>
                 )}
               </div>
@@ -265,55 +405,73 @@ export function DownloadsPage() {
       </div>
 
       <div>
-        <SectionTitle>السور</SectionTitle>
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-card shadow-[var(--shadow-1)]">
-          {surahs.map((s) => {
-            const isDone = Boolean(downloaded[`${reciter}:${s.n}`]);
-            const isCurrent = current?.surah === s.n;
-            const isQueued = queued.includes(s.n);
-            return (
-              <li key={s.n} className="flex min-h-[56px] items-center justify-between gap-2 px-3 py-1.5">
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[11px] text-muted">
-                    {toArabicDigits(s.n)}
-                  </span>
-                  <span className="truncate text-[13.5px]">{s.name}</span>
-                </span>
-                {isDone ? (
-                  <span className="flex shrink-0 items-center gap-1">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-accent">
-                      <Icon name="check" size={12} />
-                      محمّلة
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void remove(s.n)}
-                      aria-label={`احذف تحميل سورة ${s.name}`}
-                      className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] text-muted active:bg-surface-2"
-                    >
-                      <Icon name="trash" size={16} />
-                    </button>
-                  </span>
-                ) : isCurrent ? (
-                  <span className="num text-[12px] text-muted">
-                    {toArabicDigits(current!.done)}/{toArabicDigits(current!.total)}
-                  </span>
-                ) : isQueued ? (
-                  <span className="text-[11.5px] text-muted">في الانتظار</span>
-                ) : (
+        <div className="flex items-end justify-between gap-2">
+          <SectionTitle>السور</SectionTitle>
+          {!searching && groups.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setOpenJuz(openJuz.length ? [] : groups.map(([juz]) => juz))}
+              className="mb-1 inline-flex min-h-[44px] items-center px-1 text-[11.5px] text-accent"
+            >
+              {openJuz.length ? 'اقفل الكل' : 'افتح الكل'}
+            </button>
+          )}
+        </div>
+
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="دوّر على سورة بالاسم أو الرقم…"
+          aria-label="دوّر على سورة"
+          className="mb-2 min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[13px]"
+        />
+
+        {searching ? (
+          filtered.length ? (
+            <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-card shadow-[var(--shadow-1)]">
+              {filtered.map(surahRow)}
+            </ul>
+          ) : (
+            <p className="rounded-[var(--radius-lg)] border border-line bg-card px-4 py-6 text-center text-[12.5px] text-muted">
+              مفيش سورة بالاسم ده.
+            </p>
+          )
+        ) : (
+          <ul className="space-y-1.5">
+            {groups.map(([juz, list]) => {
+              const isOpen = openJuz.includes(juz);
+              const ready = list.filter((s) => downloaded[`${reciter}:${s.n}`]).length;
+              return (
+                <li
+                  key={juz}
+                  className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-card shadow-[var(--shadow-1)]"
+                >
                   <button
                     type="button"
-                    onClick={() => enqueue([s.n])}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-line px-2.5 text-[11.5px] text-accent active:bg-accent-soft"
+                    onClick={() =>
+                      setOpenJuz((open) => (open.includes(juz) ? open.filter((j) => j !== juz) : [...open, juz]))
+                    }
+                    aria-expanded={isOpen}
+                    className="flex min-h-[52px] w-full items-center justify-between gap-2 px-3 text-start active:bg-surface-2"
                   >
-                    <Icon name="download" size={14} />
-                    حمّل
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-semibold">الجزء {toArabicDigits(juz)}</span>
+                      <span className="num block text-[10.5px] text-muted">
+                        {toArabicDigits(list.length)} سور · {toArabicDigits(ready)} جاهزة
+                      </span>
+                    </span>
+                    <Icon
+                      name="back"
+                      size={14}
+                      className={'shrink-0 text-muted ' + (isOpen ? 'rotate-90' : 'rotate-180')}
+                    />
                   </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  {isOpen && <ul className="divide-y divide-line border-t border-line">{list.map(surahRow)}</ul>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );
