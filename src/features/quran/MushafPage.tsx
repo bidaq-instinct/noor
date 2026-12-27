@@ -40,6 +40,45 @@ export function MushafPage() {
   const setFontPx = useSettings((s) => s.setMushafFontPx);
   const lastPage = useSettings((s) => s.mushafPage);
   const setMushafPage = useSettings((s) => s.setMushafPage);
+  // The mushaf lines are set one line per line and never wrap, so a font that is
+  // too wide for the screen pushes the text outside the frame. Measure the widest
+  // line against the frame and let the page scale down to fit it.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [fitPx, setFitPx] = useState(fontPx);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    let stopped = false;
+    const measure = () => {
+      if (stopped) return;
+      const lines = Array.from(body.querySelectorAll<HTMLElement>('.mline'));
+      if (!lines.length) return;
+      const style = getComputedStyle(body);
+      const avail =
+        body.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight) -
+        1; // a pixel of slack so a rounded edge never clips a letter
+      if (avail <= 0) return;
+      let widest = 0;
+      for (const line of lines) widest = Math.max(widest, line.scrollWidth);
+      if (!widest) return;
+      const applied = parseFloat(getComputedStyle(lines[0]).fontSize) || fontPx;
+      const perPx = widest / applied; // width of the widest line per px of font size
+      const target = Math.max(12, Math.min(fontPx, Math.floor((avail / perPx) * 100) / 100));
+      setFitPx((prev) => (Math.abs(prev - target) > 0.3 ? target : prev));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      stopped = true;
+      observer.disconnect();
+    };
+  }, [page, fontPx, data, quran]);
+
   const khatma = useSettings((s) => s.khatma);
   const bookmarks = useSettings((s) => s.bookmarks);
   const toggleBookmark = useSettings((s) => s.toggleBookmark);
@@ -297,7 +336,7 @@ export function MushafPage() {
 
       <div
         className={'mushaf-sheet' + (hifz.hideMode ? ' mushaf-sheet--hide' : '')}
-        style={{ '--mushaf-fs': `${fontPx}px` } as CSSProperties}
+        style={{ '--mushaf-fs': `${fitPx}px` } as CSSProperties}
         onTouchStart={(e) => {
           touchX.current = e.touches[0].clientX;
         }}
@@ -317,7 +356,7 @@ export function MushafPage() {
             {textSurahs.length ? `سورة ${surahName(textSurahs[0])}` : 'المصحف'}
           </span>
         </div>
-        <div className="mushaf-sheet__body">{current.lines.filter((l) => l.length).map(renderLine)}</div>
+        <div className="mushaf-sheet__body" ref={bodyRef}>{current.lines.filter((l) => l.length).map(renderLine)}</div>
         <div className="mushaf-sheet__foot">
           <span className="mushaf-page-number">{toArabicDigits(page)}</span>
         </div>
