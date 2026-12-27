@@ -7,7 +7,7 @@ describe('hadith of the day', () => {
     for (const h of HADITHS) {
       expect(h.text.length).toBeGreaterThan(10);
       expect(h.narrator).toContain('رضي الله');
-      expect(h.source).toMatch(/صحيح (البخاري|مسلم)، حديث [٠-٩]+/);
+      expect(h.source).toMatch(/صحيح (البخاري|مسلم)، حديث [0-9]+/);
       expect(h.grading).toBe('صحيح');
     }
   });
