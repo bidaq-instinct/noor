@@ -7,14 +7,25 @@ export interface NavItem {
   hint?: string;
 }
 
-/** One-handed bottom bar: five destinations, nothing more. */
+/** One-handed bottom bar: the home screen and four sections. */
 export const BOTTOM_NAV: NavItem[] = [
   { to: '/', label: 'الرئيسية', icon: 'home' },
-  { to: '/quran', label: 'السور', icon: 'book' },
-  { to: '/adhkar', label: 'الأذكار', icon: 'beads' },
-  { to: '/qibla', label: 'القبلة', icon: 'compass' },
-  { to: '/settings', label: 'الإعدادات', icon: 'settings' },
+  { to: '/hub/prayer', label: 'الصلاة', icon: 'moon' },
+  { to: '/hub/quran', label: 'القرآن', icon: 'book' },
+  { to: '/hub/adhkar', label: 'الأذكار', icon: 'beads' },
+  { to: '/hub/more', label: 'المزيد', icon: 'settings' },
 ];
+
+/** What each section holds; the first entry is shown as the large card. */
+export const HUBS: Record<string, { title: string; to: string[] }[]> = {
+  prayer: [{ title: 'الصلاة', to: ['/times', '/qibla', '/mosques', '/calendar'] }],
+  quran: [{ title: 'القرآن', to: ['/mushaf/1', '/quran', '/khatma', '/hifz', '/bookmarks'] }],
+  adhkar: [{ title: 'الأذكار', to: ['/adhkar', '/dua', '/tasbih', '/asmas', '/salih'] }],
+  more: [
+    { title: 'متابعتي', to: ['/habits', '/analysis', '/stats', '/tawba'] },
+    { title: 'التطبيق', to: ['/settings', '/downloads'] },
+  ],
+};
 
 /** The few actions the home screen shows first. */
 export const HOME_PRIMARY: NavItem[] = [
@@ -43,21 +54,6 @@ export const HOME_MORE: NavItem[] = [
   { to: '/stats', label: 'إحصائياتي', icon: 'check', hint: 'صلوات وختمة وأذكار' },
   { to: '/downloads', label: 'التحميل أوفلاين', icon: 'download', hint: 'صوت وتفسير' },
   { to: '/settings', label: 'الإعدادات', icon: 'settings', hint: 'الحساب والإشعارات' },
-];
-
-/**
- * The home screen's one list, grouped by what the reader came to do.
- *
- * Nothing here repeats a bottom-bar destination: the bar is always on screen,
- * so a second tile for الأذكار or القبلة is noise (audit N-32). الواحة is
- * reachable at /oasis and is deliberately in no group: it stays unadvertised
- * as its own destination (audit N-36).
- */
-export const HOME_GROUPS: { title: string; to: string[] }[] = [
-  { title: 'عبادة', to: ['/dua', '/tasbih', '/asmas'] },
-  { title: 'متابعة', to: ['/habits', '/analysis', '/stats', '/tawba'] },
-  { title: 'المصحف', to: ['/bookmarks', '/hifz', '/downloads'] },
-  { title: 'أخرى', to: ['/calendar', '/times', '/salih', '/mosques'] },
 ];
 
 /** Every destination the app can reach from the home screen. */
