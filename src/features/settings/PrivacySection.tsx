@@ -27,7 +27,7 @@ export function PrivacySection({ bare = false }: { bare?: boolean } = {}) {
           OpenStreetMap على nominatim.openstreetmap.org عشان ترجع اسم المكان. المواقيت نفسها بتتحسب على
           جهازك.
         </p>
-        <details className="mt-1 rounded-[10px] border border-line bg-bg p-2">
+        <details className="mt-1 rounded-[var(--radius-sm)] border border-line bg-bg p-2">
           <summary className="cursor-pointer text-[var(--text-sm)]">آخر الأخطاء</summary>
           {errors.length === 0 ? (
             <p className="mt-1.5">مفيش أخطاء مسجلة.</p>
@@ -49,7 +49,7 @@ export function PrivacySection({ bare = false }: { bare?: boolean } = {}) {
                   clearErrors();
                   setErrors([]);
                 }}
-                className="mt-2 rounded-[10px] border border-line px-3 py-1.5 text-[var(--text-sm)]"
+                className="mt-2 rounded-[var(--radius-sm)] border border-line px-3 py-1.5 text-[var(--text-sm)]"
               >
                 امسح السجل
               </button>

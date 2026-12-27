@@ -23,7 +23,7 @@ export function SettingsSection({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[16px] border border-line bg-card px-4 py-3 text-start shadow-[var(--shadow-card)]"
+        className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-line bg-card px-4 py-3 text-start shadow-[var(--shadow-card)]"
       >
         <span className="flex min-w-0 flex-col">
           <span className="text-[var(--text-base)] font-semibold">{title}</span>

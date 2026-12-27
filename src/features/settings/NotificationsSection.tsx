@@ -95,12 +95,12 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
       {!bare && <SectionTitle>الإشعارات والأذان</SectionTitle>}
       <Card className="space-y-3">
         {!native && (
-          <p className="rounded-[12px] bg-gold/10 p-2.5 text-[var(--text-sm)] leading-relaxed text-muted">
+          <p className="rounded-[var(--radius-md)] bg-gold/10 p-2.5 text-[var(--text-sm)] leading-relaxed text-muted">
             إشعارات الأذان بتشتغل في تطبيق الأندرويد (APK) بس. من المتصفح مفيش إشعارات خالص، عشان كده
             المفاتيح تحت مقفولة ومش هتوهمك إنها شغالة.
           </p>
         )}
-        <ul className="divide-y divide-line rounded-[12px] border border-line">
+        <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
           {row('تفعيل إشعارات الصلاة والأذكار', notif.enabled, toggleAll, !native)}
           {row('صوت الأذان (نصر الدين طوبار)', notif.adhanSound, (v) => setNotif({ adhanSound: v }), !native || !notif.enabled)}
           {row('تذكيرات الأذكار', notif.adhkar, (v) => {
@@ -123,7 +123,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
                   setNotif({ khatma: { ...khatma, time: e.target.value } });
                   void resync();
                 }}
-                className="rounded-[10px] border border-line bg-card px-2 py-1.5 text-[var(--text-sm)]"
+                className="rounded-[var(--radius-sm)] border border-line bg-card px-2 py-1.5 text-[var(--text-sm)]"
               />
             </li>
           )}
@@ -134,7 +134,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
             <DhikrRemindersSection />
           </div>
         )}
-        <ul className="divide-y divide-line rounded-[12px] border border-line">
+        <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
           {row('تنبيه الإمساك (رمضان فقط)', ramadan.imsak, (v) => {
             setNotif({ ramadan: { ...ramadan, imsak: v } });
             void resync();
@@ -154,7 +154,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
                     setNotif({ ramadan: { ...ramadan, minutesBefore: value } });
                     void resync();
                   }}
-                  className="num w-16 rounded-[10px] border border-line bg-card px-2 py-1 text-center"
+                  className="num w-16 rounded-[var(--radius-sm)] border border-line bg-card px-2 py-1 text-center"
                 />
                 <span className="text-[var(--text-xs)] text-muted">دقيقة</span>
               </span>
@@ -174,14 +174,14 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
           <p className="text-[var(--text-sm)] text-danger">الإذن مرفوض. فعّل الإشعارات للتطبيق من إعدادات الموبايل.</p>
         )}
         {native && notif.enabled && exact === 'denied' && (
-          <div className="space-y-1.5 rounded-[12px] bg-gold/10 p-2.5">
+          <div className="space-y-1.5 rounded-[var(--radius-md)] bg-gold/10 p-2.5">
             <p className="text-[var(--text-sm)] leading-relaxed text-muted">
               المنبّهات الدقيقة مش مسموحة، فالأذان ممكن يتأخر دقايق. الإشعارات متجدولة بدون دقة لحد ما تسمح.
             </p>
             <button
               type="button"
               onClick={() => void openExactAlarmSettings()}
-              className="w-full rounded-[12px] border border-accent px-3 py-2 text-[var(--text-sm)] text-accent"
+              className="w-full rounded-[var(--radius-md)] border border-accent px-3 py-2 text-[var(--text-sm)] text-accent"
             >
               افتح إعدادات «المنبّهات والتذكيرات»
             </button>
@@ -213,7 +213,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
             <button
               type="button"
               onClick={() => void runTest()}
-              className="w-full rounded-[12px] border border-line px-3 py-2 text-[var(--text-sm)]"
+              className="w-full rounded-[var(--radius-md)] border border-line px-3 py-2 text-[var(--text-sm)]"
             >
               جرّب إشعار الآن (بعد ١٥ ثانية)
             </button>

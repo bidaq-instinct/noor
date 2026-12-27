@@ -13,6 +13,7 @@ import { SettingsSection } from './SettingsSection';
 import { CityPicker } from '../location/CityPicker';
 import { applyBackup, buildBackup, readBackup } from '../../lib/backup';
 import { PrivacySection } from './PrivacySection';
+import { ACCENTS, applyAccent, readAccent } from '../../lib/accent';
 import type { ThemeMode } from '../../types';
 
 const MADHAB_OPTIONS: { id: 'shafi' | 'hanafi'; label: string }[] = [
@@ -106,6 +107,7 @@ export function SettingsPage() {
   const themeLabel = THEMES.find((t) => t.id === theme)?.label ?? 'تلقائي';
   const methodLabel = METHODS.find((m) => m.id === method)?.name ?? METHODS[0].name;
 
+  const [accent, setAccent] = useState(readAccent);
   return (
     <div className="fade-up space-y-2.5">
       <SettingsSection
@@ -131,7 +133,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="min-h-[44px] rounded-[12px] border border-line px-3 py-2 text-[var(--text-sm)] text-accent"
+              className="min-h-[44px] rounded-[var(--radius-md)] border border-line px-3 py-2 text-[var(--text-sm)] text-accent"
             >
               تغيير المدينة
             </button>
@@ -171,7 +173,7 @@ export function SettingsPage() {
                 صفّر الكل
               </button>
             </div>
-            <ul className="divide-y divide-line rounded-[12px] border border-line">
+            <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
               {PRAYER_ORDER.filter((key) => key !== 'sunrise').map((key) => (
                 <li key={key} className="flex min-h-[52px] items-center justify-between px-3 py-1">
                   <span className="text-[var(--text-sm)]">{PRAYER_LABELS[key]}</span>
@@ -202,6 +204,26 @@ export function SettingsPage() {
       <SettingsSection title="المظهر والقراءة" summary={`${themeLabel} · خط المصحف ${toArabicDigits(fontPx)}`}>
         <Card className="space-y-3">
           <ChoiceGroup columns={3} value={theme} options={THEMES} onChange={setTheme} />
+          <div className="grid grid-cols-4 gap-2">
+            {ACCENTS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                aria-pressed={accent === a.id}
+                onClick={() => {
+                  applyAccent(a.id);
+                  setAccent(a.id);
+                }}
+                className={
+                  'flex flex-col items-center gap-1 rounded-[var(--radius-md)] border py-2 text-[var(--text-xs)] ' +
+                  (accent === a.id ? 'border-accent font-semibold' : 'border-line text-muted')
+                }
+              >
+                <span className="h-6 w-6 rounded-full" style={{ background: a.color }} />
+                {a.label}
+              </button>
+            ))}
+          </div>
           <div>
             <div className="mb-1 flex items-center justify-between text-[var(--text-sm)]">
               <span>حجم خط المصحف</span>
@@ -242,7 +264,7 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => setReciter(item.id)}
                   className={
-                    'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] border px-3 py-2 text-[var(--text-sm)] ' +
+                    'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-sm)] ' +
                     (reciter === item.id
                       ? 'border-accent bg-accent-soft font-semibold text-accent'
                       : 'border-line text-ink')
@@ -264,7 +286,7 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => setRepeat(value)}
                   className={
-                    'num min-h-[44px] flex-1 whitespace-nowrap rounded-[11px] border px-1.5 py-2 text-[var(--text-sm)] ' +
+                    'num min-h-[44px] flex-1 whitespace-nowrap rounded-[var(--radius-md)] border px-1.5 py-2 text-[var(--text-sm)] ' +
                     (repeat === value
                       ? 'border-accent bg-accent-soft font-semibold text-accent'
                       : 'border-line text-muted')
@@ -292,11 +314,11 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={exportBackup}
-              className="min-h-[44px] flex-1 rounded-[12px] bg-accent px-3 py-3 text-[var(--text-sm)] font-semibold text-white"
+              className="min-h-[44px] flex-1 rounded-[var(--radius-md)] bg-accent px-3 py-3 text-[var(--text-sm)] font-semibold text-white"
             >
               صدّر نسخة
             </button>
-            <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-bg px-3 py-3 text-center text-[var(--text-sm)]">
+            <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-line bg-bg px-3 py-3 text-center text-[var(--text-sm)]">
               استورد نسخة
               <input
                 type="file"
@@ -315,7 +337,7 @@ export function SettingsPage() {
 
         <Link
           to="/downloads"
-          className="flex items-center justify-between rounded-[16px] border border-line bg-card p-4 text-[var(--text-base)] shadow-[var(--shadow-card)]"
+          className="flex items-center justify-between rounded-[var(--radius-lg)] border border-line bg-card p-4 text-[var(--text-base)] shadow-[var(--shadow-card)]"
         >
           <span>التحميل للاستماع أوفلاين (الصوت والتفسير)</span>
           <span className="text-accent">‹</span>
