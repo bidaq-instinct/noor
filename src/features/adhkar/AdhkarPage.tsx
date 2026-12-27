@@ -149,7 +149,7 @@ export function AdhkarPage() {
               </span>
               {note.lean && <span className="text-muted">{note.lean}</span>}
             </p>
-            <details className="mt-1 rounded-[10px] border border-line bg-bg p-2 text-[var(--text-xs)] leading-relaxed text-muted">
+            <details className="mt-1 rounded-[var(--radius-sm)] border border-line bg-bg p-2 text-[var(--text-xs)] leading-relaxed text-muted">
               <summary className="cursor-pointer text-[var(--text-xs)]">المصادر والكلام</summary>
               <div className="mt-1 space-y-1">
                 <p>المصدر: {note.refs.join(' ، ')}</p>
@@ -208,12 +208,19 @@ export function AdhkarPage() {
                 countDhikr(row.id);
                 if (navigator.vibrate && (done + 1) % row.count === 0) navigator.vibrate(20);
               }}
-              className={
-                'min-h-[44px] min-w-[76px] rounded-[11px] px-3 py-1.5 text-[var(--text-sm)] font-semibold ' +
-                (complete ? 'bg-accent text-white' : 'border border-accent/40 text-accent')
-              }
+              className={'press grid h-[76px] w-[76px] shrink-0 place-items-center rounded-full p-1.5 ' + (complete ? 'done-burst' : '')}
+              style={{
+                background: `conic-gradient(var(--accent) ${Math.min(done / row.count, 1) * 360}deg, var(--accent-soft) 0)`,
+              }}
             >
-              {complete ? 'تم ✓' : `${toArabicDigits(done)} من ${toArabicDigits(row.count)}`}
+              <span
+                className={
+                  'grid h-full w-full place-items-center rounded-full text-[var(--text-sm)] font-semibold ' +
+                  (complete ? 'bg-accent text-white' : 'bg-card text-accent')
+                }
+              >
+                {complete ? 'تم ✓' : `${toArabicDigits(done)} من ${toArabicDigits(row.count)}`}
+              </span>
             </button>
             {done > 0 && (
               <button
@@ -243,7 +250,7 @@ export function AdhkarPage() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-[12px] border border-accent/40 px-4 py-2 text-[var(--text-sm)] text-accent"
+          className="rounded-[var(--radius-md)] border border-accent/40 px-4 py-2 text-[var(--text-sm)] text-accent"
         >
           إعادة المحاولة
         </button>
@@ -252,19 +259,19 @@ export function AdhkarPage() {
 
   return (
     <div className="fade-up space-y-3">
-      <div className="rounded-[14px] border border-line bg-card px-3.5 py-2.5">
+      <div className="rounded-[var(--radius-md)] border border-line bg-card px-3.5 py-2.5">
         <p className="text-[var(--text-sm)] font-semibold">{ADHKAR_SOURCE_TITLE}</p>
         <p className="mt-0.5 text-[var(--text-xs)] leading-relaxed text-muted">{ADHKAR_SOURCE_SUBTITLE}</p>
       </div>
 
-      <div className="flex items-center justify-between rounded-[14px] border border-line bg-card px-3.5 py-2.5">
+      <div className="flex items-center justify-between rounded-[var(--radius-md)] border border-line bg-card px-3.5 py-2.5">
         <span className="text-[var(--text-sm)] text-muted">أذكار النهارده</span>
         <span className="num text-[var(--text-sm)] font-semibold text-accent">
           {toArabicDigits(totalToday)} مرة
         </span>
       </div>
 
-      <div className="flex gap-1.5 rounded-[14px] border border-line bg-card p-1">
+      <div className="flex gap-1.5 rounded-[var(--radius-md)] border border-line bg-card p-1">
         {(
           [
             { id: 'all', label: 'الأقسام' },
@@ -276,7 +283,7 @@ export function AdhkarPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={
-              'flex-1 min-h-[44px] rounded-[11px] px-3 py-1.5 text-[var(--text-sm)] ' +
+              'flex-1 min-h-[44px] rounded-[var(--radius-md)] px-3 py-1.5 text-[var(--text-sm)] ' +
               (tab === item.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted')
             }
           >
@@ -287,7 +294,7 @@ export function AdhkarPage() {
 
       {tab === 'all' && (
         <>
-          <div className="rounded-[16px] border border-line bg-card p-3">
+          <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3">
             <button
               type="button"
               onClick={() => setAdding((v) => !v)}
@@ -303,7 +310,7 @@ export function AdhkarPage() {
                   onChange={(e) => setDraft(e.target.value)}
                   rows={3}
                   placeholder="اكتب الذكر هنا…"
-                  className="w-full rounded-[12px] border border-line bg-bg p-2.5 text-[var(--text-base)] outline-none"
+                  className="w-full rounded-[var(--radius-md)] border border-line bg-bg p-2.5 text-[var(--text-base)] outline-none"
                 />
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2 text-[var(--text-sm)] text-muted">
@@ -314,7 +321,7 @@ export function AdhkarPage() {
                       max={1000}
                       value={draftCount}
                       onChange={(e) => setDraftCount(Math.max(1, Number(e.target.value)))}
-                      className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center"
+                      className="num w-16 rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1 text-center"
                     />
                   </label>
                   <button
@@ -326,7 +333,7 @@ export function AdhkarPage() {
                       setDraftCount(1);
                       setAdding(false);
                     }}
-                    className="ms-auto rounded-[11px] bg-accent px-4 py-1.5 text-[var(--text-sm)] font-semibold text-white"
+                    className="ms-auto rounded-[var(--radius-md)] bg-accent px-4 py-1.5 text-[var(--text-sm)] font-semibold text-white"
                   >
                     أضف
                   </button>
@@ -350,7 +357,7 @@ export function AdhkarPage() {
                   sectionRefs.current[i] = node;
                 }}
                 className={
-                  'scroll-mt-[84px] rounded-[16px] border border-line bg-card' +
+                  'scroll-mt-[84px] rounded-[var(--radius-lg)] border border-line bg-card' +
                   (highlight === i ? ' ring-2 ring-accent' : '')
                 }
               >
@@ -394,7 +401,7 @@ export function AdhkarPage() {
       )}
 
       {tab === 'favorites' && (
-        <div className="rounded-[16px] border border-line bg-card p-3">
+        <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3">
           {favoriteRows.length === 0 ? (
             <p className="py-4 text-center text-[var(--text-sm)] text-muted">
               مفيش مفضلة لسه. دوس على أيقونة العلامة جنب أي ذكر.
