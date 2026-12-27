@@ -198,7 +198,7 @@ export function HabitsPage() {
           <table className="w-full table-fixed border-separate border-spacing-y-1">
             <thead>
               <tr>
-                <th className="w-[28%] text-start text-[var(--text-2xs)] font-medium text-muted max-[359px]:w-[27%]">
+                <th className="w-[30%] text-start text-[var(--text-2xs)] font-medium text-muted max-[359px]:w-[30%]">
                   العادة
                 </th>
                 {/*
@@ -233,7 +233,7 @@ export function HabitsPage() {
                       «الصلوات الخمس» onto two lines and made the first row taller than the rest */}
                   <Link
                     to="/"
-                    className="line-clamp-2 block break-words text-[11.5px] font-semibold leading-snug text-accent"
+                    className="block break-words text-[11.5px] font-semibold leading-snug text-accent"
                   >
                     {PRAYERS_HABIT_NAME}
                   </Link>
@@ -277,7 +277,7 @@ export function HabitsPage() {
                         }}
                         className="flex w-full min-w-0 flex-col items-start gap-0.5 text-start"
                       >
-                        <span className="line-clamp-2 w-full break-words text-[11.5px] font-semibold leading-snug">
+                        <span className="w-full break-words text-[11.5px] font-semibold leading-snug">
                           {habit.name}
                         </span>
                         {(habit.reminder || streak > 0) && (

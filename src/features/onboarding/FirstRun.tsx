@@ -285,7 +285,7 @@ export function FirstRun() {
               <ul className="mt-1.5 space-y-1">
                 {plan.map((habit) => (
                   <li key={habit.name} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[var(--text-sm)] text-muted">{habit.name}</span>
+                    <span className="min-w-0 flex-1 break-words text-start text-[var(--text-sm)] text-muted">{habit.name}</span>
                     {habit.reminder && (
                       <span className="num shrink-0 text-[var(--text-xs)] text-muted">
                         {reminderLabel(habit.reminder)}

@@ -119,7 +119,7 @@ export function GoldenDayPage() {
                 key={habit.id}
                 data-testid="day-square"
                 data-ticked={done ? 'yes' : 'no'}
-                className="flex w-[19%] min-w-[58px] flex-col items-center gap-1"
+                className="flex min-w-0 flex-1 flex-col items-center gap-1"
               >
                 <div
                   className={
@@ -129,14 +129,14 @@ export function GoldenDayPage() {
                 >
                   {done ? <span className="text-[var(--text-xs)]">✓</span> : null}
                 </div>
-                <span className="line-clamp-1 text-[9.5px] leading-tight text-muted">{habit.name}</span>
+                <span className="w-full break-words text-center text-[9.5px] leading-tight text-muted">{habit.name}</span>
               </div>
             );
           })}
           <div
             data-testid="day-square"
             data-ticked={prayersDone(prayerLog, today) ? 'yes' : 'no'}
-            className="flex w-[19%] min-w-[58px] flex-col items-center gap-1"
+            className="flex min-w-0 flex-1 flex-col items-center gap-1"
           >
             <div
               className={
@@ -146,7 +146,7 @@ export function GoldenDayPage() {
             >
               {prayersDone(prayerLog, today) ? <span className="text-[var(--text-xs)]">✓</span> : null}
             </div>
-            <span className="line-clamp-1 text-[9.5px] leading-tight text-muted">صلوات</span>
+            <span className="w-full text-center text-[9.5px] leading-tight text-muted">صلوات</span>
           </div>
         </div>
       </Card>
