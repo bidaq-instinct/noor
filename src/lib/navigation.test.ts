@@ -19,8 +19,8 @@ describe('navigation model', () => {
     expect(grouped).toContain('/settings');
   });
 
-  it('keeps الواحة reachable without advertising it', () => {
-    expect(grouped).not.toContain('/oasis');
+  it('gives الحديقة a door in المزيد', () => {
+    expect(grouped).toContain('/oasis');
     expect(HOME_ALL.map((item) => item.to)).toContain('/oasis');
   });
 

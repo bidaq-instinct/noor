@@ -22,7 +22,7 @@ export const HUBS: Record<string, { title: string; to: string[] }[]> = {
   quran: [{ title: 'القرآن', to: ['/mushaf/1', '/quran', '/khatma', '/hifz', '/bookmarks'] }],
   adhkar: [{ title: 'الأذكار', to: ['/adhkar', '/dua', '/tasbih', '/asmas', '/salih'] }],
   more: [
-    { title: 'متابعتي', to: ['/habits', '/golden', '/analysis', '/stats', '/tawba'] },
+    { title: 'متابعتي', to: ['/habits', '/golden', '/oasis', '/analysis', '/stats', '/tawba'] },
     { title: 'التطبيق', to: ['/settings', '/downloads'] },
   ],
 };
