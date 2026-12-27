@@ -46,7 +46,7 @@ describe('الحديقة', () => {
   it('starts empty, with no seeds and the mosque still a plot', () => {
     renderPage();
     expect(screen.getByText('الحديقة')).toBeTruthy();
-    expect(screen.getByTestId('seeds-balance').textContent).toBe('٠');
+    expect(screen.getByTestId('seeds-balance').textContent).toBe('٠ بذرة');
     expect(screen.getByText('مكان المسجد')).toBeTruthy();
     expect(screen.getByText(/لسه مفيش شجرة/)).toBeTruthy();
   });
@@ -54,8 +54,8 @@ describe('الحديقة', () => {
   it('shows the seeds the golden days have earned', () => {
     useSettings.setState({ prayerLog: goldenLog(2) });
     renderPage();
-    expect(screen.getByTestId('seeds-balance').textContent).toBe('٦');
-    expect(screen.getByText(/٢ يوم ذهبي/)).toBeTruthy();
+    expect(screen.getByTestId('seeds-balance').textContent).toBe('٦ بذور');
+    expect(screen.getByText(/يومان ذهبيان/)).toBeTruthy();
   });
 
   it('builds the next structure and takes its price in seeds', () => {
@@ -65,7 +65,7 @@ describe('الحديقة', () => {
     fireEvent.click(screen.getByTestId('confirm-build'));
     const garden = useSettings.getState().garden;
     expect(garden.built).toEqual(['path']);
-    expect(screen.getByTestId('seeds-balance').textContent).toBe('٠');
+    expect(screen.getByTestId('seeds-balance').textContent).toBe('٠ بذرة');
   });
 
   it('places a decoration only after the confirmation', () => {
@@ -75,7 +75,7 @@ describe('الحديقة', () => {
     expect(useSettings.getState().garden.decor).toHaveLength(0);
     fireEvent.click(screen.getByTestId('confirm-decor'));
     expect(useSettings.getState().garden.decor.map((p) => p.id)).toEqual(['roses']);
-    expect(screen.getByTestId('seeds-balance').textContent).toBe('٠');
+    expect(screen.getByTestId('seeds-balance').textContent).toBe('٠ بذرة');
   });
 });
 

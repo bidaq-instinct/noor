@@ -4,6 +4,7 @@ import { Card, SectionTitle } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Flame } from '../../components/ui/Flame';
 import { formatDayMonth, toArabicDigits } from '../../lib/format';
+import { arabicCount, goldenDaysCount as goldenDaysPhrase } from '../../lib/arabicCount';
 import { flameFor } from '../../lib/flame';
 import { todayKey, useSettings } from '../../app/store';
 import {
@@ -158,7 +159,7 @@ export function GoldenDayPage() {
             {streak > 0 ? goldenStreakLabel(streak) : 'لسه مفيش سلسلة — أول يوم ذهبي بيبدأ النهارده'}
           </p>
           <p className="text-[var(--text-2xs)] text-muted">
-            {toArabicDigits(monthGolden)} يوم ذهبي في {monthLabel(month)}
+            {goldenDaysPhrase(monthGolden)} في {monthLabel(month)}
           </p>
         </div>
       </Card>
@@ -243,7 +244,6 @@ export function GoldenDayPage() {
 function goldenStreakLabel(streak: number): string {
   if (streak === 1) return 'يوم ذهبي ورا بعض';
   if (streak === 2) return 'يومين ذهبيين ورا بعض';
-  const n = toArabicDigits(streak);
-  if (streak <= 10) return `${n} أيام ذهبية ورا بعض`;
-  return `${n} يوم ذهبي ورا بعض`;
+  // 3 to 10 take the plural, 11 and up the singular: one helper, one answer
+  return `${arabicCount(streak, { one: '', two: '', few: 'أيام ذهبية ورا بعض', many: 'يوم ذهبي ورا بعض' })}`;
 }

@@ -16,12 +16,14 @@ import {
   nextStructure,
   placedDecor,
   seedsBalance,
+  seedsEarned,
   seedsSpent,
   treeStage,
   treeStageName,
   type DecorKind,
 } from '../../lib/garden';
 import { PLANT_COLORS, oasisPlants } from '../../lib/oasis';
+import { goldenDaysCount as goldenDaysPhrase, seedsCount } from '../../lib/arabicCount';
 
 const WIDTH = 360;
 const HEIGHT = 300;
@@ -245,6 +247,7 @@ export function GardenPage() {
   );
   const balance = seedsBalance(goldenDays, garden);
   const spent = seedsSpent(garden);
+  const earned = seedsEarned(goldenDays);
   const tree = treeStage(goldenDays);
   const mosque = mosqueStage(goldenDays);
   const next = nextStructure(garden);
@@ -277,11 +280,11 @@ export function GardenPage() {
         <div className="flex items-start justify-between gap-2 px-4 pb-1 pt-3.5">
           <div className="min-w-0">
             <p className="text-[var(--text-sm)] font-semibold">
-              <span data-testid="seeds-balance">{toArabicDigits(balance)}</span> بذرة
+              <span data-testid="seeds-balance">{seedsCount(balance)}</span>
             </p>
             <p className="mt-0.5 text-[var(--text-2xs)] text-muted">
-              من {toArabicDigits(goldenDays)} يوم ذهبي
-              {spent > 0 ? ` · صرفت ${toArabicDigits(spent)}` : ''}
+              {goldenDaysPhrase(goldenDays)} · كسبت {seedsCount(earned)}
+              {spent > 0 ? ` · صرفت ${seedsCount(spent)}` : ''}
             </p>
           </div>
         </div>
@@ -304,8 +307,8 @@ export function GardenPage() {
               <stop offset="100%" stopColor="var(--garden-grass-2, #4f9a67)" />
             </linearGradient>
             <linearGradient id="garden-water" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#8fd3e8" />
-              <stop offset="100%" stopColor="#5fb4d6" />
+              <stop offset="0%" stopColor="var(--garden-water-1, #8fd3e8)" />
+              <stop offset="100%" stopColor="var(--garden-water-2, #5fb4d6)" />
             </linearGradient>
           </defs>
 
@@ -412,12 +415,12 @@ export function GardenPage() {
               اللي جاي: {next.name} — {next.note}
             </p>
             <p className="mt-1 text-[var(--text-2xs)] text-muted">
-              سعره {toArabicDigits(next.price)} بذور · معاك {toArabicDigits(balance)}
+              سعره {seedsCount(next.price)} · معاك {seedsCount(balance)}
             </p>
             {confirmBuild ? (
               <div className="mt-2 space-y-2">
                 <p className="text-[var(--text-xs)] font-semibold">
-                  هتبني {next.name} بـ{toArabicDigits(next.price)} بذور؟
+                  هتبني {next.name} بـ{seedsCount(next.price)}؟
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -452,7 +455,7 @@ export function GardenPage() {
                   (canBuild ? 'border-accent text-accent' : 'border-line text-muted opacity-60')
                 }
               >
-                {canBuild ? `ابنِ ${next.name}` : `محتاج ${toArabicDigits(next.price - balance)} بذرة كمان`}
+                {canBuild ? `ابنِ ${next.name}` : `محتاج ${seedsCount(next.price - balance)} كمان`}
               </button>
             )}
           </>
@@ -487,7 +490,7 @@ export function GardenPage() {
               >
                 <span className="text-[var(--text-xs)] font-semibold">{item.name}</span>
                 <span className="text-[var(--text-2xs)] whitespace-nowrap text-muted">
-                  {full ? 'خلصت' : `${toArabicDigits(item.price)} بذور`}
+                  {full ? 'خلصت' : seedsCount(item.price)}
                   {owned > 0 && !full ? ` · عندك ${toArabicDigits(owned)}` : ''}
                 </span>
               </button>
@@ -498,7 +501,7 @@ export function GardenPage() {
         {previewDecor && (
           <div className="mt-2 space-y-2 rounded-[var(--radius-md)] border border-accent/40 bg-accent-soft/40 p-2">
             <p className="text-[var(--text-xs)] font-semibold">
-              تحط {previewDecor.name} بـ{toArabicDigits(previewDecor.price)} بذور؟
+              تحط {previewDecor.name} بـ{seedsCount(previewDecor.price)}؟
             </p>
             <div className="flex gap-2">
               <button
@@ -529,8 +532,8 @@ export function GardenPage() {
       <Card>
         <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           الشجرة والمسجد بيكبروا من أيامك الذهبية، مش من البذور. كل يوم ذهبي بيكسبك{' '}
-          {toArabicDigits(SEEDS_PER_GOLDEN_DAY)} بذور، والبذور بتتبني بيها الحديقة بس. مفيش حاجة بتتشرى بفلوس،
-          وكل ده على جهازك.
+          {seedsCount(SEEDS_PER_GOLDEN_DAY)}، والبذور بتتبني بيها الحديقة بس. مفيش حاجة بتتشرى بفلوس، وكل ده
+          على جهازك.
         </p>
       </Card>
     </div>
