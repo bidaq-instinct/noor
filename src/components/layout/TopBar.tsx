@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
 import { useSettings } from '../../app/store';
 import { ProfileSwitcher } from '../../features/profiles/ProfileSwitcher';
-import { HOME_ALL } from '../../lib/navigation';
+import { BOTTOM_NAV, HOME_ALL } from '../../lib/navigation';
 
 const TITLES: Record<string, string> = {
   '/': 'مواقيت وأذكار ومصحف',
@@ -28,7 +28,7 @@ export function TopBar() {
    * route's own name from the navigation list, and an unknown route shows no
    * line at all instead of repeating the word نور.
    */
-  const navLabel = HOME_ALL.find((item) => item.to === pathname)?.label;
+  const navLabel = [...HOME_ALL, ...BOTTOM_NAV].find((item) => item.to === pathname)?.label;
   const subtitle =
     pathname.startsWith('/quran/') || pathname.startsWith('/mushaf/')
       ? 'المصحف'
@@ -36,16 +36,16 @@ export function TopBar() {
 
   return (
     <>
-    <header className="sticky top-0 z-20 rounded-b-[var(--radius-xl)] bg-gradient-to-b from-hero-from to-hero-to px-4 pb-3.5 pt-[calc(10px+env(safe-area-inset-top))] text-white shadow-[var(--shadow-2)]">
-      <div className="mx-auto flex w-full max-w-[600px] items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 rounded-b-[var(--radius-xl)] bg-gradient-to-b from-hero-from to-hero-to px-3 pb-3.5 min-[360px]:px-4 pt-[calc(10px+env(safe-area-inset-top))] text-white shadow-[var(--shadow-2)]">
+      <div className="mx-auto flex w-full max-w-[600px] items-center justify-between gap-2 min-[360px]:gap-3">
         <Link to="/" className="tap flex items-center gap-2.5 rounded-[var(--radius-md)]">
-          <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-white/15 text-[var(--text-base)] font-semibold">
+          <span className="grid h-9 w-9 place-items-center rounded-[var(--radius-md)] bg-white/15 text-[var(--text-base)] font-semibold">
             ن
           </span>
-          <span className="leading-tight">
+          <span className="min-w-0 leading-tight">
             <span className="block text-[var(--text-md)] font-bold tracking-tight">نور</span>
             {subtitle && (
-              <span className="block text-[var(--text-xs)] font-normal text-white/75">{subtitle}</span>
+              <span className="block whitespace-nowrap text-[var(--text-xs)] font-normal text-white/75">{subtitle}</span>
             )}
           </span>
         </Link>
@@ -55,7 +55,7 @@ export function TopBar() {
             type="button"
             onClick={() => setSwitcher(true)}
             aria-label={`أفراد البيت — الحالي: ${activeName}`}
-            className="tap flex h-11 max-w-[104px] items-center gap-1 rounded-full bg-white/12 px-3 text-[var(--text-sm)] font-semibold transition-colors active:bg-white/25"
+            className="tap flex h-11 max-w-[68px] items-center gap-1 rounded-full bg-white/12 px-2 min-[360px]:max-w-[104px] min-[360px]:px-3 text-[var(--text-sm)] font-semibold transition-colors active:bg-white/25"
           >
             <span className="truncate">{activeName}</span>
           </button>
