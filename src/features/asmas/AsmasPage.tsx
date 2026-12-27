@@ -52,7 +52,7 @@ export function AsmasPage() {
         <p>المصدر: {ASMA_SOURCE}. النص منقول زي ما هو، من غير تصرف.</p>
       </Card>
 
-      <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-card px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-line bg-card px-3.5 py-2.5">
         <span className="min-w-0">
           <span className="block text-[var(--text-sm)] font-semibold">إظهار الشرح</span>
           <span className="mt-0.5 block text-[var(--text-xs)] leading-relaxed text-muted">
@@ -66,7 +66,7 @@ export function AsmasPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="دوّر على اسم…"
-        className="min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[var(--text-sm)]"
+        className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-card px-3 text-[var(--text-sm)]"
       />
 
       <div className="grid grid-cols-3 gap-2">
@@ -76,7 +76,7 @@ export function AsmasPage() {
             type="button"
             onClick={() => setOpen(index)}
             aria-label={`الاسم ${toArabicDigits(index)}: ${name}`}
-            className="flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[14px] border border-line bg-card px-1.5 py-2 active:scale-[0.99]"
+            className="flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-line bg-card px-1.5 py-2 active:scale-[0.99]"
           >
             <span className="text-[var(--text-base)] leading-[1.9]">{name}</span>
             <span className="num text-[var(--text-2xs)] text-muted">{toArabicDigits(index)}</span>
