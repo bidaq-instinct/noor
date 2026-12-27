@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DATA_DEFAULTS, useSettings } from '../../app/store';
 import { TasbihPage } from './TasbihPage';
@@ -21,14 +21,31 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('السبحة', () => {
-  it('counts a tap on the circle', () => {
+  it('counts a tap on the circle at once, and writes the burst once', () => {
+    vi.useFakeTimers();
     renderPage();
     const circle = screen.getByLabelText('عدّ التسبيحة');
     fireEvent.click(circle);
-    expect(count()).toBe(1);
     fireEvent.click(circle);
     fireEvent.click(circle);
+    // the number on the circle moves under the finger
+    expect(screen.getByText('٣')).toBeTruthy();
+    // and storage is written once, at the end of the burst, not once per bead
+    expect(count()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
     expect(count()).toBe(3);
+    vi.useRealTimers();
+  });
+
+  it('writes the beads before the app goes away', () => {
+    renderPage();
+    const circle = screen.getByLabelText('عدّ التسبيحة');
+    fireEvent.click(circle);
+    fireEvent.click(circle);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(count()).toBe(2);
   });
 
   it('keeps the ring inside the tap target and out of the way of the finger', () => {

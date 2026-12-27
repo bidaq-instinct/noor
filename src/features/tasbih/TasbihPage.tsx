@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -28,24 +28,80 @@ export function TasbihPage() {
   const resetTasbih = useSettings((s) => s.resetTasbih);
   const setTasbihTarget = useSettings((s) => s.setTasbihTarget);
 
+  /*
+   * A tap shows up immediately but does not write to storage immediately: the
+   * whole settings object is serialised on every write, and a burst of beads
+   * rewrote it once per bead. Taps add up here and reach the store once, at the
+   * end of the burst — and at once if the page is hidden, closed or left, so
+   * the last bead before the app goes away is never lost.
+   */
+  const [pending, setPending] = useState(0);
+  const pendingRef = useRef(0);
+  const timerRef = useRef<number | undefined>(undefined);
+  const mountedRef = useRef(true);
+
+  const flush = useCallback(() => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+    const beads = pendingRef.current;
+    if (beads === 0) return;
+    pendingRef.current = 0;
+    if (mountedRef.current) setPending(0);
+    countTasbih(beads);
+  }, [countTasbih]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const onHide = () => flush();
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      mountedRef.current = false;
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVisibility);
+      flush();
+    };
+  }, [flush]);
+
   const nowDate = useNow(1000);
   const now = nowDate.getTime();
   const [session, setSession] = useState<SessionState>(EMPTY_SESSION);
   const today = todayKey();
   const goal = useMemo(() => goalFor(tasbih.history ?? {}, today, tasbih.target), [tasbih.history, today, tasbih.target]);
-  const goalProgress = Math.min(1, tasbih.count / Math.max(1, goal.goal));
+  const count = tasbih.count + pending;
+  const goalProgress = Math.min(1, count / Math.max(1, goal.goal));
   const sessionLeft = remainingMs(session, now);
   const sessionOver = sessionFinished(session, now);
-  const rounds = useMemo(() => Math.floor(tasbih.count / tasbih.target), [tasbih.count, tasbih.target]);
+  const rounds = useMemo(() => Math.floor(count / tasbih.target), [count, tasbih.target]);
   const progress = useMemo(
-    () => Math.min(1, (tasbih.count % tasbih.target) / tasbih.target || (tasbih.count > 0 ? 1 : 0)),
-    [tasbih.count, tasbih.target],
+    () => Math.min(1, (count % tasbih.target) / tasbih.target || (count > 0 ? 1 : 0)),
+    [count, tasbih.target],
   );
 
   const tap = () => {
-    countTasbih();
+    pendingRef.current += 1;
+    setPending(pendingRef.current);
+    if (timerRef.current !== undefined) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(flush, 350);
     if (session.startedAt) setSession((current) => countSessionBead(current));
-    if (navigator.vibrate && (tasbih.count + 1) % tasbih.target === 0) navigator.vibrate(30);
+    if (navigator.vibrate && (count + 1) % tasbih.target === 0) navigator.vibrate(30);
+  };
+
+  // Resetting is starting over: beads that had not been written yet belong to
+  // the count being thrown away, so they go with it.
+  const reset = () => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+    pendingRef.current = 0;
+    setPending(0);
+    resetTasbih();
   };
 
   const chooseSession = (minutes: SessionMinutes) => {
@@ -100,10 +156,10 @@ export function TasbihPage() {
               <span
                 className={
                   'num block font-bold leading-none text-accent ' +
-                  (tasbih.count === 0 ? 'text-[var(--text-xl)]' : 'text-[44px]')
+                  (count === 0 ? 'text-[var(--text-xl)]' : 'text-[44px]')
                 }
               >
-                {tasbih.count === 0 ? 'ابدأ' : toArabicDigits(tasbih.count)}
+                {count === 0 ? 'ابدأ' : toArabicDigits(count)}
               </span>
               <span className="num mt-1 block text-[var(--text-xs)] text-muted">
                 من {toArabicDigits(tasbih.target)}
@@ -120,7 +176,7 @@ export function TasbihPage() {
           <div className="flex items-center justify-between">
             <p className="text-[var(--text-xs)] font-semibold">هدف النهارده</p>
             <p className="num text-[var(--text-sm)] text-accent">
-              {toArabicDigits(tasbih.count)} / {toArabicDigits(goal.goal)}
+              {toArabicDigits(count)} / {toArabicDigits(goal.goal)}
             </p>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/60">
@@ -194,7 +250,7 @@ export function TasbihPage() {
 
         <button
           type="button"
-          onClick={resetTasbih}
+          onClick={reset}
           className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-4 text-[var(--text-sm)] text-muted active:bg-surface-2"
         >
           <Icon name="refresh" size={15} />
