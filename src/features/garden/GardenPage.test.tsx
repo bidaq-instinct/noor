@@ -56,7 +56,7 @@ afterEach(() => {
 describe('الحديقة', () => {
   it('starts empty, with no seeds and the mosque still a plot', () => {
     renderPage();
-    expect(screen.getByText('الحديقة')).toBeTruthy();
+    expect(screen.getByText('حديقتي')).toBeTruthy();
     expect(screen.getByTestId('seeds-balance').textContent).toBe('صفر بذرة');
     expect(screen.getByText('مكان المسجد')).toBeTruthy();
     expect(screen.getByText(/لسه مفيش شجرة/)).toBeTruthy();

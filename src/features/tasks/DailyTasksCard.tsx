@@ -59,7 +59,7 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
             to="/oasis"
             className="flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-md)] bg-accent text-[var(--text-sm)] font-semibold text-white active:opacity-95"
           >
-            روح للحديقة
+            روح لحديقتي
           </Link>
           <Link
             to="/golden"

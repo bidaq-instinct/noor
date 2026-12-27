@@ -274,7 +274,7 @@ export function GardenPage() {
 
   return (
     <div className="fade-up space-y-3">
-      <PageHeader to="/" title="الحديقة" subtitle="شجرة ومسجد بيكبروا مع كل يوم ذهبي" />
+      <PageHeader to="/" title="حديقتي" />
 
       <Card className="p-0">
         <div className="flex items-start justify-between gap-2 px-4 pb-1 pt-3.5">
