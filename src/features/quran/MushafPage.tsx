@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from '../../components/ui/Icon';
 import { parseArabicNumber, toArabicDigits, toLatinDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
@@ -24,7 +24,28 @@ import { useSurahAudio } from '../audio/useSurahAudio';
 import { AudioBar } from '../audio/AudioBar';
 import { displayAyahText } from '../../lib/quranText';
 import { QuranSearch } from './QuranSearch';
+import { spansFitAyah, useTajweed, type TajweedSpan } from '../../lib/tajweed';
 import { WordSheet } from './WordSheet';
+
+/** Colour the letters of one word from the remapped tajweed spans. */
+function paintTajweed(word: string, start: number, spans: TajweedSpan[]) {
+  const out: ReactNode[] = [];
+  let cursor = 0;
+  for (const [s, e, rule] of spans) {
+    const from = Math.max(s, start) - start;
+    const to = Math.min(e, start + word.length) - start;
+    if (to <= from || from < 0 || from >= word.length) continue;
+    if (from > cursor) out.push(word.slice(cursor, from));
+    out.push(
+      <span key={`${rule}-${from}`} className={`tj tj-${rule}`}>
+        {word.slice(from, to)}
+      </span>,
+    );
+    cursor = to;
+  }
+  if (cursor < word.length) out.push(word.slice(cursor));
+  return out.length ? out : word;
+}
 
 const LONG_PRESS_MS = 450;
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
@@ -40,6 +61,8 @@ export function MushafPage() {
   const setFontPx = useSettings((s) => s.setMushafFontPx);
   const lastPage = useSettings((s) => s.mushafPage);
   const setMushafPage = useSettings((s) => s.setMushafPage);
+  const tajweedOn = useSettings((s) => s.tajweed);
+  const setTajweed = useSettings((s) => s.setTajweed);
   // The mushaf lines are set one line per line and never wrap, so a font that is
   // too wide for the screen pushes the text outside the frame. Measure the widest
   // line against the frame and let the page scale down to fit it.
@@ -114,6 +137,27 @@ export function MushafPage() {
   const current = data ? pageData(data, page) : undefined;
   const pageSurahs = useMemo(() => (data ? surahsOnPage(data, page) : []), [data, page]);
   const textSurahs = useMemo(() => (data ? surahsWithTextOnPage(data, page) : []), [data, page]);
+  const tajweed = useTajweed(textSurahs, tajweedOn);
+  /** the colour guide names only the rules that actually occur on this page */
+  const legend = useMemo(() => {
+    const rules = tajweed.index?.rules;
+    if (!rules) return [] as [string, string][];
+    const seen = new Map<string, number>();
+    for (const surah of textSurahs) {
+      const map = tajweed.spans.get(surah);
+      if (!map) continue;
+      for (const list of Object.values(map)) {
+        for (const span of list) seen.set(span[2], (seen.get(span[2]) ?? 0) + 1);
+      }
+    }
+    return [...seen.entries()]
+      .filter(([rule]) => Boolean(rules[rule]))
+      .sort((a, b) => b[1] - a[1])
+      .map(([rule]) => [rule, rules[rule]] as [string, string]);
+  }, [tajweed, textSurahs]);
+  // a page cuts an ayah into fragments, one per line; remember where each fragment
+  // starts inside the whole ayah so a tajweed span can be painted on the right letters
+  const fragCursor = new Map<string, number>();
   const pageAyahs = useMemo(() => (data ? ayahsOnPage(data, page) : []), [data, page]);
 
   /**
@@ -210,17 +254,38 @@ export function MushafPage() {
           const [surah, ayah, text, ends] = part;
           // keep standalone marks (waqf signs, sajdah marks) attached to their word,
           // otherwise each mark becomes its own flex item and the line's gaps go uneven
-          const tokens = text.split(' ').filter(Boolean);
-          const words: string[] = [];
+          const tokens = text.split(' ');
+          const words: { text: string; at: number }[] = [];
+          let pos = 0;
           for (const token of tokens) {
+            if (!token) {
+              pos += 1;
+              continue;
+            }
             const hasLetter = /[\u0621-\u064A\u0671\u0670]/.test(token);
-            if (!hasLetter && words.length) words[words.length - 1] += ' ' + token;
-            else words.push(token);
+            if (!hasLetter && words.length) words[words.length - 1].text += ' ' + token;
+            else words.push({ text: token, at: pos });
+            pos += token.length + 1;
           }
+          const ayahKey = `${surah}:${ayah}`;
+          const full = quran.surahs[surah - 1]?.ayahs[ayah - 1] ?? text;
+          let fragStart = fragCursor.get(ayahKey);
+          if (fragStart === undefined) {
+            // the first fragment of a surah's first ayah sits after the basmala
+            fragStart = full.startsWith(text) ? 0 : Math.max(0, full.indexOf(text));
+          }
+          fragCursor.set(ayahKey, fragStart + text.length + 1);
+          // an ayah the data has not settled, or whose spans do not fit our text,
+          // is drawn plain rather than coloured in the wrong place
+          const settled = tajweed.index?.plain.has(ayahKey)
+            ? undefined
+            : tajweed.spans.get(surah)?.[String(ayah)];
+          const spans = spansFitAyah(settled, full.length) ?? undefined;
           const isPlaying = audioSurah === surah && audio.ayah === ayah;
           const hiddenValue = hifz.hidden[`${surah}:${ayah}`];
           const wholeHidden = hiddenValue === true;
-          return words.map((word, i) => {
+          return words.map((w, i) => {
+            const word = w.text;
             const hidden = wholeHidden || (Array.isArray(hiddenValue) && hiddenValue.includes(i));
             return (
               <span
@@ -245,7 +310,7 @@ export function MushafPage() {
                   setWordSheet({ surah, ayah, index: i, word });
                 }}
               >
-                {word}
+                {spans ? paintTajweed(word, fragStart + w.at, spans) : word}
                 {i === words.length - 1 && ends === 1 && (
                   <span
                     className="ayah-badge"
@@ -280,14 +345,35 @@ export function MushafPage() {
         <div className="min-w-0 text-center">
           <h1 className="text-[var(--text-base)] font-bold">
             صفحة {toArabicDigits(page)}
-            <span className="text-[var(--text-xs)] font-normal text-muted"> · الجزء {toArabicDigits(current.juz)}</span>
+            <span className="hidden text-[var(--text-xs)] font-normal text-muted min-[360px]:inline">
+              {' '}· الجزء {toArabicDigits(current.juz)}
+            </span>
           </h1>
-          <p className="truncate text-[var(--text-xs)] text-muted">
+          <p className="hidden truncate text-[var(--text-xs)] text-muted min-[360px]:block">
             {textSurahs.length ? textSurahs.map((s) => `سورة ${surahName(s)}`).join(' · ') : 'المصحف الشريف'}
             {current.sajdah ? ' · بها سجدة' : ''}
           </p>
         </div>
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTajweed(!tajweedOn)}
+            disabled={tajweed.status === 'unavailable'}
+            aria-label="التجويد"
+            aria-pressed={tajweedOn}
+            className={
+              'flex h-11 items-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)] font-semibold ' +
+              (tajweedOn ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-bg text-muted') +
+              (tajweed.status === 'unavailable' ? ' opacity-40' : '')
+            }
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{ background: tajweedOn ? 'var(--tj-madd_2)' : 'var(--line-strong)' }}
+            />
+            <span className="hidden min-[360px]:inline">تجويد</span>
+          </button>
           <button
             type="button"
             onClick={() => setSearching(true)}
@@ -333,6 +419,35 @@ export function MushafPage() {
           {hifz.hideMode ? 'وضع الحفظ ✓' : 'وضع الحفظ'}
         </button>
       </div>
+
+      {tajweedOn && (
+        <div className="flex items-center gap-1.5 overflow-x-auto" aria-label="دليل ألوان التجويد">
+          {legend.length > 0 ? (
+            <>
+              <span className="shrink-0 text-[var(--text-xs)] text-muted">الألوان</span>
+              {legend.map(([rule, name]) => (
+                <span
+                  key={rule}
+                  className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-card px-2 py-1 text-[var(--text-xs)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: `var(--tj-${rule})` }}
+                  />
+                  {name}
+                </span>
+              ))}
+            </>
+          ) : (
+            <span className="text-[var(--text-xs)] text-muted">
+              {tajweed.status === 'unavailable'
+                ? 'ألوان التجويد مش متاحة على النص الحالي، والصفحة بتتعرض عادي.'
+                : 'بنحمّل ألوان التجويد…'}
+            </span>
+          )}
+        </div>
+      )}
 
       <div
         className={'mushaf-sheet' + (hifz.hideMode ? ' mushaf-sheet--hide' : '')}

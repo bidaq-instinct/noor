@@ -106,6 +106,9 @@ interface SettingsState {
   city: City;
   fontPx: number;
   mushafFontPx: number;
+  /** colour the letters by tajweed rule; on by default */
+  tajweed: boolean;
+  setTajweed: (on: boolean) => void;
   method: string;
   madhab: 'shafi' | 'hanafi';
   hijriOffset: number;
@@ -213,6 +216,7 @@ export const DATA_DEFAULTS = {
   city: DEFAULT_CITY,
   fontPx: 26,
   mushafFontPx: 21,
+  tajweed: true,
   method: 'egyptian',
   madhab: 'shafi' as 'shafi' | 'hanafi',
   hijriOffset: 0,
@@ -371,6 +375,7 @@ export const useSettings = create<SettingsState>()(
       setCity: (city) => set({ city }),
       setFontPx: (fontPx) => set({ fontPx }),
       setMushafFontPx: (mushafFontPx) => set({ mushafFontPx }),
+      setTajweed: (tajweed) => set({ tajweed }),
       setMethod: (method) => set({ method }),
       setMadhab: (madhab) => set({ madhab }),
       setHijriOffset: (hijriOffset) => set({ hijriOffset }),
