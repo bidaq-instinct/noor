@@ -6,6 +6,7 @@ import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
 import { ayahFromHash } from '../../lib/links';
 import { useQuran } from './useQuran';
+import { basmalaText } from '../../lib/quranText';
 import { TafsirSheet } from '../tafsir/TafsirSheet';
 import { AyahMenu } from './AyahMenu';
 import { useShareImage } from '../share/ShareImage';
@@ -138,7 +139,7 @@ export function SurahPage() {
       </div>
 
       {current.n !== 1 && current.n !== 9 && (
-        <p className="py-1 text-center text-[var(--text-md)] text-muted">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p className="py-1 text-center text-[var(--text-md)] text-muted">{basmalaText(data)}</p>
       )}
 
       <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">

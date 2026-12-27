@@ -23,7 +23,7 @@ import { TafsirSheet } from '../tafsir/TafsirSheet';
 import { useShareImage } from '../share/ShareImage';
 import { useSurahAudio } from '../audio/useSurahAudio';
 import { AudioBar } from '../audio/AudioBar';
-import { displayAyahText } from '../../lib/quranText';
+import { basmalaText, displayAyahText } from '../../lib/quranText';
 import { QuranSearch } from './QuranSearch';
 import { spansFitAyah, useTajweed, type TajweedSpan } from '../../lib/tajweed';
 import { WordSheet } from './WordSheet';
@@ -50,7 +50,6 @@ function paintTajweed(word: string, start: number, spans: TajweedSpan[]) {
 
 const LONG_PRESS_MS = 450;
 const LEGEND_MAX = 6;
-const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
 export function MushafPage() {
   const params = useParams();
@@ -250,7 +249,7 @@ export function MushafPage() {
     if (line[0] === 'b') {
       return (
         <div key={index} className="mline mline--center mushaf-basmala">
-          <span className="mword">{BASMALA}</span>
+          <span className="mword">{basmalaText(quran)}</span>
         </div>
       );
     }
