@@ -161,7 +161,9 @@ export function MushafPage() {
     return [...counts.entries()]
       .filter(([rule]) => Boolean(rules[rule]))
       .sort((a, b) => b[1] - a[1])
-      .map(([rule]) => [rule, rules[rule]] as [string, string]);
+      // the rule names come from the tajweed data, and some of them carry a
+      // count («مدّ عارض للسكون (٢ أو ٤ أو ٦)»): the guide is UI, so the digits are Latin
+      .map(([rule]) => [rule, toLatinDigits(rules[rule])] as [string, string]);
   }, [tajweed, pageAyahs]);
   const legendShown = pageRules.length > LEGEND_MAX ? pageRules.slice(0, LEGEND_MAX - 1) : pageRules;
   const legendHidden = pageRules.length - legendShown.length;
@@ -544,7 +546,7 @@ export function MushafPage() {
             const latin = toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 3);
             setJump(latin ? toArabicDigits(latin) : '');
           }}
-          placeholder={`روح لصفحة (١–${toArabicDigits(TOTAL_PAGES)})`}
+          placeholder={`روح لصفحة (1–${toArabicDigits(TOTAL_PAGES)})`}
           className="num min-h-[44px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
         />
         <button type="submit" className="min-h-[44px] rounded-[var(--radius-md)] bg-accent px-4 py-2 text-[var(--text-sm)] text-white">

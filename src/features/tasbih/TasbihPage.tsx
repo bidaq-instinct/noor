@@ -262,7 +262,7 @@ export function TasbihPage() {
         <SectionTitle>بعد الصلاة</SectionTitle>
         <Card className="text-[var(--text-sm)] leading-relaxed text-muted">
           <p className="mb-1 font-semibold text-ink">أذكار بعد الصلاة</p>
-          <p>سبحان الله (٣٣) · الحمد لله (٣٣) · الله أكبر (٣٣) — اجمعهم في دورة واحدة باختيار ٩٩.</p>
+          <p>سبحان الله (33) · الحمد لله (33) · الله أكبر (33) — اجمعهم في دورة واحدة باختيار 99.</p>
         </Card>
       </div>
     </div>

@@ -70,7 +70,7 @@ export function AnalysisPage() {
           <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(xp.progress * 100)}%` }} />
         </div>
         <p className="mt-1 text-[var(--text-2xs)] text-muted">
-          ١٠ لكل عادة · ٥ لكل صلاة · ٢٥ لكل يوم ذهبي
+          10 لكل عادة · 5 لكل صلاة · 25 لكل يوم ذهبي
         </p>
       </Card>
 
@@ -151,8 +151,8 @@ export function AnalysisPage() {
             <thead>
               <tr className="text-[var(--text-2xs)] text-muted">
                 <th className="text-start font-medium">العادة</th>
-                <th className="font-medium">٧ أيام</th>
-                <th className="font-medium">نسبة ٣٠ يوم</th>
+                <th className="font-medium">7 أيام</th>
+                <th className="font-medium">نسبة 30 يوم</th>
                 <th className="font-medium">السلسلة</th>
                 <th className="font-medium">أطول</th>
               </tr>
@@ -211,8 +211,8 @@ export function AnalysisPage() {
         </div>
         <p className="mt-2 text-[var(--text-2xs)] text-muted">
           {bestWeekday.goldenDays > 0
-            ? `أكتر أيام ذهبية عندك يوم ${WEEKDAY[bestWeekday.index]} — ${toArabicDigits(bestWeekday.goldenDays)} يوم في آخر ٦٠ يوم`
-            : 'لسه مفيش أيام ذهبية في آخر ٦٠ يوم'}
+            ? `أكتر أيام ذهبية عندك يوم ${WEEKDAY[bestWeekday.index]} — ${toArabicDigits(bestWeekday.goldenDays)} يوم في آخر 60 يوم`
+            : 'لسه مفيش أيام ذهبية في آخر 60 يوم'}
         </p>
       </Card>
 
