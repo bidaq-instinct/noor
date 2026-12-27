@@ -55,7 +55,7 @@ describe('which weekdays a habit is due on', () => {
   });
 
   it('a habit that starts later is not due before it starts', () => {
-    const a = habit('a', { startsOn: '2026-12-26' });
+    const a = habit('a', { startsOn: '2026-12-26', startsSince: '2026-12-20' });
     expect(dueOn(a, '2026-12-25')).toBe(false);
     expect(dueOn(a, '2026-12-26')).toBe(true);
   });

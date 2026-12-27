@@ -227,6 +227,13 @@ export function HabitsPage() {
                       >
                         {toArabicDigits(Number(day.slice(8, 10)))}
                       </span>
+                      {/* the Hijri day sits under the Gregorian one, small: the column
+                          is about 27px wide on a 320 screen and nothing else fits */}
+                      <span className="block text-[8.5px] leading-tight text-muted/80">
+                        {toArabicDigits(
+                          hijriNumbers(new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)), 12)).day,
+                        )}
+                      </span>
                     </th>
                   );
                 })}

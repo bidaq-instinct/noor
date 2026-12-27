@@ -70,7 +70,9 @@ describe('the golden days of a month that has already been lived', () => {
   });
 
   it('does not change when a habit is given a start day after the month', () => {
-    const planned = LEGACY_HABITS.map((h) => (h.id === 'sport' ? { ...h, startsOn: '2026-12-01' } : h));
+    const planned = LEGACY_HABITS.map((h) =>
+      h.id === 'sport' ? { ...h, startsOn: '2026-12-01', startsSince: '2026-12-01' } : h,
+    );
     expect(judge(planned)).toEqual(BEFORE);
   });
 

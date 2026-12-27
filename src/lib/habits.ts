@@ -45,6 +45,11 @@ export interface Habit {
    * which is how every habit made before this existed already behaved.
    */
   startsOn?: string;
+  /**
+   * The day the start day was chosen. The start only governs days from here on,
+   * so choosing a start can never reach back into a day already lived.
+   */
+  startsSince?: string;
 }
 
 export const EMPTY_HABITS: Habit[] = [];
@@ -84,6 +89,7 @@ export function normaliseHabits(value: unknown): Habit[] {
       ...(normaliseDays(raw.days) ? { days: normaliseDays(raw.days) } : {}),
       ...(typeof raw.daysSince === 'string' && DAY_RE.test(raw.daysSince) ? { daysSince: raw.daysSince } : {}),
       ...(typeof raw.startsOn === 'string' && DAY_RE.test(raw.startsOn) ? { startsOn: raw.startsOn } : {}),
+      ...(typeof raw.startsSince === 'string' && DAY_RE.test(raw.startsSince) ? { startsSince: raw.startsSince } : {}),
     });
   }
   return out.sort((a, b) => a.order - b.order);
@@ -141,7 +147,8 @@ export function weekdayIndex(day: string): number {
  *    habit was daily, so its history is never re-judged.
  */
 export function dueOn(habit: Habit, day: string): boolean {
-  if (habit.startsOn && day < habit.startsOn) return false;
+  // a start day only governs the days from the moment it was chosen onward
+  if (habit.startsOn && habit.startsSince && day >= habit.startsSince && day < habit.startsOn) return false;
   if (!habit.days || habit.days.length === 0) return true;
   if (habit.daysSince && day < habit.daysSince) return true;
   return habit.days.includes(weekdayIndex(day));

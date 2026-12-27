@@ -437,7 +437,7 @@ export const useSettings = create<SettingsState>()(
                 order,
                 createdAt: todayKey(),
                 ...(days ? { days } : {}),
-                ...(startsOn ? { startsOn } : {}),
+                ...(startsOn ? { startsOn, startsSince: todayKey() } : {}),
               },
             ],
           };
@@ -466,7 +466,7 @@ export const useSettings = create<SettingsState>()(
         set((state) => {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return {};
           return {
-            habits: state.habits.map((h) => (h.id === id ? { ...h, startsOn: day } : h)),
+            habits: state.habits.map((h) => (h.id === id ? { ...h, startsOn: day, startsSince: todayKey() } : h)),
           };
         }),
       /**
