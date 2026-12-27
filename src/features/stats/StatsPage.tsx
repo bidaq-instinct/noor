@@ -43,7 +43,7 @@ export function StatsPage() {
   const beads = tasbihStats(tasbih, today);
 
   const stat = (label: string, value: string, hint?: string) => (
-    <div className="rounded-[14px] border border-line bg-bg px-3 py-2.5">
+    <div className="rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5">
       <p className="text-[var(--text-xs)] text-muted">{label}</p>
       <p className="num text-[var(--text-md)] font-semibold">{value}</p>
       {hint && <p className="text-[var(--text-2xs)] text-muted">{hint}</p>}
@@ -66,7 +66,7 @@ export function StatsPage() {
           {stat('أيام كاملة', toArabicDigits(week.completeDays), 'خلال آخر ٧ أيام')}
           {stat('مدة المتابعة', `${toArabicDigits(span)} يوم`, 'من أول يوم سجّلت فيه')}
         </div>
-        <ul className="divide-y divide-line rounded-[12px] border border-line">
+        <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
           {days.map((day) => (
             <li key={day.day} className="flex items-center justify-between px-3 py-2 text-[var(--text-sm)]">
               <span className="num text-muted">{formatDayMonth(day.day)}</span>
