@@ -93,7 +93,7 @@ describe('the reminder a day gets', () => {
     const reminder = fastingReminder(white, { ...DEFAULT_FASTING, whiteDays: true });
     expect(reminder?.kind).toBe('white');
     expect(reminder?.title).toBe('الأيام البيض');
-    expect(reminder?.body).toContain('١٣');
+    expect(reminder?.body).toContain('13');
   });
 
   it('is Monday or Thursday only when that switch is on', () => {

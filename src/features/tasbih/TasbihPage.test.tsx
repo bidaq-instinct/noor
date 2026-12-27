@@ -29,7 +29,7 @@ describe('السبحة', () => {
     fireEvent.click(circle);
     fireEvent.click(circle);
     // the number on the circle moves under the finger
-    expect(screen.getByText('٣')).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
     // and storage is written once, at the end of the burst, not once per bead
     expect(count()).toBe(0);
     act(() => {
@@ -64,7 +64,7 @@ describe('السبحة', () => {
   it('shows the new count on the circle', () => {
     renderPage();
     fireEvent.click(screen.getByLabelText('عدّ التسبيحة'));
-    expect(screen.getByText('١')).toBeTruthy();
+    expect(screen.getByText('1')).toBeTruthy();
   });
 
   it('resets back to zero', () => {

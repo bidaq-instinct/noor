@@ -11,7 +11,7 @@ import { addDaysToKey } from '../../lib/dayKey';
  *
  * The ring, the sentence under it and the squares are three ways of saying the
  * same thing, and they used to disagree: the ring counted the prayers row in
- * its total but not in its done, so it said ٢ من ٤ over three ticked squares.
+ * its total but not in its done, so it said 2 من 4 over three ticked squares.
  * These tests read the rendered page, not the functions behind it, because that
  * is where a reader would see the contradiction.
  */
@@ -51,8 +51,8 @@ describe('اليوم الذهبي says one thing about one day', () => {
     renderPage();
 
     // two habits done plus the five prayers: three of four
-    expect(screen.getByText(`٣ من ٤`)).toBeTruthy();
-    expect(screen.getByText(`تمّ ٣ من ٤ — فاضل ١`)).toBeTruthy();
+    expect(screen.getByText(`3 من 4`)).toBeTruthy();
+    expect(screen.getByText(`تمّ 3 من 4 — فاضل 1`)).toBeTruthy();
     expect(squares()).toHaveLength(4);
     expect(ticked()).toBe(3);
   });
@@ -67,7 +67,7 @@ describe('اليوم الذهبي says one thing about one day', () => {
     renderPage();
 
     // صدقة is not due, so the day is two of three: one habit plus the prayers
-    expect(screen.getByText(`٢ من ٣`)).toBeTruthy();
+    expect(screen.getByText(`2 من 3`)).toBeTruthy();
     expect(squares()).toHaveLength(3);
     expect(ticked()).toBe(2);
   });
@@ -80,7 +80,7 @@ describe('اليوم الذهبي says one thing about one day', () => {
     });
     renderPage();
 
-    expect(screen.getByText(`٤ من ٤`)).toBeTruthy();
+    expect(screen.getByText(`4 من 4`)).toBeTruthy();
     expect(screen.getByText('كل حاجة تمّت — النهارده ذهبي')).toBeTruthy();
     expect(squares()).toHaveLength(4);
     expect(ticked()).toBe(4);

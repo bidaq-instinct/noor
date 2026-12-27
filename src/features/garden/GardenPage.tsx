@@ -23,7 +23,7 @@ import {
   type DecorKind,
 } from '../../lib/garden';
 import { PLANT_COLORS, oasisPlants } from '../../lib/oasis';
-import { arabicWords, goldenDaysWords, seedsWords } from '../../lib/arabicCount';
+import { arabicWords, goldenDaysCount as goldenDaysPhrase, seedsCount, seedsWords } from '../../lib/arabicCount';
 
 const WIDTH = 360;
 const HEIGHT = 300;
@@ -282,13 +282,13 @@ export function GardenPage() {
             <p className="text-[var(--text-sm)] font-semibold">
               <span data-testid="seeds-balance">{seedsWords(balance)}</span>
             </p>
-            {/* Three deliberate lines, every count in words and never a word on a
-                line of its own. ٥ in Arabic-Indic is a ring that fills in at this
-                size and reads as ٠, so nothing on this card is left to a glyph. */}
+            {/* Three deliberate lines, one idea each, never a word on a line of
+                its own. The digits are Latin now, so they are safe to read; the
+                word still agrees with the number (٣ بذور، ١٥ بذرة). */}
             <p className="mt-0.5 text-[var(--text-2xs)] leading-relaxed text-muted">
-              <span className="block">{goldenDays === 0 ? 'مفيش أيام ذهبية لسه' : goldenDaysWords(goldenDays)}</span>
-              <span className="block">كسبت {seedsWords(earned)}</span>
-              {spent > 0 && <span className="block">صرفت {seedsWords(spent)}</span>}
+              <span className="block">{goldenDays === 0 ? 'مفيش أيام ذهبية لسه' : goldenDaysPhrase(goldenDays)}</span>
+              <span className="block">كسبت {seedsCount(earned)}</span>
+              {spent > 0 && <span className="block">صرفت {seedsCount(spent)}</span>}
             </p>
           </div>
         </div>
@@ -419,12 +419,12 @@ export function GardenPage() {
               اللي جاي: {next.name} — {next.note}
             </p>
             <p className="mt-1 text-[var(--text-2xs)] text-muted">
-              سعره {seedsWords(next.price)} · معاك {seedsWords(balance)}
+              سعره {seedsCount(next.price)} · معاك {seedsWords(balance)}
             </p>
             {confirmBuild ? (
               <div className="mt-2 space-y-2">
                 <p className="text-[var(--text-xs)] font-semibold">
-                  هتبني {next.name} بـ{seedsWords(next.price)}؟
+                  هتبني {next.name} بـ{seedsCount(next.price)}؟
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -459,7 +459,7 @@ export function GardenPage() {
                   (canBuild ? 'border-accent text-accent' : 'border-line text-muted opacity-60')
                 }
               >
-                {canBuild ? `ابنِ ${next.name}` : `محتاج ${seedsWords(next.price - balance)} كمان`}
+                {canBuild ? `ابنِ ${next.name}` : `محتاج ${seedsCount(next.price - balance)} كمان`}
               </button>
             )}
           </>
@@ -494,7 +494,7 @@ export function GardenPage() {
               >
                 <span className="text-[var(--text-xs)] font-semibold">{item.name}</span>
                 <span className="text-[var(--text-2xs)] whitespace-nowrap text-muted">
-                  {full ? 'خلصت' : seedsWords(item.price)}
+                  {full ? 'خلصت' : seedsCount(item.price)}
                   {owned > 0 && !full ? ` · عندك ${arabicWords(owned)}` : ''}
                 </span>
               </button>
@@ -505,7 +505,7 @@ export function GardenPage() {
         {previewDecor && (
           <div className="mt-2 space-y-2 rounded-[var(--radius-md)] border border-accent/40 bg-accent-soft/40 p-2">
             <p className="text-[var(--text-xs)] font-semibold">
-              تحط {previewDecor.name} بـ{seedsWords(previewDecor.price)}؟
+              تحط {previewDecor.name} بـ{seedsCount(previewDecor.price)}؟
             </p>
             <div className="flex gap-2">
               <button
@@ -536,7 +536,7 @@ export function GardenPage() {
       <Card>
         <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           الشجرة والمسجد بيكبروا من أيامك الذهبية، مش من البذور. كل يوم ذهبي بيكسبك{' '}
-          {seedsWords(SEEDS_PER_GOLDEN_DAY)}، والبذور بتتبني بيها الحديقة بس. مفيش حاجة بتتشرى بفلوس، وكل ده
+          {seedsCount(SEEDS_PER_GOLDEN_DAY)}، والبذور بتتبني بيها الحديقة بس. مفيش حاجة بتتشرى بفلوس، وكل ده
           على جهازك.
         </p>
       </Card>

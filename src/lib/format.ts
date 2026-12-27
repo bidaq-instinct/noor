@@ -1,7 +1,15 @@
-const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-
+/**
+ * The one place that decides how a number is written on screen.
+ *
+ * It used to convert to Arabic-Indic (٠-٩). He asked for 1 2 3 4 5 6 7 8 9
+ * instead, because ٥ in Arabic-Indic is a ring that fills in at phone size and
+ * reads as ٠ — the wrong time, the wrong count, the wrong page. The function
+ * keeps its name and signature so every call site follows this decision, and
+ * there is no hidden exception anywhere: nothing in the app writes ٠-٩ now.
+ * Reading Arabic-Indic input still works, through toLatinDigits below.
+ */
 export function toArabicDigits(value: number | string): string {
-  return String(value).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
+  return String(value);
 }
 
 const LATIN_DIGIT: Record<string, string> = {
@@ -22,7 +30,7 @@ export function parseArabicNumber(input: string): number | null {
   return Number.isSafeInteger(value) ? value : null;
 }
 
-const clock = new Intl.DateTimeFormat('ar-EG', {
+const clock = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
@@ -54,7 +62,7 @@ export function formatDayMonth(dayKey: string): string {
 export function formatClock(date: Date): string {
   const parts = clock.formatToParts(date);
   const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  const time = `${pick('hour')}:${pick('minute')}`;
+  const time = toLatinDigits(`${pick('hour')}:${pick('minute')}`);
   const meridiem = pick('dayPeriod');
   return meridiem ? `${lri(time)} ${meridiem}` : lri(time);
 }

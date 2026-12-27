@@ -17,11 +17,11 @@ describe('Countdown', () => {
   it('counts seconds on its own tick', () => {
     const to = new Date('2026-12-26T20:01:05+02:00');
     render(<Countdown to={to} />);
-    expect(screen.getByText('١ د ٥ ث')).toBeTruthy();
+    expect(screen.getByText('1 د 5 ث')).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(3000);
     });
-    expect(screen.getByText('١ د ٢ ث')).toBeTruthy();
+    expect(screen.getByText('1 د 2 ث')).toBeTruthy();
   });
 
   it('tells the page when the time is up, once', () => {
@@ -32,6 +32,6 @@ describe('Countdown', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(onDone).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('٠ ث')).toBeTruthy();
+    expect(screen.getByText('0 ث')).toBeTruthy();
   });
 });

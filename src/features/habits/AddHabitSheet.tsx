@@ -33,7 +33,7 @@ const repeatOf = (habit?: Habit): Repeat => {
 const startLabel = (day: string, today: string): string => {
   const [y, m, d] = day.split('-').map(Number);
   const date = new Date(y, m - 1, d, 12);
-  const gregorian = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(date);
+  const gregorian = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(date);
   const hijri = hijriDate(date).text;
   return `${day === today ? 'النهارده — ' : ''}${gregorian} · ${hijri}`;
 };

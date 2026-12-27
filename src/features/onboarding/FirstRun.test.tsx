@@ -38,7 +38,7 @@ describe('first run', () => {
   it('opens on the city step, not a welcome carousel', () => {
     render(<FirstRun />);
     expect(screen.getByRole('heading', { name: 'مدينتك' })).toBeTruthy();
-    expect(screen.getByText(/خطوة ١ من ٤/)).toBeTruthy();
+    expect(screen.getByText(/خطوة 1 من 4/)).toBeTruthy();
   });
 
   it('does not move on from the city step until the reader confirms a city', () => {

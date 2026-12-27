@@ -105,7 +105,7 @@ export function KhatmaPage() {
   const currentStreak = streak(khatma.log, today);
   const finish = finishBy(khatma);
   const finishDate = new Date(`${finish}T12:00:00`);
-  const finishLabel = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(
+  const finishLabel = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(
     finishDate,
   );
   const from = portion.pages[0];

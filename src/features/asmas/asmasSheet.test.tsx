@@ -23,7 +23,7 @@ const open = (name: string | RegExp) => {
 
 describe('the asma sheet and its explanation', () => {
   it('shows the explanation by default, without a source line under it', () => {
-    open(/الاسم ١:/);
+    open(/الاسم 1:/);
     const meaning = ASMA_MEANINGS[1];
     const dialog = within(screen.getByRole('dialog'));
     expect(dialog.getByText(meaning.text)).toBeTruthy();
@@ -34,7 +34,7 @@ describe('the asma sheet and its explanation', () => {
 
   it('says the explanation is off, and where to turn it on, when the switch is off', () => {
     useSettings.setState({ asmaMeaning: false });
-    open(/الاسم ٢:/);
+    open(/الاسم 2:/);
     const dialog = within(screen.getByRole('dialog'));
     expect(dialog.getByText(/الشرح مقفول دلوقتي/)).toBeTruthy();
     expect(dialog.getByText(/إظهار الشرح/)).toBeTruthy();

@@ -11,25 +11,25 @@ import {
 
 describe('arabicCount', () => {
   it('gives each range its own form', () => {
-    expect(seedsCount(0)).toBe('٠ بذرة');
+    expect(seedsCount(0)).toBe('0 بذرة');
     expect(seedsCount(1)).toBe('بذرة واحدة');
     expect(seedsCount(2)).toBe('بذرتان');
-    expect(seedsCount(3)).toBe('٣ بذور');
-    expect(seedsCount(10)).toBe('١٠ بذور');
-    expect(seedsCount(11)).toBe('١١ بذرة');
-    expect(seedsCount(100)).toBe('١٠٠ بذرة');
-    expect(seedsCount(103)).toBe('١٠٣ بذور');
+    expect(seedsCount(3)).toBe('3 بذور');
+    expect(seedsCount(10)).toBe('10 بذور');
+    expect(seedsCount(11)).toBe('11 بذرة');
+    expect(seedsCount(100)).toBe('100 بذرة');
+    expect(seedsCount(103)).toBe('103 بذور');
   });
 
   it('reads golden days the same way', () => {
     expect(goldenDaysCount(1)).toBe('يوم ذهبي واحد');
     expect(goldenDaysCount(2)).toBe('يومان ذهبيان');
-    expect(goldenDaysCount(5)).toBe('٥ أيام ذهبية');
-    expect(goldenDaysCount(50)).toBe('٥٠ يوم ذهبي');
+    expect(goldenDaysCount(5)).toBe('5 أيام ذهبية');
+    expect(goldenDaysCount(50)).toBe('50 يوم ذهبي');
   });
 
   it('takes the forms it is given', () => {
-    expect(arabicCount(7, { one: 'a', two: 'b', few: 'c', many: 'd' })).toBe('٧ c');
+    expect(arabicCount(7, { one: 'a', two: 'b', few: 'c', many: 'd' })).toBe('7 c');
   });
 });
 
@@ -65,7 +65,7 @@ describe('arabicWords', () => {
   });
 
   it('can hand the digits and the word back separately', () => {
-    expect(arabicCountParts(15, { one: 'a', two: 'b', few: 'c', many: 'd' })).toEqual({ digits: '١٥', word: 'd' });
-    expect(arabicCountParts(9, { one: 'a', two: 'b', few: 'c', many: 'd' })).toEqual({ digits: '٩', word: 'c' });
+    expect(arabicCountParts(15, { one: 'a', two: 'b', few: 'c', many: 'd' })).toEqual({ digits: '15', word: 'd' });
+    expect(arabicCountParts(9, { one: 'a', two: 'b', few: 'c', many: 'd' })).toEqual({ digits: '9', word: 'c' });
   });
 });

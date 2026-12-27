@@ -13,10 +13,10 @@ describe('Stepper', () => {
 
   it('signs and units non-zero values with Arabic-Indic digits', () => {
     render(<Stepper label="الفجر" value={2} min={-30} max={30} unit=" د" zeroLabel="مضبوط" onChange={() => {}} />);
-    expect(screen.getByText('+٢ د')).toBeTruthy();
+    expect(screen.getByText('+2 د')).toBeTruthy();
     cleanup();
     render(<Stepper label="الفجر" value={-3} min={-30} max={30} unit=" د" zeroLabel="مضبوط" onChange={() => {}} />);
-    expect(screen.getByText('−٣ د')).toBeTruthy();
+    expect(screen.getByText('−3 د')).toBeTruthy();
   });
 
   it('steps up and down and clamps at the bounds', () => {
@@ -37,13 +37,13 @@ describe('ChoiceGroup', () => {
         value={1}
         onChange={onChange}
         options={[
-          { id: -1, label: '−١ يوم' },
+          { id: -1, label: '−1 يوم' },
           { id: 0, label: 'مطابق' },
-          { id: 1, label: '+١ يوم' },
+          { id: 1, label: '+1 يوم' },
         ]}
       />,
     );
-    expect(screen.getByText('+١ يوم').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('+1 يوم').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('مطابق').getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(screen.getByText('مطابق'));
     expect(onChange).toHaveBeenCalledWith(0);

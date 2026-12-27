@@ -57,8 +57,8 @@ describe('صالح themes', () => {
   });
 
   it('labels a verse the way the reader sees it', () => {
-    expect(verseLabel({ surah: 2, from: 153 }, 'البقرة')).toBe('البقرة ١٥٣');
-    expect(verseLabel({ surah: 94, from: 5, to: 6 }, 'الشرح')).toBe('الشرح ٥–٦');
+    expect(verseLabel({ surah: 2, from: 153 }, 'البقرة')).toBe('البقرة 153');
+    expect(verseLabel({ surah: 94, from: 5, to: 6 }, 'الشرح')).toBe('الشرح 5–6');
     expect(verseId({ surah: 2, from: 153 })).toBe('2:153');
     expect(verseId({ surah: 94, from: 5, to: 6 })).toBe('94:5-6');
   });

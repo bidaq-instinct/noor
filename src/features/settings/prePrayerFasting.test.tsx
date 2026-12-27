@@ -40,7 +40,7 @@ describe('the pre-prayer and fasting settings rows', () => {
     expect(useSettings.getState().notif.prePrayer?.minutes).toBe(10);
     expect(stored().prePrayer).toEqual({ enabled: true, minutes: 10 });
     // the row says what it will do
-    expect(screen.getByText('قبل كل صلاة ١٠ د')).toBeTruthy();
+    expect(screen.getByText('قبل كل صلاة 10 د')).toBeTruthy();
     // and the offset control is there to change
     expect(screen.getByLabelText('وقت التذكير قبل الصلاة')).toBeTruthy();
   });
