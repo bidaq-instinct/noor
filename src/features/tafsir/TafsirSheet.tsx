@@ -75,7 +75,7 @@ export function TafsirSheet({ surah, surahName, ayah, ayahText, onClose }: Props
           {!loading && !error && entry && (
             <>
               {!entry.exact && (
-                <p className="mb-2 rounded-[10px] border border-gold/40 bg-gold/10 p-2 text-[var(--text-xs)] leading-relaxed text-ink">
+                <p className="mb-2 rounded-[var(--radius-sm)] border border-gold/40 bg-gold/10 p-2 text-[var(--text-xs)] leading-relaxed text-ink">
                   {entry.throughAyah && entry.throughAyah > entry.sourceAyah
                     ? `المصدر فسّر الآيات من ${toArabicDigits(entry.sourceAyah)} إلى ${toArabicDigits(entry.throughAyah)} في مدخل واحد، وده نصه:`
                     : `المصدر فسّر الآية دي مع اللي قبلها (آية ${toArabicDigits(entry.sourceAyah)})، وده نصه:`}
