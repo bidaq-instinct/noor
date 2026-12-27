@@ -114,12 +114,12 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={
         'relative h-7 w-12 shrink-0 rounded-full border transition-colors ' +
-        (checked ? 'border-accent bg-accent' : 'border-line bg-bg')
+        (checked ? 'border-accent bg-accent' : 'border-line-strong bg-line-strong/70')
       }
     >
       <span
         className={
-          'absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow transition-all ' +
+          'absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border border-line-strong bg-white shadow transition-all ' +
           (checked ? 'start-1' : 'end-1')
         }
       />
