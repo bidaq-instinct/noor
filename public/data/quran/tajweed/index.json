@@ -7,13 +7,18 @@
   "ayah_text_sha256": "c3cc2fbc25c08b2c2329321360616452d69d67d700757f26cf82b104adabfd8b",
   "ayah_count": 6236,
   "rule_count": 18,
-  "span_count": 59145,
+  "span_count": 60061,
   "order": "mushaf order; ayahs[i] is the (i+1)-th ayah, 1:1 first, 114:6 last",
   "span": "[start, end, rule] codepoint offsets into the ayah string, end exclusive",
-  "source": "quran-tajweed (github.com/cpfair/quran-tajweed)",
+  "source": "quran-tajweed (github.com/cpfair/quran-tajweed), generated on this text",
   "source_licence": "README states CC BY 4.0 for the data file; no LICENSE file in the repository",
-  "about_ar": "أحكام التجويد مأخوذة من مشروع quran-tajweed (github.com/cpfair/quran-tajweed). يذكر ملف README في المشروع أن ملف البيانات مرخّص برخصة Creative Commons Attribution 4.0، وإن لم يكن في المستودع ملف ترخيص. النص القرآني من مشروع تنزيل (tanzil.net) وفق شروط استخدامه. أُعيد احتساب مواضع الأحكام على نص هذا التطبيق ومقارنتها بمخرجات مولّد المشروع.",
-  "notes": "Spans come from the upstream annotations on the upstream reference text, remapped by character alignment onto our own quran.json; pause marks are cut out of every span and a span is kept only when the letters it covers are the same letters it covered upstream. The three ayahs whose text differs by a real edit (11:13, 12:39, 12:41) stay plain."
+  "about_ar": "أحكام التجويد مولّدة بمولّد مشروع quran-tajweed (github.com/cpfair/quran-tajweed) على نص هذا التطبيق نفسه. يذكر ملف README في المشروع أن ملف بياناته مرخّص برخصة Creative Commons Attribution 4.0، وإن لم يكن في المستودع ملف ترخيص. النص القرآني من مشروع تنزيل (tanzil.net) وفق شروط استخدامه.",
+  "about_en": "Tajweed annotations generated with the quran-tajweed project's own generator (github.com/cpfair/quran-tajweed) on this app's own text file. Its README states the data file is licensed under Creative Commons Attribution 4.0; the repository contains no licence file. The Quran text is from the Tanzil project (tanzil.net), used under its terms.",
+  "notes": "Generated with the upstream classifier and rule trees on this exact text. Before classification, U+0640 tatweel and the pause signs U+06D6-U+06DC, U+06DE and U+06E9 were set aside, because the classifier cannot segment them and reads a tatweel before a superscript alef as part of the letter; spans were mapped back into the canonical string afterwards. A span that begins right after a tatweel includes it, so the kashida is coloured together with its alef instead of leaving a gap: that is deliberate, do not \"fix\" it. Spans that would cover only whitespace were dropped and counted.",
+  "dropped": {
+   "whitespace_only": 5,
+   "tatweel_only": 0
+  }
  },
  "rules": [
   "ghunnah",
@@ -56,7 +61,7 @@
   "حرف لا يُنطق"
  ],
  "ayah_count": 6236,
- "span_count": 59145,
+ "span_count": 60061,
  "surahs": [
   1,
   2,

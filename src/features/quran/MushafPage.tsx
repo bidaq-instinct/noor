@@ -17,6 +17,7 @@ import {
 } from '../../lib/mushaf';
 import { useQuran } from './useQuran';
 import { ayahHref } from '../../lib/links';
+import { createPortal } from 'react-dom';
 import { AyahMenu } from './AyahMenu';
 import { TafsirSheet } from '../tafsir/TafsirSheet';
 import { useShareImage } from '../share/ShareImage';
@@ -629,45 +630,47 @@ export function MushafPage() {
         />
       )}
 
-      {legendOpen && (
-        <div
-          className="fixed inset-0 z-[70] flex items-end bg-black/40"
-          onClick={() => setLegendOpen(false)}
-          role="dialog"
-          aria-label="دليل ألوان التجويد"
-        >
-          <div
-            className="max-h-[70vh] w-full overflow-y-auto rounded-t-[var(--radius-lg)] bg-card p-4"
-            onClick={(e) => e.stopPropagation()}
+      {legendOpen &&
+        createPortal(
+  <div
+            className="fixed inset-0 z-[70] flex items-end bg-black/40"
+            onClick={() => setLegendOpen(false)}
+            role="dialog"
+            aria-label="دليل ألوان التجويد"
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[var(--text-base)] font-bold">دليل ألوان التجويد</h2>
-              <button
-                type="button"
-                onClick={() => setLegendOpen(false)}
-                className="min-h-[44px] px-2 text-[var(--text-sm)] text-muted"
-              >
-                إغلاق
-              </button>
-            </div>
-            <ul className="flex flex-wrap gap-2">
-              {pageRules.map(([rule, name]) => (
-                <li
-                  key={rule}
-                  className="flex items-center gap-1.5 rounded-full border border-line bg-bg px-2.5 py-1.5 text-[var(--text-xs)]"
+            <div
+              className="max-h-[70vh] w-full overflow-y-auto rounded-t-[var(--radius-lg)] bg-card p-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-[var(--text-base)] font-bold">دليل ألوان التجويد</h2>
+                <button
+                  type="button"
+                  onClick={() => setLegendOpen(false)}
+                  className="min-h-[44px] px-2 text-[var(--text-sm)] text-muted"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ background: `var(--tj-${rule})` }}
-                  />
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
+                  إغلاق
+                </button>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {pageRules.map(([rule, name]) => (
+                  <li
+                    key={rule}
+                    className="flex items-center gap-1.5 rounded-full border border-line bg-bg px-2.5 py-1.5 text-[var(--text-xs)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ background: `var(--tj-${rule})` }}
+                    />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {tafsir && (
         <TafsirSheet

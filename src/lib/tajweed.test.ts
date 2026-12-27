@@ -61,17 +61,17 @@ describe('tajweed spans against our text', () => {
         spans += list.length;
       }
     }
-    expect(spans).toBe(59145);
+    expect(spans).toBe(60061);
   });
 
-  it('leaves the three unsettled ayahs plain', () => {
-    for (const [surah, ayah] of [[11, 13], [12, 39], [12, 41]] as const) {
+  it('colours the three ayahs the audit resolved', () => {
+    for (const [surah, ayah, count] of [[11, 13, 18], [12, 39, 11], [12, 41, 18]] as const) {
       const map = normaliseAyahSpans(
         JSON.parse(readFileSync(`${DIR}/surah-${String(surah).padStart(3, '0')}.json`, 'utf8')),
         surah,
         header.rules,
       );
-      expect(map[String(ayah)], `${surah}:${ayah} must stay plain`).toBeUndefined();
+      expect(map[String(ayah)]?.length, `${surah}:${ayah}`).toBe(count);
     }
   });
 
