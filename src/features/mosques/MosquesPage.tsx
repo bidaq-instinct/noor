@@ -79,7 +79,7 @@ export function MosquesPage() {
             type="button"
             onClick={useMyLocation}
             disabled={gps === 'asking'}
-            className="shrink-0 rounded-[12px] border border-line px-3 py-2 text-[var(--text-xs)] text-accent disabled:opacity-60"
+            className="shrink-0 rounded-[var(--radius-md)] border border-line px-3 py-2 text-[var(--text-xs)] text-accent disabled:opacity-60"
           >
             {gps === 'asking' ? 'بندوّر…' : 'استخدم موقعي'}
           </button>
@@ -123,14 +123,14 @@ export function MosquesPage() {
                 href={mapsUrl(mosque)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
               >
                 <Icon name="pin" size={13} />
                 الخريطة
               </a>
               <a
                 href={geoUrl(mosque)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[var(--text-sm)] text-muted"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-3 text-[var(--text-sm)] text-muted"
               >
                 <Icon name="compass" size={13} />
                 تطبيق الخرايط
