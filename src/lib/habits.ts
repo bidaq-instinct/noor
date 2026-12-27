@@ -272,10 +272,14 @@ export interface DayProgress {
   golden: boolean;
 }
 
-/** Today's card numbers: the prayers row counts as one of the checks. */
+/**
+ * Today's card numbers: the prayers row counts as one of the checks, so `done`
+ * counts it too. The ring, the label, the squares and the map all read this one
+ * object — three numbers describing one day is how they drift apart.
+ */
 export function dayProgress(habits: Habit[], log: HabitLog, prayerLog: PrayerLog, day: string): DayProgress {
   const due = dueHabits(habits, day);
-  const done = due.filter((h) => markOf(log, day, h.id) === 'done').length;
+  const done = due.filter((h) => markOf(log, day, h.id) === 'done').length + (prayersDone(prayerLog, day) ? 1 : 0);
   return { done, total: due.length + 1, golden: goldenDay(habits, log, prayerLog, day) };
 }
 

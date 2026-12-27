@@ -13,7 +13,7 @@ import {
   syncHabitReminders,
 } from '../../lib/habitReminders';
 import { addDaysToKey, daysBetweenKeys } from '../../lib/dayKey';
-import { hijriNumbers } from '../../lib/hijri';
+import { hijriDate } from '../../lib/hijri';
 import { AddHabitSheet } from './AddHabitSheet';
 import { todayKey, useSettings } from '../../app/store';
 import { DayDetailSheet } from '../day/DayDetailSheet';
@@ -101,7 +101,6 @@ export function HabitsPage() {
   const progress = dayProgress(habits, habitLog, prayerLog, today);
   const fraction = progress.total > 0 ? progress.done / progress.total : 0;
   const monthWeeksList = useMemo(() => monthWeeks(month), [month]);
-  const currentWeek = useMemo(() => weekDays(today)[0], [today]);
   const shownWeekStart = days[0];
   const weekTabs = monthWeeksList.length ? monthWeeksList : [];
 
@@ -113,15 +112,14 @@ export function HabitsPage() {
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[var(--text-sm)] font-bold">{formatDayMonth(today)}</p>
-            <p className="mt-0.5 text-[var(--text-2xs)] text-muted">
+            <p className="mt-0.5 text-[var(--text-2xs)] text-muted">{hijriDate(new Date()).text}</p>
+            <p className="text-[var(--text-2xs)] text-muted">
               {monthLabel(month)} · {toArabicDigits(stats.goldenDays)} يوم ذهبي الشهر ده
             </p>
             <p className="mt-2 text-[var(--text-xs)] font-semibold text-gold-ink">
               {progress.golden
                 ? 'يوم ذهبي — كل حاجة تمّت'
-                : progress.done >= progress.total
-                  ? 'فاضل الصلوات بس'
-                  : `فاضل ${toArabicDigits(progress.total - progress.done)} من ${toArabicDigits(progress.total)}`}
+                : `تمّ ${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
             </p>
           </div>
           <Link to="/golden" aria-label="اليوم الذهبي" className="relative h-[92px] w-[92px] shrink-0">
@@ -171,10 +169,9 @@ export function HabitsPage() {
       </Card>
 
       <Card className="p-0">
-        <div className="flex items-center gap-1 overflow-x-auto px-2 pt-3">
+        <div className="grid grid-cols-5 gap-1 px-1 pt-3">
           {weekTabs.map((week, index) => {
             const active = week.start === shownWeekStart;
-            const isCurrent = week.start === currentWeek;
             return (
               <button
                 key={week.start}
@@ -182,18 +179,15 @@ export function HabitsPage() {
                 aria-pressed={active}
                 onClick={() => setWeekOffset(Math.round(daysBetweenKeys(weekStart(today), week.start) / 7))}
                 className={
-                  'flex min-h-[44px] shrink-0 flex-col items-center rounded-full border px-2.5 py-1 leading-tight ' +
+                  'flex min-h-[44px] w-full items-center justify-center rounded-full border px-0.5 py-1 leading-tight whitespace-nowrap ' +
                   (active
                     ? 'border-accent bg-accent-soft font-semibold text-accent'
                     : 'border-line text-muted')
                 }
               >
-                <span className="text-[var(--text-2xs)]">
-                  {isCurrent ? 'الأسبوع ده' : `الأسبوع ${toArabicDigits(index + 1)}`}
-                </span>
-                <span className="num text-[10px] opacity-80">
-                  {toArabicDigits(Number(week.days[0].slice(8, 10)))}–{toArabicDigits(Number(week.days[6].slice(8, 10)))}
-                </span>
+                {/* the number only: the grid's own header carries the dates, so a
+                    range here would be a second place they could disagree */}
+                <span className="text-[10px]">أسبوع {toArabicDigits(index + 1)}</span>
               </button>
             );
           })}
@@ -204,7 +198,7 @@ export function HabitsPage() {
           <table className="w-full table-fixed border-separate border-spacing-y-1">
             <thead>
               <tr>
-                <th className="w-[34%] text-start text-[var(--text-2xs)] font-medium text-muted max-[359px]:w-[40%]">
+                <th className="w-[28%] text-start text-[var(--text-2xs)] font-medium text-muted max-[359px]:w-[27%]">
                   العادة
                 </th>
                 {/*
@@ -227,13 +221,6 @@ export function HabitsPage() {
                       >
                         {toArabicDigits(Number(day.slice(8, 10)))}
                       </span>
-                      {/* the Hijri day sits under the Gregorian one, small: the column
-                          is about 27px wide on a 320 screen and nothing else fits */}
-                      <span className="block text-[8.5px] leading-tight text-muted/80">
-                        {toArabicDigits(
-                          hijriNumbers(new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)), 12)).day,
-                        )}
-                      </span>
                     </th>
                   );
                 })}
@@ -241,8 +228,13 @@ export function HabitsPage() {
             </thead>
             <tbody>
               <tr>
-                <td className="pe-1 text-[var(--text-sm)] font-semibold">
-                  <Link to="/" className="text-accent">
+                <td className="pe-1">
+                  {/* same size and clamp as a habit name: at 320 the bigger type wrapped
+                      «الصلوات الخمس» onto two lines and made the first row taller than the rest */}
+                  <Link
+                    to="/"
+                    className="line-clamp-2 block break-words text-[11.5px] font-semibold leading-snug text-accent"
+                  >
                     {PRAYERS_HABIT_NAME}
                   </Link>
                 </td>
@@ -250,7 +242,7 @@ export function HabitsPage() {
                   const future = day > today;
                   const done = prayersDone(prayerLog, day);
                   const box =
-                    'mx-auto grid h-11 w-full max-w-[40px] place-items-center rounded-[9px] border ' +
+                    'mx-auto grid h-11 w-full max-w-[38px] place-items-center rounded-[9px] border ' +
                     (done ? 'border-gold bg-gold/20 text-gold-ink' : 'border-line text-muted/40');
                   // every day opens its own sheet: the times, the marks, the fast —
                   // which is what the cell was pretending to do when it linked to Home
@@ -285,7 +277,7 @@ export function HabitsPage() {
                         }}
                         className="flex w-full min-w-0 flex-col items-start gap-0.5 text-start"
                       >
-                        <span className="w-full break-words text-[var(--text-sm)] font-semibold leading-snug">
+                        <span className="line-clamp-2 w-full break-words text-[11.5px] font-semibold leading-snug">
                           {habit.name}
                         </span>
                         {(habit.reminder || streak > 0) && (
@@ -313,7 +305,7 @@ export function HabitsPage() {
                       const future = day > today;
                       const notDue = !dueOn(habit, day);
                       return (
-                        <td key={day} className="text-center">
+                        <td key={day} className="px-[2px] text-center">
                           <button
                             type="button"
                             aria-label={`${habit.name} ${day}`}
@@ -321,7 +313,7 @@ export function HabitsPage() {
                             disabled={future || notDue}
                             onClick={() => cycleHabit(day, habit.id)}
                             className={
-                              'mx-auto grid h-11 w-full max-w-[40px] place-items-center rounded-[9px] border ' +
+                              'mx-auto grid h-11 w-full max-w-[38px] place-items-center rounded-[9px] border ' +
                               (future ? 'opacity-40 ' : '') +
                               (notDue ? 'border-transparent bg-surface-2 text-transparent opacity-60 ' : '') +
                               (mark === 'done'

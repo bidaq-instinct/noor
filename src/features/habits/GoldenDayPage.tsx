@@ -104,15 +104,23 @@ export function GoldenDayPage() {
         </div>
 
         <p className="mt-2 text-[var(--text-base)] font-bold">{formatDayMonth(today)}</p>
-        <p className="text-[var(--text-2xs)] text-muted">
-          {hijriDate(new Date()).text} · {toArabicDigits(due.length)} عادات و٥ صلوات
+        <p className="text-[var(--text-2xs)] text-muted">{hijriDate(new Date()).text}</p>
+        <p className="mt-1 text-[var(--text-xs)] font-semibold">
+          {progress.golden
+            ? 'كل حاجة تمّت — النهارده ذهبي'
+            : `تمّ ${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
         </p>
 
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {due.map((habit) => {
             const done = markOf(habitLog, today, habit.id) === 'done';
             return (
-              <div key={habit.id} className="flex w-[19%] min-w-[58px] flex-col items-center gap-1">
+              <div
+                key={habit.id}
+                data-testid="day-square"
+                data-ticked={done ? 'yes' : 'no'}
+                className="flex w-[19%] min-w-[58px] flex-col items-center gap-1"
+              >
                 <div
                   className={
                     'grid h-9 w-full place-items-center rounded-[10px] border ' +
@@ -125,7 +133,11 @@ export function GoldenDayPage() {
               </div>
             );
           })}
-          <div className="flex w-[19%] min-w-[58px] flex-col items-center gap-1">
+          <div
+            data-testid="day-square"
+            data-ticked={prayersDone(prayerLog, today) ? 'yes' : 'no'}
+            className="flex w-[19%] min-w-[58px] flex-col items-center gap-1"
+          >
             <div
               className={
                 'grid h-9 w-full place-items-center rounded-[10px] border ' +
@@ -143,7 +155,7 @@ export function GoldenDayPage() {
         <Flame color={flame.color} size={18} />
         <div className="min-w-0 flex-1">
           <p className="text-[var(--text-sm)] font-semibold">
-            {streak > 0 ? `${toArabicDigits(streak)} أيام ذهبية ورا بعض` : 'لسه مفيش سلسلة — أول يوم ذهبي بيبدأ النهارده'}
+            {streak > 0 ? goldenStreakLabel(streak) : 'لسه مفيش سلسلة — أول يوم ذهبي بيبدأ النهارده'}
           </p>
           <p className="text-[var(--text-2xs)] text-muted">
             {toArabicDigits(monthGolden)} يوم ذهبي في {monthLabel(month)}
@@ -165,7 +177,9 @@ export function GoldenDayPage() {
         <div className="mt-2.5 space-y-1.5">
           {weeks.map((week, index) => (
             <div key={week.start} className="flex items-center gap-2">
-              <span className="w-8 shrink-0 text-[var(--text-2xs)] text-muted">أسبوع {toArabicDigits(index + 1)}</span>
+              <span className="w-[46px] shrink-0 whitespace-nowrap text-[10px] text-muted">
+                أسبوع {toArabicDigits(index + 1)}
+              </span>
               <div className="grid flex-1 grid-cols-7 gap-1">
                 {week.days.map((day, i) => {
                   const state = week.inMonth[i] ? stateOf(day) : 'none';
@@ -220,4 +234,16 @@ export function GoldenDayPage() {
       </Link>
     </div>
   );
+}
+
+/**
+ * Arabic counts change shape with the number: one day, two days, 3-10 days,
+ * 11+ days. A fixed «أيام ذهبية» reads wrong for 1 and 2 and for 11+.
+ */
+function goldenStreakLabel(streak: number): string {
+  if (streak === 1) return 'يوم ذهبي ورا بعض';
+  if (streak === 2) return 'يومين ذهبيين ورا بعض';
+  const n = toArabicDigits(streak);
+  if (streak <= 10) return `${n} أيام ذهبية ورا بعض`;
+  return `${n} يوم ذهبي ورا بعض`;
 }
