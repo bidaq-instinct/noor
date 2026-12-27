@@ -44,11 +44,12 @@ export function TopBar() {
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block text-[var(--text-md)] font-bold tracking-tight">نور</span>
-            {/* The three pills take about 172px of the bar. A nowrap subtitle
-                ran underneath them at 320 and again at 360, so it wraps
-                wherever it must and sits on one line only when it fits. */}
+            {/* The three pills keep their 44px targets and take about 172px of
+                the bar. At 320 that leaves no room for a second line, so the
+                subtitle is simply not drawn there; from 360 up it wraps rather
+                than running underneath the pills, and at 390 it is one line. */}
             {subtitle && (
-              <span className="block break-words text-[var(--text-xs)] font-normal leading-tight text-white/75">
+              <span className="hidden break-words text-balance text-[var(--text-xs)] font-normal leading-tight text-white/75 min-[360px]:block">
                 {subtitle}
               </span>
             )}
