@@ -232,7 +232,7 @@ export function HomePage() {
           of the clock: what has passed stays on the card, marked as passed, and
           the next prayer is the one that stands out. */}
       <Card className="p-0">
-        <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
+        <div className="flex items-center justify-between px-4 pb-0.5 pt-3">
           <h2 className="text-[var(--text-base)] font-semibold">مواقيت الصلاة</h2>
           <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[var(--text-sm)] text-accent">
             كل المواقيت
@@ -244,28 +244,36 @@ export function HomePage() {
               return (
                 <li
                   key={slot.key}
-                  className={'flex items-center justify-between gap-2 px-4 py-2 ' + (isNext ? 'bg-accent-soft/60' : '')}
+                  className={
+                    'flex min-h-[48px] items-center justify-between gap-2 px-4 py-0.5 ' +
+                    (isNext ? 'bg-accent-soft/60' : '')
+                  }
                 >
-                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className={isNext ? 'font-semibold text-accent' : passed ? 'text-muted' : ''}>
-                      {slot.name}
-                    </span>
-                    {isCurrent && (
-                      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">دلوقتي</span>
-                    )}
-                    {nextIsTomorrow && (
-                      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">بكرة</span>
-                    )}
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
                     <span
                       className={
-                        'num shrink-0 whitespace-nowrap text-[var(--text-base)] ' +
+                        'text-[var(--text-sm)] ' +
+                        (isNext ? 'font-semibold text-accent' : passed ? 'text-muted' : '')
+                      }
+                    >
+                      {slot.name}
+                    </span>
+                    <span
+                      className={
+                        'num shrink-0 whitespace-nowrap text-[var(--text-sm)] ' +
                         (isNext ? 'font-semibold text-accent' : 'text-muted')
                       }
                     >
                       {formatClock(slot.at)}
                     </span>
+                    {isCurrent && (
+                      <span className="shrink-0 rounded-full bg-accent/10 px-1.5 py-px text-[var(--text-2xs)] leading-4 text-accent">دلوقتي</span>
+                    )}
+                    {nextIsTomorrow && (
+                      <span className="shrink-0 rounded-full bg-accent/10 px-1.5 py-px text-[var(--text-2xs)] leading-4 text-accent">بكرة</span>
+                    )}
                   </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       aria-label={`${slot.name}: صليتها`}
@@ -274,14 +282,18 @@ export function HomePage() {
                         navigator.vibrate?.(15);
                         markPrayer(today, slot.key, 'prayed');
                       }}
-                      className={
-                        'grid h-11 w-11 place-items-center rounded-full border ' +
-                        (markFor(prayerLog, today, slot.key) === 'prayed'
-                          ? 'border-accent bg-accent text-white'
-                          : 'border-line text-muted')
-                      }
+                      className="grid h-11 w-11 place-items-center rounded-full"
                     >
-                      <Icon name="check" size={15} />
+                      <span
+                        className={
+                          'grid h-8 w-8 place-items-center rounded-full border ' +
+                          (markFor(prayerLog, today, slot.key) === 'prayed'
+                            ? 'border-accent bg-accent text-white'
+                            : 'border-line text-muted')
+                        }
+                      >
+                        <Icon name="check" size={13} />
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -291,14 +303,18 @@ export function HomePage() {
                         navigator.vibrate?.(15);
                         markPrayer(today, slot.key, 'missed');
                       }}
-                      className={
-                        'grid h-11 w-11 place-items-center rounded-full border ' +
-                        (markFor(prayerLog, today, slot.key) === 'missed'
-                          ? 'border-danger bg-danger text-white'
-                          : 'border-line text-muted')
-                      }
+                      className="grid h-11 w-11 place-items-center rounded-full"
                     >
-                      <Icon name="close" size={15} />
+                      <span
+                        className={
+                          'grid h-8 w-8 place-items-center rounded-full border ' +
+                          (markFor(prayerLog, today, slot.key) === 'missed'
+                            ? 'border-danger bg-danger text-white'
+                            : 'border-line text-muted')
+                        }
+                      >
+                        <Icon name="close" size={13} />
+                      </span>
                     </button>
                   </span>
                 </li>
