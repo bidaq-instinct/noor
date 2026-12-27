@@ -11,6 +11,15 @@
 /** The basmala as the canonical edition writes it, without marks (for matching). */
 const BASMALA = 'بسم الله الرحمن الرحيم';
 
+/**
+ * The basmala exactly as the Qur'an file carries it: 1:1 is the basmala, and
+ * every surah-opening ayah begins with the same string. Drawn from the data so
+ * it cannot drift from the text, with the kashida and the mark order intact.
+ */
+export function basmalaText(quran?: { surahs: { ayahs: string[] }[] } | null): string {
+  return quran?.surahs?.[0]?.ayahs?.[0] ?? '';
+}
+
 const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
 
 const bare = (text: string) =>
