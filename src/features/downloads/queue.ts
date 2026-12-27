@@ -34,6 +34,49 @@ const MAX_FAILS_PER_SURAH = 5;
 
 export const shouldAbortQueue = (failedInSurah: number) => failedInSurah >= MAX_FAILS_PER_SURAH;
 
+/**
+ * Progress arrives once per ayah, and the downloads list rebuilds every visible row for
+ * each update (audit 16.3: 6,840 row renders for 60 ticks). Updates are coalesced to one
+ * per PROGRESS_MS. The newest value is always delivered: the last tick of a surah must
+ * still land, or the row would sit at an older count.
+ */
+export const PROGRESS_MS = 250;
+
+export function coalesce<T>(emit: (value: T) => void, ms = PROGRESS_MS) {
+  let last = 0;
+  let pending: T | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const deliver = () => {
+    timer = null;
+    if (pending === null) return;
+    const value = pending;
+    pending = null;
+    last = Date.now();
+    emit(value);
+  };
+  return {
+    push(value: T) {
+      const wait = ms - (Date.now() - last);
+      if (wait <= 0) {
+        last = Date.now();
+        emit(value);
+        return;
+      }
+      pending = value;
+      if (!timer) timer = setTimeout(deliver, wait);
+    },
+    /** the newest value goes out now, and the next push is not held back */
+    flush() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      deliver();
+      last = 0;
+    },
+  };
+}
+
 /** Downloads one surah. A failed ayah is retried, then skipped; returns how many ayahs still failed. */
 async function downloadSurah(
   surah: number,
@@ -89,13 +132,15 @@ export const useDownloadQueue = create<QueueState>((set, get) => ({
     set((st) => ({ queued: [...st.queued, ...fresh], error: '', failedSurahs: [], cancelled: false }));
     if (get().running) return;
     set({ running: true });
+    const progress = coalesce<Job>((job) => set({ current: job }));
     void (async () => {
       try {
         void navigator.storage?.persist?.();
         while (get().queued.length && !get().cancelled) {
           const [surah, ...rest] = get().queued;
           set({ queued: rest });
-          const failed = await downloadSurah(surah, (job) => set({ current: job }), () => get().cancelled);
+          const failed = await downloadSurah(surah, progress.push, () => get().cancelled);
+          progress.flush();
           if (failed > 0 && !get().cancelled) set((st) => ({ failedSurahs: [...st.failedSurahs, surah] }));
           if (shouldAbortQueue(failed)) {
             set({ error: 'النت واضح إنه ضعيف أو قاطع، وقفت التحميل. اللي اتحمّل اتحفظ، كمّل تاني لما النت يرجع.' });
@@ -111,6 +156,8 @@ export const useDownloadQueue = create<QueueState>((set, get) => ({
       } catch {
         set({ error: 'التحميل وقف. اتأكد من النت وكمّل تاني (اللي اتحمّل اتحفظ).' });
       } finally {
+        // the last progress update of the run still lands before the panel closes
+        progress.flush();
         set({ running: false, current: null, queued: [] });
       }
     })();

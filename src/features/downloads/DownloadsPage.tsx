@@ -423,7 +423,7 @@ export function DownloadsPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="دوّر على سورة بالاسم أو الرقم…"
           aria-label="دوّر على سورة"
-          className="mb-2 min-h-[44px] w-full rounded-[12px] border border-line bg-card px-3 text-[var(--text-sm)]"
+          className="mb-2 min-h-[44px] w-full rounded-[var(--radius-md)] border border-line bg-card px-3 text-[var(--text-sm)]"
         />
 
         {searching ? (
