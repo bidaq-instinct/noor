@@ -10,7 +10,9 @@ import { isNative } from './lib/notifications';
 import { destPath, parseNotifDest } from './lib/notifDest';
 import { pushPrayerWidget } from './lib/prayerWidget';
 import { pushHabitWidget } from './lib/habitWidget';
+import { HubPage } from './features/hub/HubPage';
 import { FirstRun } from './features/onboarding/FirstRun';
+import { NotFoundPage } from './features/notfound/NotFoundPage';
 
 const MushafPage = lazy(() => import('./features/quran/MushafPage').then((m) => ({ default: m.MushafPage })));
 const DownloadsPage = lazy(() => import('./features/downloads/DownloadsPage').then((m) => ({ default: m.DownloadsPage })));
@@ -126,6 +128,7 @@ export default function App() {
       <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
+        <Route path="hub/:hub" element={<HubPage />} />
         <Route path="quran" element={<QuranPage />} />
         <Route path="quran/:surah" element={<SurahPage />} />
         <Route path="mushaf/:page" element={<MushafPage />} />
@@ -148,6 +151,7 @@ export default function App() {
         <Route path="stats" element={<StatsPage />} />
         <Route path="hifz" element={<HifzPage />} />
         <Route path="asmas" element={<AsmasPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
       </Routes>
       )}
