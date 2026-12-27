@@ -55,8 +55,21 @@ RULES = {
 # than an inserted mark: the annotations are not settled there, so they stay plain.
 PLAIN = ['11:13', '12:39', '12:41']
 
-ATTRIBUTION = ('ألوان التجويد مُشتقة من مجموعة تجويد مفتوحة المصدر (quran-tajweed)، '
-               'أُعيد ربط مواضعها على رسم المصحف المستخدم في التطبيق.')
+# rule order and Arabic labels, fixed by the annotations format
+RULE_ORDER = ['ghunnah', 'idghaam_ghunnah', 'idghaam_no_ghunnah', 'idghaam_mutajanisayn',
+              'idghaam_mutaqaribayn', 'idghaam_shafawi', 'ikhfa', 'ikhfa_shafawi', 'iqlab',
+              'madd_2', 'madd_246', 'madd_muttasil', 'madd_munfasil', 'madd_6', 'qalqalah',
+              'hamzat_wasl', 'lam_shamsiyyah', 'silent']
+LABELS = ['غُنّة', 'إدغام بغُنّة', 'إدغام بغير غُنّة', 'إدغام متجانسين', 'إدغام متقاربين',
+          'إدغام شفوي', 'إخفاء', 'إخفاء شفوي', 'إقلاب', 'مدّ طبيعي (حركتان)',
+          'مدّ عارض للسكون (٢ أو ٤ أو ٦)', 'مدّ متصل (واجب)', 'مدّ منفصل (جائز)',
+          'مدّ لازم (٦ حركات)', 'قلقلة', 'همزة وصل', 'لام شمسية', 'حرف لا يُنطق']
+
+ATTRIBUTION = ('أحكام التجويد مأخوذة من مشروع quran-tajweed (github.com/cpfair/quran-tajweed). '
+               'يذكر ملف README في المشروع أن ملف البيانات مرخّص برخصة Creative Commons '
+               'Attribution 4.0، وإن لم يكن في المستودع ملف ترخيص. النص القرآني من مشروع تنزيل '
+               '(tanzil.net) وفق شروط استخدامه. أُعيد احتساب مواضع الأحكام على نص هذا التطبيق '
+               'ومقارنتها بمخرجات مولّد المشروع.')
 
 TATWEEL = '\u0640'
 PAUSE = set(range(0x06D6, 0x06EE))
@@ -174,6 +187,39 @@ def main():
         payload = json.dumps({'n': n, 'a': ayahs}, ensure_ascii=False, separators=(',', ':'))
         path.write_text(payload, encoding='utf-8')
         total += len(payload.encode('utf-8'))
+    # one document in the annotations format: meta, rules, labels_ar, ayahs
+    quran = json.loads(TEXT.read_text(encoding='utf-8'))
+    index = {r: i for i, r in enumerate(RULE_ORDER)}
+    flat = []
+    for surah in quran['surahs']:
+        for ayah_no in range(1, len(surah['ayahs']) + 1):
+            flat.append([[a, b, index[r]] for a, b, r in per_surah.get(surah['n'], {}).get(str(ayah_no), [])])
+    strings = [a for s in quran['surahs'] for a in s['ayahs']]
+    document = {
+        'meta': {
+            'format': 'tajweed-annotations/1',
+            'text': 'public/data/quran.json (Noor, as shipped)',
+            'text_sha256': header['text']['sha256'],
+            'ayah_text_sha256': hashlib.sha256(''.join(strings).encode('utf-8')).hexdigest(),
+            'ayah_count': len(flat),
+            'rule_count': len(RULE_ORDER),
+            'span_count': sum(len(a) for a in flat),
+            'order': 'mushaf order; ayahs[i] is the (i+1)-th ayah, 1:1 first, 114:6 last',
+            'span': '[start, end, rule] codepoint offsets into the ayah string, end exclusive',
+            'source': 'quran-tajweed (github.com/cpfair/quran-tajweed)',
+            'source_licence': 'README states CC BY 4.0 for the data file; no LICENSE file in the repository',
+            'about_ar': ATTRIBUTION,
+            'notes': ('Spans come from the upstream annotations on the upstream reference text, remapped by '
+                      'character alignment onto our own quran.json; pause marks are cut out of every span and a '
+                      'span is kept only when the letters it covers are the same letters it covered upstream. '
+                      'The three ayahs whose text differs by a real edit (11:13, 12:39, 12:41) stay plain.'),
+        },
+        'rules': RULE_ORDER,
+        'labels_ar': LABELS,
+        'ayahs': flat,
+    }
+    (ROOT / 'data' / 'tajweed-annotations.json').write_text(
+        json.dumps(document, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(json.dumps({'surahs': len(per_surah), 'spans_kept': kept, 'spans_dropped': dropped,
                       'spans_out_of_bounds': bad, 'spans_on_unsettled_ayahs': plain_skipped, 'bytes': total,
                       'text_sha256': header['text']['sha256']}, ensure_ascii=False))

@@ -14,7 +14,7 @@ import { CityPicker } from '../location/CityPicker';
 import { applyBackup, buildBackup, readBackup } from '../../lib/backup';
 import { PrivacySection } from './PrivacySection';
 import { ACCENTS, applyAccent, readAccent } from '../../lib/accent';
-import { useTajweedAttribution } from '../../lib/tajweed';
+import { useTajweedAttribution, useTajweedSource } from '../../lib/tajweed';
 import type { ThemeMode } from '../../types';
 
 const MADHAB_OPTIONS: { id: 'shafi' | 'hanafi'; label: string }[] = [
@@ -51,6 +51,7 @@ const THEMES: { id: ThemeMode; label: string }[] = [
  */
 export function SettingsPage() {
   const tajweedNote = useTajweedAttribution();
+  const tajweedSource = useTajweedSource();
   const {
     theme,
     city,
@@ -360,7 +361,9 @@ export function SettingsPage() {
               ],
               [
                 'التجويد',
-                tajweedNote || 'ألوان التجويد بتتحمّل من ملف بيانات التطبيق مع نص المصحف.',
+                tajweedNote
+                  ? `${tajweedNote}${tajweedSource ? ` — ${tajweedSource}` : ''}`
+                  : 'ألوان التجويد بتتحمّل من ملف بيانات التطبيق مع نص المصحف.',
               ],
               ['التفاسير', 'المنتخب والميسر والوسيط.'],
               [

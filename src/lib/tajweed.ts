@@ -8,14 +8,24 @@ export type TajweedSpan = [number, number, string];
 
 /** What the data file says about itself. Word for word, never edited here. */
 export type TajweedHeader = {
-  attribution: string;
-  rules: Record<string, string>;
-  plain: string[];
-  text: { path: string; sha256: string };
+  meta: {
+    about_ar?: string;
+    source?: string;
+    text_sha256?: string;
+    ayah_text_sha256?: string;
+    plain?: string[];
+  };
+  rules: string[];
+  labels_ar: string[];
 };
 
 export type TajweedIndex = {
+  /** the data file's rule table, in its own order */
+  ruleKeys: string[];
   attribution: string;
+  /** the source the attribution names, so the about screen can link to it */
+  source: string;
+  /** rule key -> Arabic label, straight from the data file */
   rules: Record<string, string>;
   /** "surah:ayah" the data does not settle yet; they are drawn plain */
   plain: Set<string>;
@@ -35,29 +45,38 @@ const num = (v: unknown): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 
 /** A bare [start, end, rule] span, in any of the shapes a file may use. */
-function spanOf(raw: unknown): TajweedSpan | null {
+function spanOf(raw: unknown, ruleKeys?: string[]): TajweedSpan | null {
   if (Array.isArray(raw)) {
     const [s, e, rule] = raw;
     const start = num(s);
     const end = num(e);
-    if (start === undefined || end === undefined || typeof rule !== 'string') return null;
-    return [start, end, rule];
+    const key = ruleName(rule, ruleKeys);
+    if (start === undefined || end === undefined || !key) return null;
+    return [start, end, key];
   }
   if (raw && typeof raw === 'object') {
     const o = raw as Record<string, unknown>;
     const start = num(o.start ?? o.s);
     const end = num(o.end ?? o.e);
-    const rule = o.rule ?? o.type;
-    if (start === undefined || end === undefined || typeof rule !== 'string') return null;
-    return [start, end, rule];
+    const key = ruleName(o.rule ?? o.type, ruleKeys);
+    if (start === undefined || end === undefined || !key) return null;
+    return [start, end, key];
   }
   return null;
 }
 
 type Row = { surah?: number; ayah: number; start: number; end: number; rule: string };
 
+/** A rule is either its key or its index into the data file's rule table. */
+function ruleName(raw: unknown, ruleKeys?: string[]): string | null {
+  if (typeof raw === 'string' && raw) return raw;
+  const index = num(raw);
+  if (index !== undefined && ruleKeys && ruleKeys[index]) return ruleKeys[index];
+  return null;
+}
+
 /** A row that carries its own ayah number: [ayah, s, e, rule] or [surah, ayah, s, e, rule]. */
-function rowOf(raw: unknown): Row | null {
+function rowOf(raw: unknown, ruleKeys?: string[]): Row | null {
   if (Array.isArray(raw)) {
     if (raw.length === 5) {
       const [surah, ayah, start, end, rule] = raw;
@@ -66,16 +85,18 @@ function rowOf(raw: unknown): Row | null {
       const b = num(start);
       const c = num(end);
       if (s === undefined || a === undefined || b === undefined || c === undefined) return null;
-      if (typeof rule !== 'string') return null;
-      return { surah: s, ayah: a, start: b, end: c, rule };
+      const key = ruleName(rule, ruleKeys);
+      if (!key) return null;
+      return { surah: s, ayah: a, start: b, end: c, rule: key };
     }
     if (raw.length === 4) {
       const [ayah, start, end, rule] = raw;
       const a = num(ayah);
       const b = num(start);
       const c = num(end);
-      if (a === undefined || b === undefined || c === undefined || typeof rule !== 'string') return null;
-      return { ayah: a, start: b, end: c, rule };
+      const key = ruleName(rule, ruleKeys);
+      if (a === undefined || b === undefined || c === undefined || !key) return null;
+      return { ayah: a, start: b, end: c, rule: key };
     }
     return null;
   }
@@ -84,9 +105,9 @@ function rowOf(raw: unknown): Row | null {
     const a = num(o.ayah ?? o.aya ?? o.number);
     const b = num(o.start ?? o.s);
     const c = num(o.end ?? o.e);
-    const rule = o.rule ?? o.type;
-    if (a === undefined || b === undefined || c === undefined || typeof rule !== 'string') return null;
-    return { surah: num(o.surah), ayah: a, start: b, end: c, rule };
+    const key = ruleName(o.rule ?? o.type, ruleKeys);
+    if (a === undefined || b === undefined || c === undefined || !key) return null;
+    return { surah: num(o.surah), ayah: a, start: b, end: c, rule: key };
   }
   return null;
 }
@@ -97,7 +118,11 @@ function rowOf(raw: unknown): Row | null {
  * A span that is empty or starts before the ayah is dropped here; a span that
  * runs past the end of its ayah is caught by `spansFitAyah` before painting.
  */
-export function normaliseAyahSpans(payload: unknown, surah: number): Record<string, TajweedSpan[]> {
+export function normaliseAyahSpans(
+  payload: unknown,
+  surah: number,
+  ruleKeys?: string[],
+): Record<string, TajweedSpan[]> {
   const out: Record<string, TajweedSpan[]> = {};
   const add = (ayah: number, span: TajweedSpan | null) => {
     if (!span) return;
@@ -112,7 +137,7 @@ export function normaliseAyahSpans(payload: unknown, surah: number): Record<stri
 
   if (Array.isArray(table)) {
     for (const item of table) {
-      const row = rowOf(item);
+      const row = rowOf(item, ruleKeys);
       if (!row) continue;
       if (row.surah !== undefined && row.surah !== surah) continue;
       add(row.ayah, [row.start, row.end, row.rule]);
@@ -122,7 +147,7 @@ export function normaliseAyahSpans(payload: unknown, surah: number): Record<stri
       const ayah = Number(key);
       if (!Number.isFinite(ayah)) continue;
       if (!Array.isArray(list)) continue;
-      for (const item of list) add(ayah, spanOf(item));
+      for (const item of list) add(ayah, spanOf(item, ruleKeys));
     }
   }
 
@@ -156,14 +181,25 @@ export function loadTajweedHeader(): Promise<TajweedHeader | null> {
   return headerPromise;
 }
 
-async function textMatches(path: string, want: string): Promise<boolean> {
+const hex = (buffer: ArrayBuffer) =>
+  Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Both hashes the data records are checked against the file the app actually
+ * loads: the bytes themselves, and the 6,236 ayah strings concatenated in
+ * order, which is what the offsets depend on.
+ */
+async function textMatches(want: string, wantAyahs: string): Promise<boolean> {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) return false;
-  const res = await fetch(`${BASE}${path.replace(/^\/+/, '')}`, { cache: 'force-cache' });
+  const res = await fetch(`${BASE}data/quran.json`, { cache: 'force-cache' });
   if (!res.ok) return false;
-  const digest = await subtle.digest('SHA-256', await res.arrayBuffer());
-  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-  return hex === want.toLowerCase();
+  const bytes = await res.arrayBuffer();
+  if (hex(await subtle.digest('SHA-256', bytes)) !== want.toLowerCase()) return false;
+  const parsed = JSON.parse(new TextDecoder().decode(bytes)) as { surahs: { ayahs: string[] }[] };
+  const joined = parsed.surahs.flatMap((s) => s.ayahs).join('');
+  const ayahDigest = hex(await subtle.digest('SHA-256', new TextEncoder().encode(joined)));
+  return ayahDigest === wantAyahs.toLowerCase();
 }
 
 let indexPromise: Promise<TajweedIndex | null> | null = null;
@@ -176,16 +212,25 @@ let indexPromise: Promise<TajweedIndex | null> | null = null;
 export function loadTajweedIndex(): Promise<TajweedIndex | null> {
   indexPromise ??= (async () => {
     const header = await loadTajweedHeader();
-    if (!header?.text?.sha256) return null;
+    const meta = header?.meta;
+    if (!meta?.text_sha256 || !meta.ayah_text_sha256) return null;
     try {
-      if (!(await textMatches(header.text.path ?? 'data/quran.json', header.text.sha256))) return null;
+      if (!(await textMatches(meta.text_sha256, meta.ayah_text_sha256))) return null;
     } catch {
       return null;
     }
+    const keys = Array.isArray(header?.rules) ? header.rules : [];
+    const labels = Array.isArray(header?.labels_ar) ? header.labels_ar : [];
+    const rules: Record<string, string> = {};
+    keys.forEach((key, i) => {
+      rules[key] = labels[i] ?? key;
+    });
     return {
-      attribution: header.attribution ?? '',
-      rules: header.rules ?? {},
-      plain: new Set(Array.isArray(header.plain) ? header.plain.map(String) : []),
+      ruleKeys: keys,
+      attribution: meta.about_ar ?? '',
+      source: meta.source ?? '',
+      rules,
+      plain: new Set(Array.isArray(meta.plain) ? meta.plain.map(String) : []),
     };
   })();
   return indexPromise;
@@ -202,7 +247,7 @@ function loadSurah(surah: number, index: TajweedIndex): Promise<Record<string, T
       return res.json();
     })
     .then((raw) => {
-      const map = normaliseAyahSpans(raw, surah);
+      const map = normaliseAyahSpans(raw, surah, index.ruleKeys);
       for (const key of index.plain) {
         const [s, a] = key.split(':');
         if (Number(s) === surah && a) delete map[a];
@@ -258,7 +303,22 @@ export function useTajweedAttribution(): string {
   useEffect(() => {
     let live = true;
     void loadTajweedHeader().then((header) => {
-      if (live && header?.attribution) setText(header.attribution);
+      if (live && header?.meta?.about_ar) setText(header.meta.about_ar);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return text;
+}
+
+/** The source the data's own attribution names, for the about screen. */
+export function useTajweedSource(): string {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    let live = true;
+    void loadTajweedHeader().then((header) => {
+      if (live && header?.meta?.source) setText(header.meta.source);
     });
     return () => {
       live = false;
