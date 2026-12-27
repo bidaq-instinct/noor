@@ -297,7 +297,7 @@ export function HabitsPage() {
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 aria-label="اسم العادة"
-                className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)]"
+                className="min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)]"
               />
               <button
                 type="button"
@@ -305,7 +305,7 @@ export function HabitsPage() {
                   renameHabit(editing, editName);
                   setEditing(null);
                 }}
-                className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[var(--text-sm)] font-semibold text-white"
+                className="rounded-[var(--radius-sm)] bg-accent px-2.5 py-1.5 text-[var(--text-sm)] font-semibold text-white"
               >
                 حفظ
               </button>
@@ -313,7 +313,7 @@ export function HabitsPage() {
                 type="button"
                 aria-label="طلّع"
                 onClick={() => moveHabit(editing, -1)}
-                className="grid h-11 w-11 place-items-center rounded-[10px] border border-line text-muted"
+                className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line text-muted"
               >
                 <Icon name="back" size={13} className="rotate-90" />
               </button>
@@ -321,7 +321,7 @@ export function HabitsPage() {
                 type="button"
                 aria-label="نزّل"
                 onClick={() => moveHabit(editing, 1)}
-                className="grid h-11 w-11 place-items-center rounded-[10px] border border-line text-muted"
+                className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line text-muted"
               >
                 <Icon name="back" size={13} className="-rotate-90" />
               </button>
@@ -332,7 +332,7 @@ export function HabitsPage() {
                   removeHabit(editing);
                   setEditing(null);
                 }}
-                className="grid h-11 w-11 place-items-center rounded-[10px] border border-danger/50 text-danger"
+                className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-danger/50 text-danger"
               >
                 <Icon name="trash" size={13} />
               </button>
@@ -347,7 +347,7 @@ export function HabitsPage() {
                   const time = parseReminderInput(e.target.value);
                   if (editing) setHabitReminder(editing, time ?? null);
                 }}
-                className="num rounded-[10px] border border-line bg-bg px-2 py-1 text-[var(--text-sm)]"
+                className="num rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1 text-[var(--text-sm)]"
               />
               <button
                 type="button"
@@ -388,13 +388,13 @@ export function HabitsPage() {
             }}
             placeholder="عادة جديدة، مثلاً: أذكار الصباح"
             aria-label="عادة جديدة"
-            className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
+            className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
           />
           <button
             type="button"
             onClick={submit}
             aria-label="أضف"
-            className="grid h-10 w-10 place-items-center rounded-[12px] bg-accent text-white"
+            className="grid h-10 w-10 place-items-center rounded-[var(--radius-md)] bg-accent text-white"
           >
             <Icon name="plus" size={16} />
           </button>
