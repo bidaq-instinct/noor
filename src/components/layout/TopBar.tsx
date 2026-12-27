@@ -38,18 +38,23 @@ export function TopBar() {
     <>
     <header className="sticky top-0 z-20 rounded-b-[var(--radius-xl)] bg-gradient-to-b from-hero-from to-hero-to px-3 pb-3.5 min-[360px]:px-4 pt-[calc(10px+env(safe-area-inset-top))] text-white shadow-[var(--shadow-2)]">
       <div className="mx-auto flex w-full max-w-[600px] items-center justify-between gap-2 min-[360px]:gap-3">
-        <Link to="/" className="tap flex items-center gap-2.5 rounded-[var(--radius-md)]">
+        <Link to="/" className="tap flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)]">
           <span className="grid h-9 w-9 place-items-center rounded-[var(--radius-md)] bg-white/15 text-[var(--text-base)] font-semibold">
             ن
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block text-[var(--text-md)] font-bold tracking-tight">نور</span>
+            {/* The three pills take about 172px of the bar. A nowrap subtitle
+                ran underneath them at 320 and again at 360, so it wraps
+                wherever it must and sits on one line only when it fits. */}
             {subtitle && (
-              <span className="block whitespace-nowrap text-[var(--text-xs)] font-normal text-white/75">{subtitle}</span>
+              <span className="block break-words text-[var(--text-xs)] font-normal leading-tight text-white/75">
+                {subtitle}
+              </span>
             )}
           </span>
         </Link>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-1.5 min-[360px]:gap-2">
           {/* وضع العيلة: whose data is on screen right now */}
           <button
             type="button"
