@@ -48,6 +48,7 @@ function paintTajweed(word: string, start: number, spans: TajweedSpan[]) {
 }
 
 const LONG_PRESS_MS = 450;
+const LEGEND_MAX = 6;
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
 export function MushafPage() {
@@ -57,6 +58,7 @@ export function MushafPage() {
   const { data: quran } = useQuran();
   const { data, error } = useMushaf();
   const [jump, setJump] = useState('');
+  const [legendOpen, setLegendOpen] = useState(false);
   const fontPx = useSettings((s) => s.mushafFontPx);
   const setFontPx = useSettings((s) => s.setMushafFontPx);
   const lastPage = useSettings((s) => s.mushafPage);
@@ -138,27 +140,31 @@ export function MushafPage() {
   const pageSurahs = useMemo(() => (data ? surahsOnPage(data, page) : []), [data, page]);
   const textSurahs = useMemo(() => (data ? surahsWithTextOnPage(data, page) : []), [data, page]);
   const tajweed = useTajweed(textSurahs, tajweedOn);
-  /** the colour guide names only the rules that actually occur on this page */
-  const legend = useMemo(() => {
-    const rules = tajweed.index?.rules;
-    if (!rules) return [] as [string, string][];
-    const seen = new Map<string, number>();
-    for (const surah of textSurahs) {
-      const map = tajweed.spans.get(surah);
-      if (!map) continue;
-      for (const list of Object.values(map)) {
-        for (const span of list) seen.set(span[2], (seen.get(span[2]) ?? 0) + 1);
-      }
-    }
-    return [...seen.entries()]
-      .filter(([rule]) => Boolean(rules[rule]))
-      .sort((a, b) => b[1] - a[1])
-      .map(([rule]) => [rule, rules[rule]] as [string, string]);
-  }, [tajweed, textSurahs]);
+
   // a page cuts an ayah into fragments, one per line; remember where each fragment
   // starts inside the whole ayah so a tajweed span can be painted on the right letters
   const fragCursor = new Map<string, number>();
   const pageAyahs = useMemo(() => (data ? ayahsOnPage(data, page) : []), [data, page]);
+  /**
+   * The colour guide lists only the rules that occur on this page, most used
+   * first, and never a rule that is not on screen.
+   */
+  const pageRules = useMemo(() => {
+    const rules = tajweed.index?.rules;
+    if (!rules) return [] as [string, string][];
+    const counts = new Map<string, number>();
+    for (const { surah, ayah } of pageAyahs) {
+      const list = tajweed.spans.get(surah)?.[String(ayah)];
+      if (!list) continue;
+      for (const span of list) counts.set(span[2], (counts.get(span[2]) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .filter(([rule]) => Boolean(rules[rule]))
+      .sort((a, b) => b[1] - a[1])
+      .map(([rule]) => [rule, rules[rule]] as [string, string]);
+  }, [tajweed, pageAyahs]);
+  const legendShown = pageRules.length > LEGEND_MAX ? pageRules.slice(0, LEGEND_MAX - 1) : pageRules;
+  const legendHidden = pageRules.length - legendShown.length;
 
   /**
    * Opening a page records the page, and nothing else. It used to overwrite
@@ -421,14 +427,14 @@ export function MushafPage() {
       </div>
 
       {tajweedOn && (
-        <div className="flex items-center gap-1.5 overflow-x-auto" aria-label="دليل ألوان التجويد">
-          {legend.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="دليل ألوان التجويد">
+          {legendShown.length > 0 ? (
             <>
               <span className="shrink-0 text-[var(--text-xs)] text-muted">الألوان</span>
-              {legend.map(([rule, name]) => (
+              {legendShown.map(([rule, name]) => (
                 <span
                   key={rule}
-                  className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-card px-2 py-1 text-[var(--text-xs)]"
+                  className="flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-card px-2 py-1 text-[var(--text-xs)]"
                 >
                   <span
                     aria-hidden="true"
@@ -438,6 +444,16 @@ export function MushafPage() {
                   {name}
                 </span>
               ))}
+              {legendHidden > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setLegendOpen(true)}
+                  aria-label="باقي ألوان التجويد"
+                  className="rounded-full border border-line bg-bg px-2 py-1 text-[var(--text-xs)] font-semibold text-accent"
+                >
+                  +{toArabicDigits(legendHidden)}
+                </button>
+              )}
             </>
           ) : (
             <span className="text-[var(--text-xs)] text-muted">
@@ -611,6 +627,46 @@ export function MushafPage() {
             })
           }
         />
+      )}
+
+      {legendOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end bg-black/40"
+          onClick={() => setLegendOpen(false)}
+          role="dialog"
+          aria-label="دليل ألوان التجويد"
+        >
+          <div
+            className="max-h-[70vh] w-full overflow-y-auto rounded-t-[var(--radius-lg)] bg-card p-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[var(--text-base)] font-bold">دليل ألوان التجويد</h2>
+              <button
+                type="button"
+                onClick={() => setLegendOpen(false)}
+                className="min-h-[44px] px-2 text-[var(--text-sm)] text-muted"
+              >
+                إغلاق
+              </button>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {pageRules.map(([rule, name]) => (
+                <li
+                  key={rule}
+                  className="flex items-center gap-1.5 rounded-full border border-line bg-bg px-2.5 py-1.5 text-[var(--text-xs)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: `var(--tj-${rule})` }}
+                  />
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
 
       {tafsir && (
