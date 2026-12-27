@@ -319,7 +319,7 @@ summary,
 
 .mushaf-sheet__body {
   position: relative;
-  padding: 1px 4px 0;
+  padding: 1px 8px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -443,3 +443,72 @@ summary,
   .done-burst { animation: burst 600ms var(--ease); }
 }
 @keyframes burst { 40% { scale: 1.18; box-shadow: 0 0 0 10px var(--accent-soft); } }
+
+/* ---------- tajweed colours ----------
+   One colour per rule, from the remapped cpfair spans. The letters keep their
+   shape and their place; only the ink changes. Both themes get their own value
+   so the colour stays readable on paper and on the night sheet. */
+:root {
+  --tj-hamzat_wasl: #0f766e;
+  --tj-lam_shamsiyyah: #b45309;
+  --tj-madd_2: #1d4ed8;
+  --tj-madd_246: #6d28d9;
+  --tj-madd_muttasil: #be123c;
+  --tj-madd_munfasil: #0e7490;
+  --tj-madd_6: #a21caf;
+  --tj-ghunnah: #15803d;
+  --tj-idghaam_ghunnah: #4d7c0f;
+  --tj-idghaam_no_ghunnah: #3f6212;
+  --tj-idghaam_shafawi: #0d9488;
+  --tj-iqlab: #c2410c;
+  --tj-ikhfa: #7e22ce;
+  --tj-ikhfa_shafawi: #9333ea;
+  --tj-qalqalah: #b91c1c;
+  --tj-silent: #64748b;
+  --tj-idghaam_mutajanisayn: #0c4a6e;
+  --tj-idghaam_mutaqaribayn: #78350f;
+}
+[data-theme='dark'] {
+  --tj-hamzat_wasl: #5eead4;
+  --tj-lam_shamsiyyah: #fbbf24;
+  --tj-madd_2: #93c5fd;
+  --tj-madd_246: #c4b5fd;
+  --tj-madd_muttasil: #fda4af;
+  --tj-madd_munfasil: #67e8f9;
+  --tj-madd_6: #f0abfc;
+  --tj-ghunnah: #86efac;
+  --tj-idghaam_ghunnah: #bef264;
+  --tj-idghaam_no_ghunnah: #d9f99d;
+  --tj-idghaam_shafawi: #5eead4;
+  --tj-iqlab: #fdba74;
+  --tj-ikhfa: #d8b4fe;
+  --tj-ikhfa_shafawi: #e9d5ff;
+  --tj-qalqalah: #fca5a5;
+  --tj-silent: #94a3b8;
+  --tj-idghaam_mutajanisayn: #7dd3fc;
+  --tj-idghaam_mutaqaribayn: #fcd34d;
+}
+.tj-hamzat_wasl { color: var(--tj-hamzat_wasl); }
+.tj-lam_shamsiyyah { color: var(--tj-lam_shamsiyyah); }
+.tj-madd_2 { color: var(--tj-madd_2); }
+.tj-madd_246 { color: var(--tj-madd_246); }
+.tj-madd_muttasil { color: var(--tj-madd_muttasil); }
+.tj-madd_munfasil { color: var(--tj-madd_munfasil); }
+.tj-madd_6 { color: var(--tj-madd_6); }
+.tj-ghunnah { color: var(--tj-ghunnah); }
+.tj-idghaam_ghunnah { color: var(--tj-idghaam_ghunnah); }
+.tj-idghaam_no_ghunnah { color: var(--tj-idghaam_no_ghunnah); }
+.tj-idghaam_shafawi { color: var(--tj-idghaam_shafawi); }
+.tj-iqlab { color: var(--tj-iqlab); }
+.tj-ikhfa { color: var(--tj-ikhfa); }
+.tj-ikhfa_shafawi { color: var(--tj-ikhfa_shafawi); }
+.tj-qalqalah { color: var(--tj-qalqalah); }
+.tj-silent { color: var(--tj-silent); }
+.tj-idghaam_mutajanisayn { color: var(--tj-idghaam_mutajanisayn); }
+.tj-idghaam_mutaqaribayn { color: var(--tj-idghaam_mutaqaribayn); }
+
+/* وضع الحفظ hides a word by making its ink transparent; a coloured letter must
+   stay hidden too, or the colour would give the word away. */
+.mword--hidden .tj {
+  color: inherit;
+}

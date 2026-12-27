@@ -106,11 +106,17 @@ interface SettingsState {
   city: City;
   fontPx: number;
   mushafFontPx: number;
+  /** colour the letters by tajweed rule; on by default */
+  tajweed: boolean;
+  setTajweed: (on: boolean) => void;
   method: string;
   madhab: 'shafi' | 'hanafi';
   hijriOffset: number;
   adjustments: Adjustments;
   lastRead: { surah: number; ayah: number; name?: string } | null;
+  /** ملاحظات القارئ: "surah:ayah" -> what he wrote about it */
+  notes: Record<string, string>;
+  setNote: (key: string, text: string) => void;
   bookmarks: { surah: number; ayah: number; at: number }[];
   adhkarDay: string;
   adhkarProgress: Record<string, number>;
@@ -210,11 +216,13 @@ export const DATA_DEFAULTS = {
   city: DEFAULT_CITY,
   fontPx: 26,
   mushafFontPx: 21,
+  tajweed: true,
   method: 'egyptian',
   madhab: 'shafi' as 'shafi' | 'hanafi',
   hijriOffset: 0,
   adjustments: NO_ADJUSTMENTS,
   lastRead: null as { surah: number; ayah: number; name?: string } | null,
+  notes: {} as Record<string, string>,
   bookmarks: [] as { surah: number; ayah: number; at: number }[],
   adhkarDay: todayKey(),
   adhkarProgress: {} as Record<string, number>,
@@ -252,6 +260,13 @@ export const useSettings = create<SettingsState>()(
       setAdhkarRulings: (adhkarRulings) => set({ adhkarRulings }),
       setAsmaMeaning: (asmaMeaning: boolean) => set({ asmaMeaning }),
       setMushafPage: (mushafPage) => set({ mushafPage }),
+      setNote: (key, text) =>
+        set((state) => {
+          const notes = { ...state.notes };
+          if (text.trim()) notes[key] = text;
+          else delete notes[key];
+          return { notes };
+        }),
       setOnboarded: (onboarded) => set({ onboarded }),
 
       /**
@@ -360,6 +375,7 @@ export const useSettings = create<SettingsState>()(
       setCity: (city) => set({ city }),
       setFontPx: (fontPx) => set({ fontPx }),
       setMushafFontPx: (mushafFontPx) => set({ mushafFontPx }),
+      setTajweed: (tajweed) => set({ tajweed }),
       setMethod: (method) => set({ method }),
       setMadhab: (madhab) => set({ madhab }),
       setHijriOffset: (hijriOffset) => set({ hijriOffset }),

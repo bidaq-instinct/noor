@@ -394,6 +394,18 @@ export function HomePage() {
       <Card className="p-0">
         <div className="space-y-2 px-4 py-3">
           <Link
+            to={mushafPage > 1 ? `/mushaf/${mushafPage}` : '/mushaf/1'}
+            className="press flex min-h-[52px] items-center justify-between gap-2 rounded-[var(--radius-md)] bg-accent px-4 py-2.5 text-white"
+          >
+            <span className="min-w-0">
+              <span className="block text-[var(--text-base)] font-bold">كمل من هنا</span>
+              <span className="block text-[var(--text-xs)] text-white/80">
+                {mushafPage > 1 ? `صفحة ${toArabicDigits(mushafPage)}` : 'ابدأ من أول المصحف'}
+              </span>
+            </span>
+            <Icon name="back" size={18} className="rotate-180" />
+          </Link>
+          <Link
             to={lastRead ? ayahHref(lastRead.surah, lastRead.ayah) : mushafPage > 1 ? `/mushaf/${mushafPage}` : '/quran/1'}
             className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2.5"
           >

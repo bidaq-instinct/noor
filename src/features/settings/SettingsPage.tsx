@@ -14,6 +14,7 @@ import { CityPicker } from '../location/CityPicker';
 import { applyBackup, buildBackup, readBackup } from '../../lib/backup';
 import { PrivacySection } from './PrivacySection';
 import { ACCENTS, applyAccent, readAccent } from '../../lib/accent';
+import { useTajweedAttribution, useTajweedSource } from '../../lib/tajweed';
 import type { ThemeMode } from '../../types';
 
 const MADHAB_OPTIONS: { id: 'shafi' | 'hanafi'; label: string }[] = [
@@ -49,6 +50,8 @@ const THEMES: { id: ThemeMode; label: string }[] = [
  * changed behaviour or default.
  */
 export function SettingsPage() {
+  const tajweedNote = useTajweedAttribution();
+  const tajweedSource = useTajweedSource();
   const {
     theme,
     city,
@@ -355,6 +358,12 @@ export function SettingsPage() {
               [
                 'نص القرآن',
                 'بالرسم العثماني من مشروع تنزيل (Tanzil.net)، نسخة ١.١ (فبراير ٢٠٢١)، برخصة CC BY 3.0، والنص منقول كما هو بلا تغيير. الملف والرخصة في public/data/quran-text-LICENSE.txt.',
+              ],
+              [
+                'التجويد',
+                tajweedNote
+                  ? `${tajweedNote}${tajweedSource ? ` — ${tajweedSource}` : ''}`
+                  : 'ألوان التجويد بتتحمّل من ملف بيانات التطبيق مع نص المصحف.',
               ],
               ['التفاسير', 'المنتخب والميسر والوسيط.'],
               [
