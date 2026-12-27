@@ -40,7 +40,7 @@ export function AudioBar({
 
   return createPortal(
     <div className="fixed inset-x-0 bottom-[64px] z-30 mx-auto w-full max-w-[560px] px-2 pb-1">
-      <div className="rounded-[16px] border border-line bg-card/95 px-3 py-2 shadow-[0_-4px_18px_rgba(0,0,0,0.08)] backdrop-blur">
+      <div className="rounded-[var(--radius-lg)] border border-line bg-card/95 px-3 py-2 shadow-[0_-4px_18px_rgba(0,0,0,0.08)] backdrop-blur">
         <div className="flex items-center gap-2">
           <button
             type="button"
