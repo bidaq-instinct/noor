@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
-import type { PrayerSlot } from '../../types';
 import { useClock } from '../../hooks/useClock';
 import { Countdown } from '../../components/ui/Countdown';
 import { formatClock, toArabicDigits } from '../../lib/format';
@@ -11,7 +10,7 @@ import { portionFor } from '../../lib/khatma';
 import { hijriDate, weekdayName } from '../../lib/hijri';
 import { isRamadan, nextRamadanEvent, normaliseRamadan, ramadanDay, ramadanTimes } from '../../lib/ramadan';
 import { travelSuggestion } from '../../lib/travel';
-import { currentPrayerIndex, daySlots, nextPrayer } from '../../lib/prayer';
+import { daySlots, nextPrayer, prayerRows } from '../../lib/prayer';
 import { getNextAction } from '../../lib/nextAction';
 import { dueReviews } from '../../lib/hifz';
 import { todayKey, useSettings } from '../../app/store';
@@ -89,12 +88,6 @@ export function HomePage() {
   const next = nextPrayer(now, city, options);
   const hijri = hijriDate(now, hijriOffset);
 
-  /**
-   * «دلوقتي» belongs to the last prayer whose time has passed, and it keeps that
-   * place until the next prayer starts. Sunrise sits in the same slot list but is
-   * not a prayer, so it can never carry the label.
-   */
-  const currentIndex = currentPrayerIndex(slots, now);
   const todayPortion = khatma ? portionFor(khatma, todayKey(now)) : null;
   const adhkarCountedToday = adhkarDay === todayKey(now) ? Object.keys(adhkarProgress).length : 0;
   const khatmaPagesLeft = todayPortion ? Math.max(0, todayPortion.target - todayPortion.doneToday) : 0;
@@ -235,23 +228,18 @@ export function HomePage() {
         </div>
       </Link>
 
-      {/* 2. the prayers of the day: the one that is now and the one after it */}
+      {/* 2. the prayers of the day, all five of them. Nothing is hidden because
+          of the clock: what has passed stays on the card, marked as passed, and
+          the next prayer is the one that stands out. */}
       <Card className="p-0">
         <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
-          <h2 className="text-[var(--text-base)] font-semibold">مواقيت النهارده</h2>
+          <h2 className="text-[var(--text-base)] font-semibold">مواقيت الصلاة</h2>
           <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[var(--text-sm)] text-accent">
             كل المواقيت
           </Link>
         </div>
         <ul className="divide-y divide-line">
-          {/* now first, then what comes after it: reading down the card is reading forward in the day */}
-          {((): PrayerSlot[] => {
-            const current = slots[currentIndex];
-            if (!current || current.key === next.slot.key) return [next.slot];
-            return [current, next.slot];
-          })().map((slot) => {
-              const isCurrent = slot.key === slots[currentIndex]?.key;
-              const isNext = slot.key === next.slot.key;
+          {prayerRows(slots, now, next.slot.key).map(({ slot, passed, isCurrent, isNext }) => {
               const nextIsTomorrow = isNext && next.tomorrow;
               return (
                 <li
@@ -259,12 +247,14 @@ export function HomePage() {
                   className={'flex items-center justify-between gap-2 px-4 py-2 ' + (isNext ? 'bg-accent-soft/60' : '')}
                 >
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className={isNext ? 'font-semibold text-accent' : ''}>{slot.name}</span>
+                    <span className={isNext ? 'font-semibold text-accent' : passed ? 'text-muted' : ''}>
+                      {slot.name}
+                    </span>
                     {isCurrent && (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">دلوقتي</span>
+                      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">دلوقتي</span>
                     )}
                     {nextIsTomorrow && (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">بكرة</span>
+                      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">بكرة</span>
                     )}
                     <span
                       className={
