@@ -32,14 +32,19 @@ export const STORE_KEY = 'noor-settings';
  * golden day already judged those habits, so no past day changes.
  * 14 -> 15 added asmaMeaning (whether the name's explanation shows in its
  * sheet); it starts on, so an older payload simply starts showing it.
+ * 16 -> 17 added garden (what the seeds bought: the structures raised and the
+ * decorations placed). An older payload starts with an empty garden, and its
+ * seeds are whatever its golden days have already earned, so nobody's garden
+ * starts behind where their record already put it.
  */
-export const STORE_VERSION = 16;
+export const STORE_VERSION = 17;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
 import { normaliseHabitLog, normaliseHabits } from './habits';
 import { normaliseSabrDays } from './sabrDay';
 import { normaliseTawba } from './tawba';
+import { normaliseGarden } from './garden';
 import { normaliseSunanLog } from './sunan';
 import { normaliseBeadHistory } from './tasbihGoal';
 import { firstProfile, normaliseProfileData, normaliseProfiles } from './profiles';
@@ -105,6 +110,9 @@ export function migrateState<T extends Record<string, unknown>>(
         break;
       case 'sabrDays':
         base[key] = normaliseSabrDays(value);
+        break;
+      case 'garden':
+        base[key] = normaliseGarden(value);
         break;
       case 'tawba':
         base[key] = normaliseTawba(value);

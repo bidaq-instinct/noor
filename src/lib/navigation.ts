@@ -44,7 +44,7 @@ export const HOME_MORE: NavItem[] = [
   { to: '/tasbih', label: 'السبحة', icon: 'clock', hint: 'عداد وورد' },
   { to: '/hifz', label: 'وضع الحفظ', icon: 'book', hint: 'خطة حفظ ومراجعة' },
   { to: '/asmas', label: 'أسماء الله الحسنى', icon: 'beads', hint: 'ومشاركة كصورة' },
-  { to: '/oasis', label: 'الواحة', icon: 'sun', hint: 'نبته لكل يوم ذهبي' },
+  { to: '/oasis', label: 'الحديقة', icon: 'sun', hint: 'شجرة ومسجد بيكبروا مع كل يوم ذهبي' },
   { to: '/salih', label: 'صالح', icon: 'book', hint: 'تأمّل بآية وحديث' },
   { to: '/mosques', label: 'المساجد', icon: 'pin', hint: 'أقرب المساجد المشهورة' },
   { to: '/dua', label: 'الأدعية', icon: 'beads', hint: 'بصفحتها وبابها' },

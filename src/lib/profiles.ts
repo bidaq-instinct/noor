@@ -35,6 +35,7 @@ export const PERSONAL_KEYS = [
   'bookmarks',
   'lastRead',
   'khatma',
+  'garden',
 ] as const;
 
 export const DEFAULT_PROFILE_NAME = 'أنا';

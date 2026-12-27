@@ -443,3 +443,10 @@ summary,
   .done-burst { animation: burst 600ms var(--ease); }
 }
 @keyframes burst { 40% { scale: 1.18; box-shadow: 0 0 0 10px var(--accent-soft); } }
+
+/* الحديقة: the quiet celebration when something is placed. Nothing moves for
+   anyone who asked for reduced motion — the item simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .garden-pop { animation: garden-pop 700ms var(--ease) both; transform-box: fill-box; transform-origin: center bottom; }
+}
+@keyframes garden-pop { 0% { opacity: 0; scale: 0.6; } 60% { opacity: 1; scale: 1.06; } 100% { scale: 1; } }

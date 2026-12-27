@@ -30,6 +30,15 @@ import {
 } from '../lib/habits';
 import { normaliseHabitReminder } from '../lib/habitReminders';
 import {
+  EMPTY_GARDEN,
+  canBuyDecor,
+  canBuildNext,
+  goldenDaysCount,
+  nextStructure,
+  seedsBalance,
+  type GardenState,
+} from '../lib/garden';
+import {
   MAX_PROFILES,
   cleanProfileName,
   emptyPersonal,
@@ -173,6 +182,12 @@ interface SettingsState {
   /** سنن اليوم: the daily checklist */
   sunan: SunanLog;
   toggleSunnah: (day: string, id: string) => void;
+  /** الحديقة: what the seeds bought. The balance itself is derived, never stored. */
+  garden: GardenState;
+  /** «ابنِ»: raises the next structure, and only when the seeds are there */
+  buildNext: () => void;
+  /** places one decoration, and only when the seeds are there and there is room */
+  buyDecor: (id: string) => void;
   /** Sabr Day: one protected day per month, neutral for the streaks */
   sabrDays: SabrDays;
   protectSabrDay: (day: string) => void;
@@ -243,6 +258,7 @@ export const DATA_DEFAULTS = {
   habits: EMPTY_HABITS,
   habitLog: EMPTY_HABIT_LOG,
   sabrDays: [] as SabrDays,
+  garden: EMPTY_GARDEN,
   tawba: EMPTY_TAWBA,
   sunan: EMPTY_SUNAN_LOG,
   habitReminderOn: false,
@@ -547,6 +563,30 @@ export const useSettings = create<SettingsState>()(
         set((state) => ({ tawba: addEntry(state.tawba, day, prompt, text, Date.now()) })),
       removeTawba: (id) => set((state) => ({ tawba: removeEntry(state.tawba, id) })),
       toggleSunnah: (day, id) => set((state) => ({ sunan: toggleSunnah(state.sunan, day, id) })),
+      /**
+       * One write, and nothing at all when the seeds are not there: a purchase is
+       * all or nothing, so a balance can never go negative and a half-bought
+       * garden can never be stored.
+       */
+      buildNext: () =>
+        set((state) => {
+          const balance = seedsBalance(
+            goldenDaysCount(state.habits, state.habitLog, state.prayerLog, todayKey()),
+            state.garden,
+          );
+          const next = nextStructure(state.garden);
+          if (!next || !canBuildNext(state.garden, balance)) return {};
+          return { garden: { ...state.garden, built: [...state.garden.built, next.id] } };
+        }),
+      buyDecor: (id) =>
+        set((state) => {
+          const balance = seedsBalance(
+            goldenDaysCount(state.habits, state.habitLog, state.prayerLog, todayKey()),
+            state.garden,
+          );
+          if (!canBuyDecor(state.garden, balance, id)) return {};
+          return { garden: { ...state.garden, decor: [...state.garden.decor, { id, day: todayKey() }] } };
+        }),
       protectSabrDay: (day) => set((state) => ({ sabrDays: protectDay(state.sabrDays, day) })),
       clearSabrDay: (day) => set((state) => ({ sabrDays: unprotectDay(state.sabrDays, day) })),
       toggleFavorite: (id) =>
