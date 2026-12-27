@@ -295,13 +295,13 @@ export function GardenPage() {
         >
           <defs>
             <linearGradient id="garden-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#dff1e4" />
-              <stop offset="70%" stopColor="#eef7ec" />
-              <stop offset="100%" stopColor="#f6fbf3" />
+              <stop offset="0%" stopColor="var(--garden-sky-1, #dff1e4)" />
+              <stop offset="70%" stopColor="var(--garden-sky-2, #eef7ec)" />
+              <stop offset="100%" stopColor="var(--garden-sky-3, #f6fbf3)" />
             </linearGradient>
             <linearGradient id="garden-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7cc08b" />
-              <stop offset="100%" stopColor="#4f9a67" />
+              <stop offset="0%" stopColor="var(--garden-grass-1, #7cc08b)" />
+              <stop offset="100%" stopColor="var(--garden-grass-2, #4f9a67)" />
             </linearGradient>
             <linearGradient id="garden-water" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#8fd3e8" />
