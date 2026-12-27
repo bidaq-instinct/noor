@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
-import { HOME_GROUPS, HOME_MORE } from '../../lib/navigation';
 import type { PrayerSlot } from '../../types';
-import { useNow } from '../../hooks/useNow';
-import { countdown, formatClock, toArabicDigits } from '../../lib/format';
+import { useClock } from '../../hooks/useClock';
+import { Countdown } from '../../components/ui/Countdown';
+import { formatClock, toArabicDigits } from '../../lib/format';
 import { ayahHref } from '../../lib/links';
 import { portionFor } from '../../lib/khatma';
 import { hijriDate, weekdayName } from '../../lib/hijri';
@@ -23,9 +23,8 @@ import { CityPicker } from '../location/CityPicker';
 import type { City } from '../../types';
 
 
-/** كل الأقسام, grouped by what the reader is trying to do rather than by screen name. */
 export function HomePage() {
-  const now = useNow(1000);
+  const { now, refresh } = useClock(60_000);
   const city = useSettings((s) => s.city);
   const method = useSettings((s) => s.method);
   const madhab = useSettings((s) => s.madhab);
@@ -88,7 +87,6 @@ export function HomePage() {
   const options = { method, madhab, adjustments };
   const slots = useMemo(() => daySlots(now, city, options), [dayKey, city, method, madhab, adjustments]);
   const next = nextPrayer(now, city, options);
-  const cd = countdown(next.remaining);
   const hijri = hijriDate(now, hijriOffset);
 
   /**
@@ -160,7 +158,7 @@ export function HomePage() {
                 setCity(travel.city);
                 setTravel(null);
               }}
-              className="min-h-[44px] rounded-[11px] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
+              className="min-h-[44px] rounded-[var(--radius-md)] bg-accent px-3 text-[var(--text-sm)] font-semibold text-white"
             >
               حدّث
             </button>
@@ -170,7 +168,7 @@ export function HomePage() {
                 localStorage.setItem(`noor-travel-dismissed-${todayKey()}`, '1');
                 setTravel(null);
               }}
-              className="min-h-[44px] rounded-[11px] border border-line px-3 text-[var(--text-sm)] text-muted"
+              className="min-h-[44px] rounded-[var(--radius-md)] border border-line px-3 text-[var(--text-sm)] text-muted"
             >
               مش دلوقتي
             </button>
@@ -191,7 +189,7 @@ export function HomePage() {
           <p className="text-[var(--text-sm)]">
             فاضل على {ramadanEvent.kind === 'imsak' ? 'الإمساك' : 'الفطار'}:{' '}
             <span className="num font-semibold">
-              {countdown(Math.max(0, ramadanEvent.at.getTime() - now.getTime())).label}
+              <Countdown to={ramadanEvent.at} onDone={refresh} />
             </span>
           </p>
         </Card>
@@ -215,7 +213,11 @@ export function HomePage() {
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <small className="text-[var(--text-sm)] font-normal text-white/90">فاضل</small>
-            <span className="text-[var(--text-xl)] font-bold tracking-tight">{cd.label}</span>
+            <Countdown
+              to={new Date(now.getTime() + next.remaining)}
+              onDone={refresh}
+              className="text-[var(--text-xl)] font-bold tracking-tight"
+            />
           </div>
           {afterNext && (
             <p className="mt-1 text-[var(--text-sm)] text-white/85">
@@ -278,7 +280,10 @@ export function HomePage() {
                       type="button"
                       aria-label={`${slot.name}: صليتها`}
                       aria-pressed={markFor(prayerLog, today, slot.key) === 'prayed'}
-                      onClick={() => markPrayer(today, slot.key, 'prayed')}
+                      onClick={() => {
+                        navigator.vibrate?.(15);
+                        markPrayer(today, slot.key, 'prayed');
+                      }}
                       className={
                         'grid h-11 w-11 place-items-center rounded-full border ' +
                         (markFor(prayerLog, today, slot.key) === 'prayed'
@@ -292,7 +297,10 @@ export function HomePage() {
                       type="button"
                       aria-label={`${slot.name}: فاتتني`}
                       aria-pressed={markFor(prayerLog, today, slot.key) === 'missed'}
-                      onClick={() => markPrayer(today, slot.key, 'missed')}
+                      onClick={() => {
+                        navigator.vibrate?.(15);
+                        markPrayer(today, slot.key, 'missed');
+                      }}
                       className={
                         'grid h-11 w-11 place-items-center rounded-full border ' +
                         (markFor(prayerLog, today, slot.key) === 'missed'
@@ -313,9 +321,9 @@ export function HomePage() {
       {nextAction.id !== 'none' && nextAction.to && (
         <Link
           to={nextAction.to}
-          className="flex items-center gap-2.5 rounded-[18px] border border-accent/40 bg-accent-soft/50 p-3 active:opacity-95"
+          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-accent/40 bg-accent-soft/50 p-3 active:opacity-95"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-accent/15 text-accent">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-md)] bg-accent/15 text-accent">
             <Icon name="check" size={18} />
           </span>
           <span className="min-w-0 flex-1">
@@ -350,7 +358,7 @@ export function HomePage() {
           aria-expanded={hadithOpen}
           className="flex w-full items-start gap-2.5 text-start"
         >
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-gold/15 text-gold-ink">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-gold/15 text-gold-ink">
             <Icon name="book" size={16} />
           </span>
           <span className="min-w-0 flex-1">
@@ -373,7 +381,7 @@ export function HomePage() {
               onClick={() =>
                 shareImage({ text: hadith.text, reference: `${hadith.source} — ${hadith.grading}`, kind: 'hadith' })
               }
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[var(--text-xs)] text-muted"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-3 text-[var(--text-xs)] text-muted"
             >
               <Icon name="share" size={13} />
               شارك كصورة
@@ -387,7 +395,7 @@ export function HomePage() {
         <div className="space-y-2 px-4 py-3">
           <Link
             to={lastRead ? ayahHref(lastRead.surah, lastRead.ayah) : mushafPage > 1 ? `/mushaf/${mushafPage}` : '/quran/1'}
-            className="flex items-center gap-2.5 rounded-[14px] border border-line bg-card px-3 py-2.5"
+            className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2.5"
           >
             <Icon name={lastRead ? 'bookmark' : 'book'} size={16} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1">
@@ -411,33 +419,26 @@ export function HomePage() {
         </div>
       </Card>
 
-      <Card className="p-0">
-        <div className="px-4 pb-1 pt-3.5">
-          <h2 className="text-[var(--text-base)] font-semibold">كل الأقسام</h2>
-        </div>
-        <ul className="divide-y divide-line">
-          {HOME_GROUPS.map((group) => (
-            <li key={group.title} className="px-4 py-1.5">
-              <p className="mb-1 text-[var(--text-xs)] font-semibold text-muted">{group.title}</p>
-              <div className="grid grid-cols-3 gap-1">
-                {group.to
-                  .map((to) => HOME_MORE.find((item) => item.to === to))
-                  .filter((item): item is (typeof HOME_MORE)[number] => Boolean(item))
-                  .map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line bg-card px-2 active:bg-accent-soft/40"
-                    >
-                      <Icon name={item.icon} size={13} className="shrink-0 text-accent" />
-                      <span className="min-w-0 truncate text-[var(--text-xs)] font-medium">{item.label}</span>
-                    </Link>
-                  ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      {/* 7. today's prayers at a glance; fills as they are marked */}
+      {(() => {
+        const prayed = (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).filter(
+          (key) => markFor(prayerLog, today, key) === 'prayed',
+        ).length;
+        return (
+          <Link to="/stats" className="press block rounded-[var(--radius-lg)] border border-line bg-card p-4">
+            <span className="flex justify-between text-[var(--text-sm)] font-semibold">
+              <span>متابعتي</span>
+              <span className="num text-accent">صليت {toArabicDigits(prayed)} من ٥</span>
+            </span>
+            <span className="mt-2 block h-2 overflow-hidden rounded-full bg-accent-soft">
+              <span
+                className="block h-full rounded-full bg-accent transition-[width] duration-500"
+                style={{ width: `${prayed * 20}%` }}
+              />
+            </span>
+          </Link>
+        );
+      })()}
 
       <p className="px-1 pb-2 text-center text-[var(--text-xs)] text-muted">
         طريقة الحساب: {method === 'egyptian' ? 'الهيئة المصرية العامة للمساحة' : 'حسب الإعدادات'}
