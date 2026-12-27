@@ -55,7 +55,7 @@ export function QuranPage() {
 
   return (
     <div className="fade-up space-y-3">
-      <div className="flex gap-1.5 rounded-[14px] border border-line bg-card p-1">
+      <div className="flex gap-1.5 rounded-[var(--radius-md)] border border-line bg-card p-1">
         {(
           [
             { id: 'surahs', label: 'السور' },
@@ -70,7 +70,7 @@ export function QuranPage() {
               clear();
             }}
             className={
-              'flex-1 min-h-[44px] rounded-[11px] px-3 py-1.5 text-[var(--text-sm)] ' +
+              'flex-1 min-h-[44px] rounded-[var(--radius-md)] px-3 py-1.5 text-[var(--text-sm)] ' +
               (mode === tab.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted')
             }
           >
@@ -79,7 +79,7 @@ export function QuranPage() {
         ))}
       </div>
 
-      <label className="flex items-center gap-2 rounded-[16px] border border-line bg-card px-3.5 py-2.5 shadow-[var(--shadow-card)]">
+      <label className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-line bg-card px-3.5 py-2.5 shadow-[var(--shadow-card)]">
         <Icon name="search" size={18} className="text-muted" />
         <input
           value={query}
@@ -97,12 +97,12 @@ export function QuranPage() {
       {loading && (
         <div className="space-y-2">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-[62px] animate-pulse rounded-[16px] bg-card" />
+            <div key={i} className="h-[62px] animate-pulse rounded-[var(--radius-lg)] bg-card" />
           ))}
         </div>
       )}
 
-      {error && <p className="rounded-[16px] bg-card p-4 text-center text-[var(--text-sm)] text-danger">{error}</p>}
+      {error && <p className="rounded-[var(--radius-lg)] bg-card p-4 text-center text-[var(--text-sm)] text-danger">{error}</p>}
 
       {mode === 'ayahs' && data && (
         <>
@@ -116,7 +116,7 @@ export function QuranPage() {
             {hits.map((hit) => {
               const page = pageOf ? pageOf(hit.surah, hit.ayah) : null;
               return (
-                <li key={`${hit.surah}-${hit.ayah}`} className="rounded-[16px] border border-line bg-card shadow-[var(--shadow-card)]">
+                <li key={`${hit.surah}-${hit.ayah}`} className="rounded-[var(--radius-lg)] border border-line bg-card shadow-[var(--shadow-card)]">
                   <Link to={`/mushaf/${page ?? 1}`} className="block px-3.5 pb-1.5 pt-3">
                     <span className="mb-1 flex items-center justify-between text-[var(--text-xs)] text-accent">
                       <span>
@@ -146,13 +146,13 @@ export function QuranPage() {
             <button
               type="button"
               onClick={loadMore}
-              className="w-full rounded-[14px] border border-line bg-card px-3 py-3 text-[var(--text-sm)] text-accent"
+              className="w-full rounded-[var(--radius-md)] border border-line bg-card px-3 py-3 text-[var(--text-sm)] text-accent"
             >
               اعرض المزيد ({toArabicDigits(total - hits.length)} كمان)
             </button>
           )}
           {!searching && query.trim().length >= 2 && hits.length === 0 && (
-            <p className="rounded-[16px] bg-card p-4 text-center text-[var(--text-sm)] text-muted">
+            <p className="rounded-[var(--radius-lg)] bg-card p-4 text-center text-[var(--text-sm)] text-muted">
               مفيش آية فيها الكلمة دي. جرّب كلمة أقصر.
             </p>
           )}
@@ -160,7 +160,7 @@ export function QuranPage() {
       )}
 
       {mode === 'surahs' && data && (
-        <ul className="overflow-hidden rounded-[18px] border border-line bg-card shadow-[var(--shadow-1)]">
+        <ul className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-card shadow-[var(--shadow-1)]">
           {surahs.map((s) => (
             <li key={s.n} className="border-b border-line last:border-b-0">
               <Link
@@ -184,20 +184,20 @@ export function QuranPage() {
       )}
 
       {mode === 'surahs' && data && surahs.length === 0 && (
-        <p className="rounded-[16px] bg-card p-4 text-center text-[var(--text-sm)] text-muted">مفيش سورة بالاسم ده</p>
+        <p className="rounded-[var(--radius-lg)] bg-card p-4 text-center text-[var(--text-sm)] text-muted">مفيش سورة بالاسم ده</p>
       )}
 
       <div className="grid grid-cols-2 gap-2">
         <Link
           to="/mushaf/1"
-          className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
+          className="flex items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
         >
           <Icon name="book" size={15} />
           المصحف بالصفحات
         </Link>
         <Link
           to="/khatma"
-          className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
+          className="flex items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
         >
           <Icon name="bookmark" size={15} />
           الختمة والورد
@@ -206,7 +206,7 @@ export function QuranPage() {
 
       <Link
         to="/bookmarks"
-        className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
+        className="flex items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2.5 min-h-[44px] text-[var(--text-sm)] text-accent"
       >
         <Icon name="bookmark" size={15} />
         العلامات المرجعية
