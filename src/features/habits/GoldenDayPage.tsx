@@ -7,7 +7,6 @@ import { formatDayMonth, toArabicDigits } from '../../lib/format';
 import { flameFor } from '../../lib/flame';
 import { todayKey, useSettings } from '../../app/store';
 import {
-  PRAYERS_HABIT_NAME,
   dayProgress,
   dueHabits,
   goldenDay,
