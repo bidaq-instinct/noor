@@ -161,15 +161,15 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={useMyLocation}
-          className="mb-3 flex w-full items-center justify-center gap-2 rounded-[14px] bg-accent px-3 py-2.5 text-[var(--text-base)] font-semibold text-white"
+          className="mb-3 flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-accent px-3 py-2.5 text-[var(--text-base)] font-semibold text-white"
         >
           <Icon name="pin" size={17} />
           {status === 'locating' ? 'بحدد موقعك…' : 'استخدم موقعي الحالي'}
         </button>
 
-        {message && <p className="mb-3 rounded-[12px] bg-danger/10 p-2.5 text-[var(--text-sm)] text-danger">{message}</p>}
+        {message && <p className="mb-3 rounded-[var(--radius-md)] bg-danger/10 p-2.5 text-[var(--text-sm)] text-danger">{message}</p>}
 
-        <label className="mb-2 flex items-center gap-2 rounded-[14px] border border-line bg-bg px-3 py-2.5">
+        <label className="mb-2 flex items-center gap-2 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2.5">
           <Icon name="search" size={17} className="text-muted" />
           <input
             value={query}
@@ -198,7 +198,7 @@ export function CityPicker({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => choose(c)}
                 className={
-                  'flex w-full items-center justify-between rounded-[12px] border px-3 py-2.5 text-start ' +
+                  'flex w-full items-center justify-between rounded-[var(--radius-md)] border px-3 py-2.5 text-start ' +
                   (c.name === city.name ? 'border-accent bg-accent-soft' : 'border-line bg-bg')
                 }
               >
