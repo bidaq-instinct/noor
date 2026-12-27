@@ -140,3 +140,14 @@ export function normaliseTaskSeeds(value: unknown): TaskSeeds {
   const opening = typeof raw.openingEarned === 'number' && Number.isFinite(raw.openingEarned) ? raw.openingEarned : 0;
   return { openingEarned: Math.max(0, opening), paid, bonus: [...new Set(bonus)] };
 }
+
+/** Reads a stored set of checks back into shape: known task ids, nothing else. */
+export function normaliseTaskLog(value: unknown): Record<string, TaskId[]> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  const out: Record<string, TaskId[]> = {};
+  for (const [day, ids] of Object.entries(value as Record<string, unknown>)) {
+    const clean = cleanTaskIds(ids);
+    if (clean.length) out[day] = clean;
+  }
+  return out;
+}

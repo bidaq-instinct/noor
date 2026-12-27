@@ -33,11 +33,16 @@ import {
   EMPTY_GARDEN,
   canBuyDecor,
   canBuildNext,
-  goldenDaysCount,
   nextStructure,
-  seedsBalance,
   type GardenState,
 } from '../lib/garden';
+import {
+  EMPTY_TASK_SEEDS,
+  payTasks,
+  seedsBalanceNow,
+  type TaskId,
+  type TaskSeeds,
+} from '../lib/taskSeeds';
 import {
   MAX_PROFILES,
   cleanProfileName,
@@ -62,6 +67,9 @@ const NO_ADJUSTMENTS: Adjustments = {
   maghrib: 0,
   isha: 0,
 };
+
+/** The tasks checked on a day, or none. */
+const tasksOf = (log: Record<string, TaskId[]>, day: string): TaskId[] => log[day] ?? [];
 
 export interface CustomDhikr {
   id: string;
@@ -190,6 +198,15 @@ interface SettingsState {
   toggleSunnah: (day: string, id: string) => void;
   /** الحديقة: what the seeds bought. The balance itself is derived, never stored. */
   garden: GardenState;
+  /** مهام اليوم: which of the three tasks are checked on a day, and the seeds paid */
+  taskLog: Record<string, TaskId[]>;
+  /**
+   * The seed ledger. A seed that has been paid stays paid: unchecking a task
+   * leaves it, re-checking pays nothing, and a day pays 4 at most.
+   */
+  taskSeeds: TaskSeeds;
+  /** checks or unchecks one of the day's tasks, and pays it the first time only */
+  toggleTask: (day: string, id: TaskId) => void;
   /** «ابنِ»: raises the next structure, and only when the seeds are there */
   buildNext: () => void;
   /** places one decoration, and only when the seeds are there and there is room */
@@ -267,6 +284,8 @@ export const DATA_DEFAULTS = {
   habitLog: EMPTY_HABIT_LOG,
   sabrDays: [] as SabrDays,
   garden: EMPTY_GARDEN,
+  taskLog: {} as Record<string, TaskId[]>,
+  taskSeeds: EMPTY_TASK_SEEDS,
   tawba: EMPTY_TAWBA,
   sunan: EMPTY_SUNAN_LOG,
   habitReminderOn: false,
@@ -580,26 +599,34 @@ export const useSettings = create<SettingsState>()(
       removeTawba: (id) => set((state) => ({ tawba: removeEntry(state.tawba, id) })),
       toggleSunnah: (day, id) => set((state) => ({ sunan: toggleSunnah(state.sunan, day, id) })),
       /**
+       * Checks a task off, or unchecks it. Unchecking never takes a seed back:
+       * the ledger keeps what the day already paid, and checking again pays
+       * nothing, so tapping a task on and off cannot earn twice.
+       */
+      toggleTask: (day, id) =>
+        set((state) => {
+          const today = tasksOf(state.taskLog, day);
+          const next = today.includes(id) ? today.filter((t) => t !== id) : [...today, id];
+          const taskLog = { ...state.taskLog };
+          if (next.length) taskLog[day] = next;
+          else delete taskLog[day];
+          return { taskLog, taskSeeds: payTasks(state.taskSeeds, day, next) };
+        }),
+      /**
        * One write, and nothing at all when the seeds are not there: a purchase is
        * all or nothing, so a balance can never go negative and a half-bought
        * garden can never be stored.
        */
       buildNext: () =>
         set((state) => {
-          const balance = seedsBalance(
-            goldenDaysCount(state.habits, state.habitLog, state.prayerLog, todayKey()),
-            state.garden,
-          );
+          const balance = seedsBalanceNow(state.taskSeeds, state.garden);
           const next = nextStructure(state.garden);
           if (!next || !canBuildNext(state.garden, balance)) return {};
           return { garden: { ...state.garden, built: [...state.garden.built, next.id] } };
         }),
       buyDecor: (id) =>
         set((state) => {
-          const balance = seedsBalance(
-            goldenDaysCount(state.habits, state.habitLog, state.prayerLog, todayKey()),
-            state.garden,
-          );
+          const balance = seedsBalanceNow(state.taskSeeds, state.garden);
           if (!canBuyDecor(state.garden, balance, id)) return {};
           return { garden: { ...state.garden, decor: [...state.garden.decor, { id, day: todayKey() }] } };
         }),
