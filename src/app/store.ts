@@ -111,6 +111,9 @@ interface SettingsState {
   hijriOffset: number;
   adjustments: Adjustments;
   lastRead: { surah: number; ayah: number; name?: string } | null;
+  /** ملاحظات القارئ: "surah:ayah" -> what he wrote about it */
+  notes: Record<string, string>;
+  setNote: (key: string, text: string) => void;
   bookmarks: { surah: number; ayah: number; at: number }[];
   adhkarDay: string;
   adhkarProgress: Record<string, number>;
@@ -215,6 +218,7 @@ export const DATA_DEFAULTS = {
   hijriOffset: 0,
   adjustments: NO_ADJUSTMENTS,
   lastRead: null as { surah: number; ayah: number; name?: string } | null,
+  notes: {} as Record<string, string>,
   bookmarks: [] as { surah: number; ayah: number; at: number }[],
   adhkarDay: todayKey(),
   adhkarProgress: {} as Record<string, number>,
@@ -252,6 +256,13 @@ export const useSettings = create<SettingsState>()(
       setAdhkarRulings: (adhkarRulings) => set({ adhkarRulings }),
       setAsmaMeaning: (asmaMeaning: boolean) => set({ asmaMeaning }),
       setMushafPage: (mushafPage) => set({ mushafPage }),
+      setNote: (key, text) =>
+        set((state) => {
+          const notes = { ...state.notes };
+          if (text.trim()) notes[key] = text;
+          else delete notes[key];
+          return { notes };
+        }),
       setOnboarded: (onboarded) => set({ onboarded }),
 
       /**

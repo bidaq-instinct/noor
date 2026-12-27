@@ -24,6 +24,7 @@ import { useSurahAudio } from '../audio/useSurahAudio';
 import { AudioBar } from '../audio/AudioBar';
 import { displayAyahText } from '../../lib/quranText';
 import { QuranSearch } from './QuranSearch';
+import { WordSheet } from './WordSheet';
 
 const LONG_PRESS_MS = 450;
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
@@ -56,6 +57,7 @@ export function MushafPage() {
   const [pendingAyah, setPendingAyah] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [searching, setSearching] = useState(false);
+  const [wordSheet, setWordSheet] = useState<{ surah: number; ayah: number; index: number; word: string } | null>(null);
   const pressTimer = useRef<number | null>(null);
   const toastTimer = useRef<number | null>(null);
   const touchX = useRef<number | null>(null);
@@ -84,6 +86,14 @@ export function MushafPage() {
     setMushafPage(page);
     window.scrollTo({ top: 0 });
   }, [page, setMushafPage]);
+
+  /**
+   * Reading counts by itself: opening a page of the mushaf adds it to the
+   * khatma wird, so the reader never has to mark pages by hand.
+   */
+  useEffect(() => {
+    if (khatma && !khatma.read.includes(page)) markPageRead(page);
+  }, [page, khatma, markPageRead]);
 
   const go = useCallback(
     (p: number) => navigate(`/mushaf/${Math.min(TOTAL_PAGES, Math.max(1, p))}`),
@@ -188,7 +198,12 @@ export function MushafPage() {
                 onContextMenu={(e) => e.preventDefault()}
                 onClick={() => {
                   // in وضع الحفظ a tap hides or reveals the word; the long-press menu still works
-                  if (hifz.hideMode) toggleHifzWord(surah, ayah, i);
+                  if (hifz.hideMode) {
+                    toggleHifzWord(surah, ayah, i);
+                    return;
+                  }
+                  if (hidden) return;
+                  setWordSheet({ surah, ayah, index: i, word });
                 }}
               >
                 {word}
@@ -473,6 +488,23 @@ export function MushafPage() {
       )}
 
       {searching && <QuranSearch onClose={() => setSearching(false)} />}
+
+      {wordSheet && (
+        <WordSheet
+          surah={wordSheet.surah}
+          ayah={wordSheet.ayah}
+          wordIndex={wordSheet.index}
+          word={wordSheet.word}
+          surahName={surahName(wordSheet.surah)}
+          ayahText={ayahText(wordSheet.surah, wordSheet.ayah)}
+          onClose={() => setWordSheet(null)}
+          onPlay={() => {
+            setAudioSurah(wordSheet.surah);
+            setPendingAyah(wordSheet.ayah);
+            setWordSheet(null);
+          }}
+        />
+      )}
 
       {shareOverlay}
 
