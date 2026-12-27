@@ -17,6 +17,7 @@ import {
   prayersDone,
 } from '../../lib/habits';
 import { hijriDate } from '../../lib/hijri';
+import { DailyTasksCard } from '../tasks/DailyTasksCard';
 
 const MONTHS = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -76,6 +77,10 @@ export function GoldenDayPage() {
   return (
     <div className="fade-up space-y-3">
       <PageHeader to="/habits" title="اليوم الذهبي" subtitle="اليوم اللي بتكمّل فيه كل حاجة" />
+
+      {/* the day's three tasks, first: they are what the day is made of, and
+          what pays the seeds the garden spends */}
+      <DailyTasksCard compact />
 
       <Card className="text-center">
         <div className="relative mx-auto h-[148px] w-[148px]">

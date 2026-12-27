@@ -28,6 +28,8 @@ const MonthTimesPage = lazy(() => import('./features/times/MonthTimesPage').then
 const StatsPage = lazy(() => import('./features/stats/StatsPage').then((m) => ({ default: m.StatsPage })));
 const HabitsPage = lazy(() => import('./features/habits/HabitsPage').then((m) => ({ default: m.HabitsPage })));
 const GoldenDayPage = lazy(() => import('./features/habits/GoldenDayPage').then((m) => ({ default: m.GoldenDayPage })));
+const TasksPage = lazy(() => import('./features/tasks/TasksPage').then((m) => ({ default: m.TasksPage })));
+const RewardsPathPage = lazy(() => import('./features/tasks/TasksPage').then((m) => ({ default: m.RewardsPathPage })));
 const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
 const TawbaPage = lazy(() => import('./features/tawba/TawbaPage').then((m) => ({ default: m.TawbaPage })));
 const DuaPage = lazy(() => import('./features/dua/DuaPage').then((m) => ({ default: m.DuaPage })));
@@ -144,6 +146,8 @@ export default function App() {
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="habits" element={<HabitsPage />} />
         <Route path="golden" element={<GoldenDayPage />} />
+        <Route path="tasks" element={<TasksPage />} />
+        <Route path="path" element={<RewardsPathPage />} />
         <Route path="analysis" element={<AnalysisPage />} />
         <Route path="tawba" element={<TawbaPage />} />
         <Route path="dua" element={<DuaPage />} />

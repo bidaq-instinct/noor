@@ -78,18 +78,24 @@ export const DECORATIONS: Decoration[] = [
 export const decorationById = (id: string): Decoration | undefined => DECORATIONS.find((d) => d.id === id);
 
 /** Golden days the logs hold, counted once, never capped: the count is the record. */
+/** Every golden day the record holds, up to and including `today`, oldest first. */
+export function goldenDaysList(
+  habits: Habit[],
+  log: HabitLog,
+  prayerLog: PrayerLog,
+  today: string,
+): string[] {
+  const days = new Set<string>([...Object.keys(log), ...Object.keys(prayerLog)]);
+  return [...days].filter((day) => day <= today && goldenDay(habits, log, prayerLog, day)).sort();
+}
+
 export function goldenDaysCount(
   habits: Habit[],
   log: HabitLog,
   prayerLog: PrayerLog,
   today: string,
 ): number {
-  const days = new Set<string>([...Object.keys(log), ...Object.keys(prayerLog)]);
-  let golden = 0;
-  for (const day of days) {
-    if (day <= today && goldenDay(habits, log, prayerLog, day)) golden++;
-  }
-  return golden;
+  return goldenDaysList(habits, log, prayerLog, today).length;
 }
 
 /** Seeds the golden days have earned so far. */

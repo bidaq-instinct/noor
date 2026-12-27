@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { GardenPage } from './GardenPage';
 import { todayKey, useSettings } from '../../app/store';
-import { EMPTY_GARDEN, SEEDS_PER_GOLDEN_DAY, seedsBalance } from '../../lib/garden';
+import { EMPTY_GARDEN, SEEDS_PER_GOLDEN_DAY } from '../../lib/garden';
+import { openTaskSeeds, seedsBalanceNow } from '../../lib/taskSeeds';
 import type { PrayerLog } from '../../lib/prayerLog';
 
 const renderPage = () =>
@@ -21,6 +22,16 @@ const allPrayed = () => ({
   maghrib: 'prayed' as const,
   isha: 'prayed' as const,
 });
+
+/**
+ * A record of `days` golden days. The seeds those days earned are the ledger's
+ * opening, which is exactly what an install that predates the ledger carries.
+ */
+function withGoldenDays(days: number): PrayerLog {
+  const log = goldenLog(days);
+  useSettings.setState({ prayerLog: log, taskSeeds: openTaskSeeds(days) });
+  return log;
+}
 
 function goldenLog(days: number): PrayerLog {
   const log: PrayerLog = {};
@@ -52,14 +63,14 @@ describe('الحديقة', () => {
   });
 
   it('shows the seeds the golden days have earned', () => {
-    useSettings.setState({ prayerLog: goldenLog(2) });
+    withGoldenDays(2);
     renderPage();
     expect(screen.getByTestId('seeds-balance').textContent).toBe('ست بذور');
     expect(screen.getByText(/يومان ذهبيان/)).toBeTruthy();
   });
 
   it('builds the next structure and takes its price in seeds', () => {
-    useSettings.setState({ prayerLog: goldenLog(2) });
+    withGoldenDays(2);
     renderPage();
     fireEvent.click(screen.getByTestId('build-button'));
     fireEvent.click(screen.getByTestId('confirm-build'));
@@ -69,7 +80,7 @@ describe('الحديقة', () => {
   });
 
   it('places a decoration only after the confirmation', () => {
-    useSettings.setState({ prayerLog: goldenLog(1) });
+    withGoldenDays(1);
     renderPage();
     fireEvent.click(screen.getByTestId('decor-roses'));
     expect(useSettings.getState().garden.decor).toHaveLength(0);
@@ -81,7 +92,7 @@ describe('الحديقة', () => {
 
 describe('spending is atomic and can never go negative', () => {
   it('leaves the garden untouched when the seeds are not there', () => {
-    useSettings.setState({ prayerLog: goldenLog(1) }); // 3 seeds
+    withGoldenDays(1); // 3 seeds
     const before = useSettings.getState().garden;
     useSettings.getState().buyDecor('jasmine'); // costs 4
     expect(useSettings.getState().garden).toEqual(before);
@@ -90,14 +101,14 @@ describe('spending is atomic and can never go negative', () => {
   });
 
   it('never records a purchase the balance could not pay for, however many taps', () => {
-    useSettings.setState({ prayerLog: goldenLog(1) }); // 3 seeds
+    withGoldenDays(1); // 3 seeds
     for (let i = 0; i < 20; i++) {
       useSettings.getState().buyDecor('roses'); // 3 each, max 3 in the garden
       useSettings.getState().buyDecor('palm'); // 8 each
       useSettings.getState().buildNext();
     }
     const state = useSettings.getState();
-    const balance = seedsBalance(1, state.garden);
+    const balance = seedsBalanceNow(state.taskSeeds, state.garden);
     expect(balance).toBeGreaterThanOrEqual(0);
     expect(balance).toBe(3 - 3); // exactly one bunch of roses was affordable
     expect(state.garden.decor).toHaveLength(1);
@@ -105,18 +116,18 @@ describe('spending is atomic and can never go negative', () => {
   });
 
   it('refuses a second copy beyond what the garden holds', () => {
-    useSettings.setState({ prayerLog: goldenLog(20) }); // plenty of seeds
+    withGoldenDays(20); // plenty of seeds
     for (let i = 0; i < 10; i++) useSettings.getState().buyDecor('roses');
     expect(useSettings.getState().garden.decor).toHaveLength(3);
   });
 
   it('spends a golden day’s seeds once, not once per tap', () => {
-    useSettings.setState({ prayerLog: goldenLog(2) }); // 6 seeds
+    withGoldenDays(2); // 6 seeds
     useSettings.getState().buildNext(); // path, 6
     const afterFirst = useSettings.getState().garden;
     useSettings.getState().buildNext(); // stream, 12 — cannot afford
     expect(useSettings.getState().garden).toEqual(afterFirst);
-    expect(seedsBalance(2, useSettings.getState().garden)).toBe(0);
+    expect(seedsBalanceNow(useSettings.getState().taskSeeds, useSettings.getState().garden)).toBe(0);
     expect(SEEDS_PER_GOLDEN_DAY * 2).toBe(6);
   });
 });

@@ -36,8 +36,12 @@ export const STORE_KEY = 'noor-settings';
  * decorations placed). An older payload starts with an empty garden, and its
  * seeds are whatever its golden days have already earned, so nobody's garden
  * starts behind where their record already put it.
+ * 17 -> 18 added taskSeeds (the ledger of seeds the daily tasks have paid) and
+ * taskLog (which tasks are checked on a day). The ledger opens on the golden
+ * days the payload already holds, times three: the number the garden showed
+ * before the update is the number it shows after it, to the seed.
  */
-export const STORE_VERSION = 17;
+export const STORE_VERSION = 18;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
@@ -45,6 +49,9 @@ import { normaliseHabitLog, normaliseHabits } from './habits';
 import { normaliseSabrDays } from './sabrDay';
 import { normaliseTawba } from './tawba';
 import { normaliseGarden } from './garden';
+import { openTaskSeeds, normaliseTaskLog, normaliseTaskSeeds } from './taskSeeds';
+import { goldenDaysCount } from './garden';
+import { dateKey } from './dayKey';
 import { normaliseSunanLog } from './sunan';
 import { normaliseBeadHistory } from './tasbihGoal';
 import { firstProfile, normaliseProfileData, normaliseProfiles } from './profiles';
@@ -113,6 +120,12 @@ export function migrateState<T extends Record<string, unknown>>(
         break;
       case 'garden':
         base[key] = normaliseGarden(value);
+        break;
+      case 'taskSeeds':
+        base[key] = normaliseTaskSeeds(value);
+        break;
+      case 'taskLog':
+        base[key] = normaliseTaskLog(value);
         break;
       case 'tawba':
         base[key] = normaliseTawba(value);
@@ -214,6 +227,18 @@ export function migrateState<T extends Record<string, unknown>>(
   const parked = (base.profileData as Record<string, unknown> | undefined) ?? {};
   delete parked[base.activeProfileId as string];
   base.profileData = parked as never;
+
+  // مهام اليوم: a payload written before the ledger existed opens it on exactly
+  // what its golden days had already earned, so no balance moves on update.
+  if (!('taskSeeds' in persisted)) {
+    const golden = goldenDaysCount(
+      normaliseHabits(base.habits),
+      normaliseHabitLog(base.habitLog),
+      normalisePrayerLog(base.prayerLog),
+      dateKey(),
+    );
+    base.taskSeeds = openTaskSeeds(golden);
+  }
 
   return base as T;
 }

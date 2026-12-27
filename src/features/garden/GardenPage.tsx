@@ -15,8 +15,6 @@ import {
   mosqueStageName,
   nextStructure,
   placedDecor,
-  seedsBalance,
-  seedsEarned,
   seedsSpent,
   treeStage,
   treeStageName,
@@ -24,6 +22,7 @@ import {
 } from '../../lib/garden';
 import { PLANT_COLORS, oasisPlants } from '../../lib/oasis';
 import { arabicWords, goldenDaysCount as goldenDaysPhrase, seedsCount, seedsWords } from '../../lib/arabicCount';
+import { seedsBalanceNow, seedsEarnedNow } from '../../lib/taskSeeds';
 
 const WIDTH = 360;
 const HEIGHT = 300;
@@ -241,13 +240,14 @@ export function GardenPage() {
   const buyDecor = useSettings((s) => s.buyDecor);
   const today = todayKey();
 
+  const taskSeeds = useSettings((s) => s.taskSeeds);
   const goldenDays = useMemo(
     () => goldenDaysCount(habits, habitLog, prayerLog, today),
     [habits, habitLog, prayerLog, today],
   );
-  const balance = seedsBalance(goldenDays, garden);
+  const balance = seedsBalanceNow(taskSeeds, garden);
   const spent = seedsSpent(garden);
-  const earned = seedsEarned(goldenDays);
+  const earned = seedsEarnedNow(taskSeeds);
   const tree = treeStage(goldenDays);
   const mosque = mosqueStage(goldenDays);
   const next = nextStructure(garden);
