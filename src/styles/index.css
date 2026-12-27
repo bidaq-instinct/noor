@@ -356,21 +356,25 @@ summary,
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The ayah rosette: sized off the line's own font so it grows with the page.
+   The box is 2.15x its number, which leaves real padding around one, two or
+   three digits, and it stays inside the line's breathing room. */
 .ayah-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.1em;
-  height: 1.1em;
-  margin-inline-start: 0.14em;
-  padding: 0 0.08em;
+  min-width: 2.15em;
+  height: 2.15em;
+  margin-inline-start: 0.16em;
+  padding: 0 0.6em;
   border: 1px solid var(--gold);
   border-radius: 999px;
   color: var(--gold);
   font-family: 'Noto Kufi Arabic', sans-serif;
-  font-size: 0.4em;
+  font-size: 0.42em;
   line-height: 1;
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .mushaf-band {
