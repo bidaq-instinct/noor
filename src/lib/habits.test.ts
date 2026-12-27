@@ -75,19 +75,19 @@ describe('habit streaks', () => {
   it('counts consecutive done days back from today', () => {
     let log: HabitLog = {};
     for (const day of ['2026-12-24', '2026-12-25', '2026-12-26']) log = setHabitMark(log, day, 'a', 'done');
-    expect(habitStreak(log, 'a', '2026-12-26')).toBe(3);
+    expect(habitStreak(habit('a'), log, '2026-12-26')).toBe(3);
   });
 
   it('does not fall to zero in the morning when today is still empty', () => {
     let log: HabitLog = {};
     for (const day of ['2026-12-24', '2026-12-25']) log = setHabitMark(log, day, 'a', 'done');
-    expect(habitStreak(log, 'a', '2026-12-26')).toBe(2);
+    expect(habitStreak(habit('a'), log, '2026-12-26')).toBe(2);
   });
 
   it('crosses a month boundary', () => {
     let log: HabitLog = {};
     for (const day of ['2026-11-29', '2026-11-30', '2026-12-01']) log = setHabitMark(log, day, 'a', 'done');
-    expect(habitStreak(log, 'a', '2026-12-01')).toBe(3);
+    expect(habitStreak(habit('a'), log, '2026-12-01')).toBe(3);
   });
 
   it('keeps the chain alive across a skipped day without counting it', () => {
@@ -96,14 +96,14 @@ describe('habit streaks', () => {
     log = setHabitMark(log, '2026-12-24', 'a', 'done');
     log = setHabitMark(log, '2026-12-25', 'a', 'skipped');
     log = setHabitMark(log, '2026-12-26', 'a', 'done');
-    expect(habitStreak(log, 'a', '2026-12-26')).toBe(3);
+    expect(habitStreak(habit('a'), log, '2026-12-26')).toBe(3);
   });
 
   it('stops at an empty day', () => {
     let log: HabitLog = {};
     log = setHabitMark(log, '2026-12-20', 'a', 'done');
     log = setHabitMark(log, '2026-12-26', 'a', 'done');
-    expect(habitStreak(log, 'a', '2026-12-26')).toBe(1);
+    expect(habitStreak(habit('a'), log, '2026-12-26')).toBe(1);
   });
 });
 

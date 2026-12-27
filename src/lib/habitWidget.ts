@@ -8,7 +8,7 @@
  */
 import { Capacitor } from '@capacitor/core';
 import { NoorWidget } from './prayerWidget';
-import { activeHabits, goldenDay, goldenStreak, markOf, type Habit, type HabitLog } from './habits';
+import { dueHabits, goldenDay, goldenStreak, markOf, type Habit, type HabitLog } from './habits';
 import type { PrayerLog } from './prayerLog';
 
 export interface WidgetHabitItem {
@@ -39,13 +39,14 @@ export function habitWidgetPayload(
   prayerLog: PrayerLog,
   today: string,
 ): WidgetHabitPayload {
-  const active = activeHabits(habits);
+  // only today's habits: a weekday a habit skips should not sit in the widget
+  const due = dueHabits(habits, today);
   return {
     golden: goldenDay(habits, log, prayerLog, today),
-    done: active.filter((h) => markOf(log, today, h.id) === 'done').length,
-    total: active.length + 1,
+    done: due.filter((h) => markOf(log, today, h.id) === 'done').length,
+    total: due.length + 1,
     streak: goldenStreak(habits, log, prayerLog, today),
-    items: active.slice(0, WIDGET_HABIT_ROWS).map((h) => ({ n: h.name, d: markOf(log, today, h.id) === 'done' })),
+    items: due.slice(0, WIDGET_HABIT_ROWS).map((h) => ({ n: h.name, d: markOf(log, today, h.id) === 'done' })),
   };
 }
 

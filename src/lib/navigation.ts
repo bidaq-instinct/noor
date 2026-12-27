@@ -22,7 +22,7 @@ export const HUBS: Record<string, { title: string; to: string[] }[]> = {
   quran: [{ title: 'القرآن', to: ['/mushaf/1', '/quran', '/khatma', '/hifz', '/bookmarks'] }],
   adhkar: [{ title: 'الأذكار', to: ['/adhkar', '/dua', '/tasbih', '/asmas', '/salih'] }],
   more: [
-    { title: 'متابعتي', to: ['/habits', '/analysis', '/stats', '/tawba'] },
+    { title: 'متابعتي', to: ['/habits', '/golden', '/analysis', '/stats', '/tawba'] },
     { title: 'التطبيق', to: ['/settings', '/downloads'] },
   ],
 };
@@ -51,6 +51,7 @@ export const HOME_MORE: NavItem[] = [
   { to: '/tawba', label: 'يومياتي', icon: 'beads', hint: 'حال النهارده وخواطر' },
   { to: '/analysis', label: 'التحليل', icon: 'check', hint: 'مستوى وسلاسل' },
   { to: '/habits', label: 'العادات', icon: 'check', hint: 'يوم ذهبي' },
+  { to: '/golden', label: 'اليوم الذهبي', icon: 'sun', hint: 'خريطة الشهر' },
   { to: '/stats', label: 'إحصائياتي', icon: 'check', hint: 'صلوات وختمة وأذكار' },
   { to: '/downloads', label: 'التحميل أوفلاين', icon: 'download', hint: 'صوت وتفسير' },
   { to: '/settings', label: 'الإعدادات', icon: 'settings', hint: 'الحساب والإشعارات' },

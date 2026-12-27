@@ -26,10 +26,14 @@ export const STORE_KEY = 'noor-settings';
  * older payload starts with all three empty.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
+ * 15 -> 16 added a habit's own plan: days (the weekdays it is due), daysSince
+ * (the day that plan took effect) and startsOn (the day it starts counting).
+ * An older payload has none of them, which means every day — exactly how the
+ * golden day already judged those habits, so no past day changes.
  * 14 -> 15 added asmaMeaning (whether the name's explanation shows in its
  * sheet); it starts on, so an older payload simply starts showing it.
  */
-export const STORE_VERSION = 15;
+export const STORE_VERSION = 16;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
