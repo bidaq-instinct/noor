@@ -440,7 +440,7 @@ export function HomePage() {
           <Link to="/stats" className="press block rounded-[var(--radius-lg)] border border-line bg-card p-4">
             <span className="flex justify-between text-[var(--text-sm)] font-semibold">
               <span>متابعتي</span>
-              <span className="num text-accent">صليت {toArabicDigits(prayed)} من ٥</span>
+              <span className="num text-accent">صليت {toArabicDigits(prayed)} من {toArabicDigits(5)}</span>
             </span>
             <span className="mt-2 block h-2 overflow-hidden rounded-full bg-accent-soft">
               <span
