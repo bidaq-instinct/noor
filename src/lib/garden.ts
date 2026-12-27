@@ -48,9 +48,9 @@ export interface Structure {
 
 export const STRUCTURES: Structure[] = [
   { id: 'path', name: 'ممشى', price: 6, note: 'طريق من الباب لحد المسجد' },
-  { id: 'stream', name: 'ساقية', price: 12, note: 'ميّة جارية على جنب الحديقة' },
+  { id: 'stream', name: 'ساقية', price: 12, note: 'ميّة جارية على جنب حديقتي' },
   { id: 'bench', name: 'مقعد', price: 18, note: 'مقعد تحت الشجرة' },
-  { id: 'wall', name: 'سور', price: 30, note: 'سور طوب حوالين الحديقة' },
+  { id: 'wall', name: 'سور', price: 30, note: 'سور طوب حوالين حديقتي' },
   { id: 'gate', name: 'بوابة', price: 45, note: 'بوابة خضرا على أول الممشى' },
 ];
 
@@ -181,7 +181,7 @@ export const mosqueStageName = (stage: number): string =>
 
 /** One line about the garden for the header. */
 export function gardenNote(goldenDays: number, balance: number): string {
-  if (goldenDays === 0) return 'أول يوم ذهبي بيطلع أول شتلة في الحديقة';
+  if (goldenDays === 0) return 'أول يوم ذهبي بيطلع أول شتلة في حديقتي';
   const tree = treeStageName(treeStage(goldenDays));
   const mosque = mosqueStage(goldenDays);
   if (mosque === 0) return `${tree} — ولسه المسجد مستني ${3 - goldenDays} يوم ذهبي`;

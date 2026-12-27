@@ -464,12 +464,12 @@ export function GardenPage() {
             )}
           </>
         ) : (
-          <p className="mt-1 text-[var(--text-2xs)] text-muted">الحديقة كاملة — كل حاجة اتبنت</p>
+          <p className="mt-1 text-[var(--text-2xs)] text-muted">حديقتي كاملة — كل حاجة اتبنت</p>
         )}
       </Card>
 
       <Card>
-        <p className="text-[var(--text-sm)] font-semibold">زوّق الحديقة</p>
+        <p className="text-[var(--text-sm)] font-semibold">زوّق حديقتي</p>
         <p className="mt-1 text-[var(--text-2xs)] text-muted">كل قطعة بتتشال على طول، والسعر بالبذور.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {DECORATIONS.map((item) => {
@@ -536,7 +536,7 @@ export function GardenPage() {
       <Card>
         <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           الشجرة والمسجد بيكبروا من أيامك الذهبية، مش من البذور. كل يوم ذهبي بيكسبك{' '}
-          {seedsCount(SEEDS_PER_GOLDEN_DAY)}، والبذور بتتبني بيها الحديقة بس. مفيش حاجة بتتشرى بفلوس، وكل ده
+          {seedsCount(SEEDS_PER_GOLDEN_DAY)}، والبذور بتتبني بيها حديقتي بس. مفيش حاجة بتتشرى بفلوس، وكل ده
           على جهازك.
         </p>
       </Card>

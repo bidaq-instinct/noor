@@ -36,6 +36,7 @@ import {
   nextStructure,
   type GardenState,
 } from '../lib/garden';
+import { doneTasks, taskSignals } from '../lib/taskSignals';
 import {
   EMPTY_TASK_SEEDS,
   payTasks,
@@ -207,6 +208,11 @@ interface SettingsState {
   taskSeeds: TaskSeeds;
   /** checks or unchecks one of the day's tasks, and pays it the first time only */
   toggleTask: (day: string, id: TaskId) => void;
+  /**
+   * Reads the day's tasks from the screens that already know the answer and
+   * pays whatever is done and unpaid. Idempotent: calling it again pays nothing.
+   */
+  syncTasks: (day: string) => void;
   /** «ابنِ»: raises the next structure, and only when the seeds are there */
   buildNext: () => void;
   /** places one decoration, and only when the seeds are there and there is room */
@@ -611,6 +617,23 @@ export const useSettings = create<SettingsState>()(
           if (next.length) taskLog[day] = next;
           else delete taskLog[day];
           return { taskLog, taskSeeds: payTasks(state.taskSeeds, day, next) };
+        }),
+      syncTasks: (day) =>
+        set((state) => {
+          const signals = taskSignals({
+            day,
+            prayerLog: state.prayerLog,
+            adhkarDay: state.adhkarDay,
+            adhkarProgress: state.adhkarProgress,
+            khatma: state.khatma,
+          });
+          const done = doneTasks(signals);
+          const taskLog = { ...state.taskLog };
+          if (done.length) taskLog[day] = done;
+          else delete taskLog[day];
+          const taskSeeds = payTasks(state.taskSeeds, day, done);
+          if (taskSeeds === state.taskSeeds && state.taskLog[day]?.join() === done.join()) return {};
+          return { taskLog, taskSeeds };
         }),
       /**
        * One write, and nothing at all when the seeds are not there: a purchase is
