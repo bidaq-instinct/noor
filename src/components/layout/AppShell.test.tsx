@@ -32,7 +32,7 @@ describe('one broken screen', () => {
 
   it('clears the error when the reader moves to another screen', () => {
     renderShell();
-    fireEvent.click(screen.getByRole('link', { name: /السور/ }));
+    fireEvent.click(screen.getByRole('link', { name: /القرآن/ }));
     expect(screen.queryByText('حصل خطأ في الشاشة دي')).toBeNull();
   });
 });

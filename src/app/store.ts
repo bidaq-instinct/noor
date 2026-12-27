@@ -182,7 +182,8 @@ interface SettingsState {
   toggleFavorite: (id: string) => void;
   addCustom: (text: string, count: number) => void;
   removeCustom: (id: string) => void;
-  countTasbih: () => void;
+  /** Adds `by` beads at once: one tap, or the beads a burst of taps added up. */
+  countTasbih: (by?: number) => void;
   resetTasbih: () => void;
   setTasbihTarget: (target: number) => void;
   setReciter: (reciter: string) => void;
@@ -504,13 +505,14 @@ export const useSettings = create<SettingsState>()(
         })),
       removeCustom: (id) => set((state) => ({ custom: state.custom.filter((c) => c.id !== id) })),
 
-      countTasbih: () =>
+      countTasbih: (by = 1) =>
         set((state) => {
+          const beads = Math.max(1, Math.floor(by));
           const day = todayKey();
           const base = state.tasbih.day === day ? state.tasbih : { ...state.tasbih, count: 0, day };
-          const history = { ...(base.history ?? {}), [day]: ((base.history ?? {})[day] ?? 0) + 1 };
+          const history = { ...(base.history ?? {}), [day]: ((base.history ?? {})[day] ?? 0) + beads };
           return {
-            tasbih: { ...base, count: base.count + 1, total: base.total + 1, day, history },
+            tasbih: { ...base, count: base.count + beads, total: base.total + beads, day, history },
           };
         }),
       resetTasbih: () => set((state) => ({ tasbih: { ...state.tasbih, count: 0 } })),

@@ -14,10 +14,10 @@ export function UpdateBar() {
       <button
         type="button"
         onClick={applyPendingUpdate}
-        className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-[14px] bg-ink px-3.5 py-2.5 text-start text-white shadow-[var(--shadow-2)]"
+        className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-[var(--radius-md)] bg-ink px-3.5 py-2.5 text-start text-white shadow-[var(--shadow-2)]"
       >
         <span className="min-w-0 flex-1 text-[var(--text-sm)] leading-relaxed">في تحديث جديد</span>
-        <span className="shrink-0 rounded-[10px] px-2 py-1 text-[var(--text-sm)] font-semibold text-gold-ink">
+        <span className="shrink-0 rounded-[var(--radius-sm)] px-2 py-1 text-[var(--text-sm)] font-semibold text-gold-ink">
           حدّث
         </span>
       </button>

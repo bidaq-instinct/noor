@@ -45,12 +45,12 @@ export function PrePrayerFastingSection() {
   return (
     <div className="space-y-2">
       {locked && (
-        <p className="rounded-[12px] bg-gold/10 p-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
+        <p className="rounded-[var(--radius-md)] bg-gold/10 p-2.5 text-[var(--text-xs)] leading-relaxed text-muted">
           تذكيرات ما قبل الصلاة والصيام بتوصل من تطبيق الأندرويد بس. الإعدادات محفوظة، والمفاتيح مقفولة
           عشان متوهمكش إنها شغالة في المتصفح.
         </p>
       )}
-      <ul className="divide-y divide-line rounded-[12px] border border-line">
+      <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
         <li className="px-3 py-2">
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3">
             <span className="flex flex-col">
@@ -75,7 +75,7 @@ export function PrePrayerFastingSection() {
                   const value = e.target.value;
                   savePrePrayer({ minutes: value === 'custom' ? prePrayer.minutes : Number(value) });
                 }}
-                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
+                className="min-h-[44px] rounded-[var(--radius-sm)] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
               >
                 {PRE_PRAYER_PRESETS.map((minutes) => (
                   <option key={minutes} value={minutes}>
@@ -95,7 +95,7 @@ export function PrePrayerFastingSection() {
                     aria-label="دقايق التذكير قبل الصلاة"
                     value={prePrayer.minutes}
                     onChange={(e) => savePrePrayer({ minutes: clampPrePrayerMinutes(Number(e.target.value)) })}
-                    className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center disabled:opacity-50"
+                    className="num w-16 rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1 text-center disabled:opacity-50"
                   />
                   دقيقة
                 </label>
@@ -109,7 +109,7 @@ export function PrePrayerFastingSection() {
       </ul>
 
       <p className="text-[var(--text-sm)] text-muted">تذكير الصيام:</p>
-      <ul className="divide-y divide-line rounded-[12px] border border-line">
+      <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
         <li className="px-3 py-2">
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3">
             <span className="flex flex-col">
@@ -148,7 +148,7 @@ export function PrePrayerFastingSection() {
                 aria-label="وقت تذكير الصيام"
                 value={fasting.anchor}
                 onChange={(e) => saveFasting({ anchor: e.target.value as FastingSetting['anchor'] })}
-                className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
+                className="min-h-[44px] rounded-[var(--radius-sm)] border border-line bg-bg px-2 text-[var(--text-sm)] disabled:opacity-50"
               >
                 <option value="fajr">بعد الفجر</option>
                 <option value="clock">وقت ثابت</option>
@@ -159,7 +159,7 @@ export function PrePrayerFastingSection() {
                   aria-label="ساعة تذكير الصيام"
                   value={fasting.time}
                   onChange={(e) => saveFasting({ time: e.target.value })}
-                  className="min-h-[44px] rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)] disabled:opacity-50"
+                  className="min-h-[44px] rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)] disabled:opacity-50"
                 />
               ) : (
                 <label className="flex items-center gap-1.5 text-[var(--text-xs)] text-muted">
@@ -172,7 +172,7 @@ export function PrePrayerFastingSection() {
                     aria-label="دقايق تذكير الصيام بعد الفجر"
                     value={fasting.offset}
                     onChange={(e) => saveFasting({ offset: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
-                    className="num w-16 rounded-[10px] border border-line bg-bg px-2 py-1 text-center disabled:opacity-50"
+                    className="num w-16 rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1 text-center disabled:opacity-50"
                   />
                   دقيقة
                 </label>

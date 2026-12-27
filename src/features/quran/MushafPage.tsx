@@ -212,12 +212,12 @@ export function MushafPage() {
 
   return (
     <div className="fade-up space-y-3">
-            <div className="space-y-2 rounded-[18px] border border-line bg-card p-2.5 shadow-[var(--shadow-1)]">
+            <div className="space-y-2 rounded-[var(--radius-lg)] border border-line bg-card p-2.5 shadow-[var(--shadow-1)]">
 <div className="flex items-center justify-between gap-2">
         <Link
           to="/quran"
           aria-label="رجوع"
-          className="grid h-11 w-11 place-items-center rounded-[12px] border border-line bg-bg"
+          className="grid h-11 w-11 place-items-center rounded-[var(--radius-md)] border border-line bg-bg"
         >
           <Icon name="back" size={18} />
         </Link>
@@ -236,7 +236,7 @@ export function MushafPage() {
             type="button"
             onClick={() => setFontPx(Math.max(16, fontPx - 1))}
             aria-label="تصغير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-bg text-[var(--text-sm)]"
+            className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line bg-bg text-[var(--text-sm)]"
           >
             أ−
           </button>
@@ -244,14 +244,14 @@ export function MushafPage() {
             type="button"
             onClick={() => setFontPx(Math.min(30, fontPx + 1))}
             aria-label="تكبير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-bg text-[var(--text-sm)]"
+            className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line bg-bg text-[var(--text-sm)]"
           >
             أ+
           </button>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 rounded-[14px] border border-line bg-card px-3 py-2">
+      <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2">
         <p className="text-[var(--text-xs)] leading-relaxed text-muted">
           {hifz.hideMode
             ? 'دوس على أي كلمة تخفيها، وعلى رقم الآية تخفيها كلها. دوس تاني ترجعها.'
@@ -262,7 +262,7 @@ export function MushafPage() {
           aria-pressed={hifz.hideMode}
           onClick={() => setHifzHideMode(!hifz.hideMode)}
           className={
-            'min-h-[44px] shrink-0 rounded-[10px] border px-3 text-[var(--text-sm)] ' +
+            'min-h-[44px] shrink-0 rounded-[var(--radius-sm)] border px-3 text-[var(--text-sm)] ' +
             (hifz.hideMode ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-bg text-muted')
           }
         >
@@ -298,12 +298,12 @@ export function MushafPage() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-nowrap items-center justify-between gap-1.5 min-[360px]:gap-2">
         <button
           type="button"
           onClick={() => go(page + 1)}
           disabled={page >= TOTAL_PAGES}
-          className="min-h-[44px] rounded-[12px] border border-line bg-bg px-4 py-2.5 text-[var(--text-sm)] disabled:opacity-40"
+          className="min-h-[44px] whitespace-nowrap rounded-[var(--radius-md)] border border-line bg-bg px-2.5 py-2.5 text-[var(--text-sm)] disabled:opacity-40 min-[360px]:px-4"
         >
           ‹ التالية
         </button>
@@ -312,14 +312,14 @@ export function MushafPage() {
             type="button"
             onClick={() => (isRead ? unmarkPageRead(page) : markPageRead(page))}
             className={
-              'min-h-[44px] rounded-[12px] px-3 py-2 text-[var(--text-sm)] ' +
+              'min-h-[44px] rounded-[var(--radius-md)] px-3 py-2 text-[var(--text-sm)] ' +
               (isRead ? 'bg-accent text-white' : 'border border-accent text-accent')
             }
           >
             {isRead ? 'اتقرأت ✓' : 'علّم إني قريتها'}
           </button>
         ) : (
-          <Link to="/khatma" className="inline-flex min-h-[44px] items-center px-2 text-[var(--text-sm)] text-accent">
+          <Link to="/khatma" className="inline-flex min-h-[44px] items-center whitespace-nowrap px-1 text-[var(--text-sm)] text-accent min-[360px]:px-2">
             ابدأ ختمة
           </Link>
         )}
@@ -327,7 +327,7 @@ export function MushafPage() {
           type="button"
           onClick={() => go(page - 1)}
           disabled={page <= 1}
-          className="min-h-[44px] rounded-[12px] border border-line bg-bg px-4 py-2.5 text-[var(--text-sm)] disabled:opacity-40"
+          className="min-h-[44px] whitespace-nowrap rounded-[var(--radius-md)] border border-line bg-bg px-2.5 py-2.5 text-[var(--text-sm)] disabled:opacity-40 min-[360px]:px-4"
         >
           السابقة ›
         </button>
@@ -350,15 +350,15 @@ export function MushafPage() {
             setJump(latin ? toArabicDigits(latin) : '');
           }}
           placeholder={`روح لصفحة (١–${toArabicDigits(TOTAL_PAGES)})`}
-          className="num min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
+          className="num min-h-[44px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
         />
-        <button type="submit" className="min-h-[44px] rounded-[12px] bg-accent px-4 py-2 text-[var(--text-sm)] text-white">
+        <button type="submit" className="min-h-[44px] rounded-[var(--radius-md)] bg-accent px-4 py-2 text-[var(--text-sm)] text-white">
           روح
         </button>
       </form>
 
       <div className="flex items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-line bg-bg px-3 py-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2">
           <Icon name="book" size={15} className="shrink-0 text-muted" />
           <select
             value=""

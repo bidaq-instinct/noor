@@ -28,7 +28,7 @@ export function LiveRegion() {
       </div>
       {current?.undo && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 flex justify-center px-4">
-          <div className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-[14px] bg-ink px-3.5 py-2.5 text-white shadow-[var(--shadow-2)]">
+          <div className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-[var(--radius-md)] bg-ink px-3.5 py-2.5 text-white shadow-[var(--shadow-2)]">
             <span className="min-w-0 flex-1 text-[var(--text-sm)] leading-relaxed">{current.message}</span>
             <button
               type="button"
@@ -36,7 +36,7 @@ export function LiveRegion() {
                 current.undo?.();
                 setCurrent(null);
               }}
-              className="shrink-0 rounded-[10px] px-2 py-1 text-[var(--text-sm)] font-semibold text-gold-ink"
+              className="shrink-0 rounded-[var(--radius-sm)] px-2 py-1 text-[var(--text-sm)] font-semibold text-gold-ink"
             >
               تراجع
             </button>

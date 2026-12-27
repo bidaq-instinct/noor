@@ -106,7 +106,7 @@ export function SurahPage() {
           <Link
             to="/quran"
             aria-label="رجوع"
-            className="grid h-11 w-11 place-items-center rounded-[12px] border border-line bg-card"
+            className="grid h-11 w-11 place-items-center rounded-[var(--radius-md)] border border-line bg-card"
           >
             <Icon name="back" size={18} />
           </Link>
@@ -122,7 +122,7 @@ export function SurahPage() {
             type="button"
             onClick={() => setFontPx(Math.max(20, fontPx - 2))}
             aria-label="تصغير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-card text-[var(--text-sm)]"
+            className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line bg-card text-[var(--text-sm)]"
           >
             أ−
           </button>
@@ -130,7 +130,7 @@ export function SurahPage() {
             type="button"
             onClick={() => setFontPx(Math.min(44, fontPx + 2))}
             aria-label="تكبير الخط"
-            className="grid h-11 w-11 place-items-center rounded-[10px] border border-line bg-card text-[var(--text-sm)]"
+            className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line bg-card text-[var(--text-sm)]"
           >
             أ+
           </button>
@@ -141,7 +141,7 @@ export function SurahPage() {
         <p className="py-1 text-center text-[var(--text-md)] text-muted">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       )}
 
-      <div className="rounded-[18px] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
+      <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
         {Array.from({ length: Math.ceil(current.ayahs.length / 25) }, (_, c) => c).map((chunk) => (
         <p
           key={chunk}
@@ -188,7 +188,7 @@ export function SurahPage() {
         ))}
       </div>
 
-      <div className="flex items-center justify-between gap-2 rounded-[14px] border border-line bg-card px-3 py-2">
+      <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-line bg-card px-3 py-2">
         <span className="text-[var(--text-xs)] text-muted">
           دوس مطول على أي آية للخيارات
         </span>

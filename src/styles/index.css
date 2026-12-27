@@ -46,8 +46,8 @@
    * Screens use these tokens; a bare text-[13px] in a component is how the app
    * ended up with eleven sizes and 8.5 px text.
    */
-  --text-2xs: 10px;
-  --text-xs: 11px;
+  --text-2xs: 11px;
+  --text-xs: 12px;
   --text-sm: 12.5px;
   --text-base: 14.5px;
   --text-md: 16px;
@@ -421,3 +421,25 @@ summary,
 .mushaf-sheet--hide .mword {
   cursor: pointer;
 }
+
+/* ---------- interaction ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 260ms var(--ease) backwards; }
+  .press { transition: scale var(--dur-1) var(--ease); }
+  .press:active { scale: 0.97; }
+  button[aria-pressed='true'] { animation: pop 260ms var(--ease); }
+}
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes pop { 50% { scale: 1.15; } }
+
+/* ---------- colour themes ---------- */
+[data-accent='blue'] { --accent: #1f5a96; --accent-deep: #153f6b; --accent-soft: #e6eef7; --hero-from: #1f5a96; --hero-to: #153f6b; }
+[data-theme='dark'][data-accent='blue'] { --accent: #7fb8f0; --accent-deep: #153654; --accent-soft: #152a40; --hero-from: #1a4a76; --hero-to: #102f4d; }
+[data-accent='plum'] { --accent: #6b3f7c; --accent-deep: #4c2b59; --accent-soft: #f1eaf4; --hero-from: #6b3f7c; --hero-to: #4c2b59; }
+[data-theme='dark'][data-accent='plum'] { --accent: #cfa3e0; --accent-deep: #3b2546; --accent-soft: #2c1f34; --hero-from: #573366; --hero-to: #372041; }
+[data-accent='brown'] { --accent: #7c4f2c; --accent-deep: #59371e; --accent-soft: #f4ede6; --hero-from: #7c4f2c; --hero-to: #59371e; }
+[data-theme='dark'][data-accent='brown'] { --accent: #dfae85; --accent-deep: #48301d; --accent-soft: #33261b; --hero-from: #66421f; --hero-to: #412a15; }
+@media (prefers-reduced-motion: no-preference) {
+  .done-burst { animation: burst 600ms var(--ease); }
+}
+@keyframes burst { 40% { scale: 1.18; box-shadow: 0 0 0 10px var(--accent-soft); } }

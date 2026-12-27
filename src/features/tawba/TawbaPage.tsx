@@ -71,7 +71,7 @@ export function TawbaPage() {
                 aria-pressed={active}
                 onClick={() => setMood(today, active ? null : option.id)}
                 className={
-                  'flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border text-[var(--text-sm)] ' +
+                  'flex min-h-[46px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border text-[var(--text-sm)] ' +
                   (active ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-muted')
                 }
               >
@@ -163,7 +163,7 @@ export function TawbaPage() {
           rows={3}
           autoFocus={Boolean(draft)}
           maxLength={600}
-          className="mt-2 w-full resize-none rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)] leading-relaxed"
+          className="mt-2 w-full resize-none rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-[var(--text-sm)] leading-relaxed"
         />
         <div className="mt-1.5 flex items-center justify-between">
           <span className="text-[var(--text-2xs)] text-muted">{toArabicDigits(text.length)} / ٦٠٠</span>
@@ -171,7 +171,7 @@ export function TawbaPage() {
             type="button"
             onClick={submit}
             disabled={!text.trim()}
-            className="rounded-[11px] bg-accent px-3 py-1.5 text-[var(--text-sm)] font-semibold text-white disabled:opacity-40"
+            className="rounded-[var(--radius-md)] bg-accent px-3 py-1.5 text-[var(--text-sm)] font-semibold text-white disabled:opacity-40"
           >
             احفظ
           </button>

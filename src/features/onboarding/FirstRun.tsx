@@ -109,7 +109,7 @@ export function FirstRun() {
           alt=""
           width={40}
           height={40}
-          className="h-10 w-10 shrink-0 rounded-[12px]"
+          className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]"
         />
         <div className="min-w-0">
           <p className="text-[var(--text-base)] font-bold leading-tight">نور</p>
@@ -170,14 +170,14 @@ export function FirstRun() {
                   <button
                     type="button"
                     onClick={() => setCityConfirmed(true)}
-                    className="min-h-[44px] rounded-[12px] bg-accent px-4 text-[var(--text-sm)] font-semibold text-white"
+                    className="min-h-[44px] rounded-[var(--radius-md)] bg-accent px-4 text-[var(--text-sm)] font-semibold text-white"
                   >
                     أيوه، أنا في {city.name}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPicker(true)}
-                    className="min-h-[44px] rounded-[12px] border border-line px-4 text-[var(--text-sm)] text-accent"
+                    className="min-h-[44px] rounded-[var(--radius-md)] border border-line px-4 text-[var(--text-sm)] text-accent"
                   >
                     اختار مدينة تانية
                   </button>

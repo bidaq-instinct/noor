@@ -1,23 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BOTTOM_NAV, HOME_ALL, HOME_GROUPS, HOME_MORE, HOME_PRIMARY } from './navigation';
+import { BOTTOM_NAV, HOME_ALL, HUBS } from './navigation';
 
 describe('navigation model', () => {
   it('keeps the bottom bar at five destinations', () => {
     expect(BOTTOM_NAV).toHaveLength(5);
-  });
-
-  it('keeps qibla and settings reachable from the bar', () => {
-    const targets = BOTTOM_NAV.map((item) => item.to);
-    expect(targets).toContain('/qibla');
-    expect(targets).toContain('/settings');
-  });
-
-  it('reaches every other bar destination from the home screen as well', () => {
-    const home = new Set(HOME_ALL.map((item) => item.to));
-    for (const item of BOTTOM_NAV) {
-      if (item.to === '/') continue; // the home screen itself
-      expect(home.has(item.to)).toBe(true);
-    }
   });
 
   it('gives khatma, bookmarks, the month table and the calendar a visible path', () => {
@@ -25,32 +11,20 @@ describe('navigation model', () => {
     for (const path of ['/khatma', '/bookmarks', '/times', '/calendar']) expect(home.has(path)).toBe(true);
   });
 
-  it('keeps the first screen to a few actions and the rest behind one list', () => {
-    expect(HOME_PRIMARY.length).toBeLessThanOrEqual(4);
-    expect(HOME_MORE.length).toBeGreaterThan(0);
-  });
+  const grouped = Object.values(HUBS).flatMap((groups) => groups.flatMap((group) => group.to));
 
-  it('never repeats a destination twice on the home screen', () => {
-    const targets = HOME_ALL.map((item) => item.to);
-    expect(new Set(targets).size).toBe(targets.length);
-  });
-
-  it('never repeats a bottom-bar destination inside the home list', () => {
-    const bar = new Set(BOTTOM_NAV.map((item) => item.to));
-    const grouped = HOME_GROUPS.flatMap((group) => group.to);
-    for (const to of grouped) expect(bar.has(to), `${to} is already in the bar`).toBe(false);
+  it('puts each destination in exactly one section', () => {
     expect(new Set(grouped).size).toBe(grouped.length);
+    expect(grouped).toContain('/qibla');
+    expect(grouped).toContain('/settings');
   });
 
-  it('keeps الواحة reachable without advertising it as a destination', () => {
-    const grouped = HOME_GROUPS.flatMap((group) => group.to);
+  it('keeps الواحة reachable without advertising it', () => {
     expect(grouped).not.toContain('/oasis');
     expect(HOME_ALL.map((item) => item.to)).toContain('/oasis');
   });
 
-  it('gives every grouped destination a label to render', () => {
-    for (const group of HOME_GROUPS) {
-      for (const to of group.to) expect(HOME_MORE.some((item) => item.to === to), to).toBe(true);
-    }
+  it('has a label for everything a section shows', () => {
+    for (const to of grouped) expect(HOME_ALL.some((item) => item.to === to), to).toBe(true);
   });
 });

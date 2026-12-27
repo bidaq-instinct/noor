@@ -7,6 +7,9 @@ import { installGlobalErrorLog } from './lib/errorLog';
 import { BUILD_ID } from './lib/buildInfo';
 import { requestUpdate, setUpdater } from './lib/swUpdate';
 import './styles/index.css';
+import { applyAccent } from './lib/accent';
+
+applyAccent();
 
 installGlobalErrorLog();
 

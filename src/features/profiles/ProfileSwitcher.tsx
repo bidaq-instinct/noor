@@ -70,7 +70,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                       autoFocus
                       aria-label="اسم الفرد"
                       onChange={(e) => setRenameValue(e.target.value)}
-                      className="min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)]"
+                      className="min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1.5 text-[var(--text-sm)]"
                     />
                     <button
                       type="button"
@@ -78,7 +78,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         renameProfile(profile.id, renameValue);
                         setRenaming(null);
                       }}
-                      className="rounded-[10px] bg-accent px-2.5 py-1.5 text-[var(--text-sm)] font-semibold text-white"
+                      className="rounded-[var(--radius-sm)] bg-accent px-2.5 py-1.5 text-[var(--text-sm)] font-semibold text-white"
                     >
                       حفظ
                     </button>
@@ -106,7 +106,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         setRenaming(profile.id);
                         setRenameValue(profile.name);
                       }}
-                      className="shrink-0 rounded-[10px] border border-line px-2 py-1.5 text-[var(--text-xs)] text-muted"
+                      className="shrink-0 rounded-[var(--radius-sm)] border border-line px-2 py-1.5 text-[var(--text-xs)] text-muted"
                     >
                       اسم
                     </button>
@@ -115,7 +115,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         type="button"
                         aria-label={`امسح ${profile.name}`}
                         onClick={() => setConfirming(confirming === profile.id ? null : profile.id)}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-danger/50 text-danger"
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] border border-danger/50 text-danger"
                       >
                         <Icon name="trash" size={13} />
                       </button>
@@ -134,7 +134,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                         removeProfile(profile.id);
                         setConfirming(null);
                       }}
-                      className="shrink-0 rounded-[10px] bg-danger px-2.5 py-1.5 text-[var(--text-xs)] font-semibold text-white"
+                      className="shrink-0 rounded-[var(--radius-sm)] bg-danger px-2.5 py-1.5 text-[var(--text-xs)] font-semibold text-white"
                     >
                       امسح
                     </button>
@@ -158,7 +158,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
               }}
               placeholder="اسم فرد جديد، مثلاً: ماما"
               aria-label="اسم فرد جديد"
-              className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
+              className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-[var(--text-sm)]"
             />
             <button
               type="button"
@@ -168,7 +168,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                 setName('');
                 onClose();
               }}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-accent text-white"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-md)] bg-accent text-white"
             >
               <Icon name="plus" size={16} />
             </button>

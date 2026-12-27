@@ -45,6 +45,23 @@ describe('download queue (TECH-08)', () => {
     expect(cacheAudio).toHaveBeenCalledTimes(20);
   });
 
+  it('coalesces the progress of one surah and still ends on its final count', async () => {
+    const seen: { done: number; total: number }[] = [];
+    const unsub = useDownloadQueue.subscribe((st) => {
+      if (st.current) seen.push({ ...st.current });
+    });
+    cacheAudio.mockResolvedValue(1);
+    useDownloadQueue.getState().enqueue([1]);
+    await waitIdle();
+    unsub();
+    // 10 ayahs, but the list was not rebuilt 10 times
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.length).toBeLessThan(10);
+    // and the last count is the full one, never an older number
+    expect(seen[seen.length - 1]).toEqual({ surah: 1, done: 10, total: 10 });
+    expect(seen.every((v, i) => i === 0 || v.done >= seen[i - 1].done)).toBe(true);
+  });
+
   it('stops the whole queue when the connection looks down', async () => {
     cacheAudio.mockRejectedValue(new Error('offline'));
     useDownloadQueue.getState().enqueue([1, 2, 3]);

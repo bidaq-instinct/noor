@@ -40,7 +40,7 @@ export function KhatmaPage() {
               type="button"
               onClick={() => startKhatma(d)}
               className={
-                'min-h-[76px] rounded-[18px] border border-line bg-card p-4 text-center shadow-[var(--shadow-card)] transition-colors active:bg-accent-soft ' +
+                'min-h-[76px] rounded-[var(--radius-lg)] border border-line bg-card p-4 text-center shadow-[var(--shadow-card)] transition-colors active:bg-accent-soft ' +
                 (i === PLANS.length - 1 && PLANS.length % 2 === 1 ? 'col-span-2' : '')
               }
             >
@@ -52,7 +52,7 @@ export function KhatmaPage() {
           ))}
         </div>
 
-        <div className="rounded-[18px] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
+        <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
           <p className="text-[var(--text-sm)] font-semibold">مدة على مزاجك</p>
           <p className="mt-0.5 text-[var(--text-xs)] text-muted">
             من يوم واحد لحد ٦٠٤ يوم — الورد بيتوزّع على الأيام اللي فاضلة.
@@ -84,7 +84,7 @@ export function KhatmaPage() {
           <button
             type="button"
             onClick={() => startKhatma(customDays)}
-            className="mt-3 w-full rounded-[14px] bg-accent py-3 text-[var(--text-base)] text-white"
+            className="mt-3 w-full rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] text-white"
           >
             ابدأ الختمة
           </button>
@@ -131,7 +131,7 @@ export function KhatmaPage() {
         </button>
       </div>
 
-      <div className="rounded-[18px] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
+      <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
         <div className="flex items-baseline justify-between">
           <span className="text-[var(--text-sm)] text-muted">تقدم الختمة</span>
           <span className="num text-[var(--text-base)] font-bold text-accent">{toArabicDigits(pct)}٪</span>
@@ -148,7 +148,7 @@ export function KhatmaPage() {
       {lastRead && (
         <Link
           to={ayahHref(lastRead.surah, lastRead.ayah)}
-          className="flex items-center justify-between rounded-[14px] border border-line bg-card px-3 py-2.5"
+          className="flex items-center justify-between rounded-[var(--radius-md)] border border-line bg-card px-3 py-2.5"
         >
           <span className="flex items-center gap-2 text-[var(--text-sm)] text-muted">
             <Icon name="bookmark" size={15} className="text-accent" />
@@ -162,19 +162,19 @@ export function KhatmaPage() {
       )}
 
       {portion.complete ? (
-        <div className="rounded-[18px] border border-gold/50 bg-gold/10 p-4 text-center">
+        <div className="rounded-[var(--radius-lg)] border border-gold/50 bg-gold/10 p-4 text-center">
           <p className="text-[var(--text-base)] font-bold">ختمت المصحف كامل 🎉</p>
           <p className="mt-1 text-[var(--text-sm)] text-muted">تقبّل الله. تحب تبدأ ختمة جديدة؟</p>
           <button
             type="button"
             onClick={finishKhatma}
-            className="mt-3 w-full rounded-[14px] bg-accent py-3 text-[var(--text-base)] text-white"
+            className="mt-3 w-full rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] text-white"
           >
             ابدأ ختمة جديدة ({toArabicDigits(khatma.targetDays)} يوم)
           </button>
         </div>
       ) : (
-        <div className="rounded-[18px] border border-accent/40 bg-accent-soft/60 p-4">
+        <div className="rounded-[var(--radius-lg)] border border-accent/40 bg-accent-soft/60 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[var(--text-sm)] font-semibold text-accent">ورد النهارده</span>
             <span className="num text-[var(--text-sm)] text-accent">
@@ -197,7 +197,7 @@ export function KhatmaPage() {
 
           <div className="mt-3 flex gap-2">
             {portion.doneTodayEnough ? (
-              <span className="flex flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-accent/90 py-3 text-[var(--text-base)] text-white">
+              <span className="flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-accent/90 py-3 text-[var(--text-base)] text-white">
                 <Icon name="bookmark" size={16} />
                 خلصت ورد النهارده ✓
               </span>
@@ -205,7 +205,7 @@ export function KhatmaPage() {
               <button
                 type="button"
                 onClick={() => markPagesRead(portion.pages)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-accent py-3 text-[var(--text-base)] text-white"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] text-white"
               >
                 <Icon name="bookmark" size={16} />
                 علّم ورد النهارده
@@ -213,7 +213,7 @@ export function KhatmaPage() {
             )}
             <Link
               to={`/mushaf/${portion.pages[0] ?? nextPage}`}
-              className="grid place-items-center rounded-[14px] border border-accent px-4 text-[var(--text-sm)] text-accent"
+              className="grid place-items-center rounded-[var(--radius-md)] border border-accent px-4 text-[var(--text-sm)] text-accent"
             >
               افتح الورد
             </Link>
@@ -236,7 +236,7 @@ export function KhatmaPage() {
         <Stat label="ختمات خلصت" value={toArabicDigits(khatma.completed)} />
       </div>
 
-      <div className="rounded-[18px] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
+      <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
         <p className="text-[var(--text-sm)] font-semibold">آخر ٧ أيام</p>
         <div className="mt-2 flex items-end justify-between gap-1.5">
           {last7.map((day) => {
@@ -278,7 +278,7 @@ export function KhatmaPage() {
 
       <Link
         to={`/mushaf/${nextPage}`}
-        className="flex items-center justify-center gap-2 rounded-[14px] border border-line bg-card py-3 text-[var(--text-sm)] text-accent"
+        className="flex items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line bg-card py-3 text-[var(--text-sm)] text-accent"
       >
         <Icon name="book" size={17} />
         كمّل من صفحة {toArabicDigits(nextPage)}
@@ -289,7 +289,7 @@ export function KhatmaPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[16px] border border-line bg-card p-3">
+    <div className="rounded-[var(--radius-lg)] border border-line bg-card p-3">
       <span className="num block text-[var(--text-md)] font-bold text-accent">{value}</span>
       <span className="block text-[var(--text-2xs)] text-muted">{label}</span>
     </div>

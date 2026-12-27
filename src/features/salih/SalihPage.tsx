@@ -98,7 +98,7 @@ export function SalihPage() {
         <p className="mt-1 text-[var(--text-sm)] leading-relaxed text-muted">{theme.prompt}</p>
         <Link
           to={`/tawba?draft=${encodeURIComponent(theme.prompt)}`}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-line px-3 text-[var(--text-sm)] text-accent"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-line px-3 text-[var(--text-sm)] text-accent"
         >
           <Icon name="beads" size={14} />
           اكتب خاطرة في يومياتي

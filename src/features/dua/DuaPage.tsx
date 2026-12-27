@@ -109,7 +109,7 @@ export function DuaPage() {
           <button
             type="button"
             onClick={() => setOnlyFavorites(false)}
-            className="mt-2.5 inline-flex min-h-[44px] items-center rounded-[12px] border border-line px-3 text-[var(--text-sm)] text-accent"
+            className="mt-2.5 inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-line px-3 text-[var(--text-sm)] text-accent"
           >
             رجّع كل الأدعية
           </button>

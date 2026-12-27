@@ -35,14 +35,14 @@ export class ErrorBoundary extends Component<Props, State> {
           </p>
           <pre
             dir="ltr"
-            className="max-h-32 overflow-auto rounded-[12px] bg-card p-2 text-start text-[var(--text-2xs)] text-muted"
+            className="max-h-32 overflow-auto rounded-[var(--radius-md)] bg-card p-2 text-start text-[var(--text-2xs)] text-muted"
           >
             {this.state.error.message}
           </pre>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="w-full rounded-[14px] bg-accent py-3 text-[var(--text-base)] text-white"
+            className="w-full rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] text-white"
           >
             حدّث الصفحة
           </button>

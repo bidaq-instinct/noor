@@ -19,7 +19,7 @@ export function Toggle({
 }) {
   return (
     <span
-      className={'relative inline-flex h-6 w-11 shrink-0 items-center ' + (disabled ? 'opacity-55' : '')}
+      className={'relative inline-flex h-6 w-11 shrink-0 items-center ' + ''}
     >
       <input
         type="checkbox"
@@ -37,15 +37,19 @@ export function Toggle({
             ? 'border-line bg-surface-2'
             : on
               ? 'border-accent bg-accent'
-              : 'border-line bg-bg') +
+              : 'border-line-strong bg-line-strong/70') +
           ' peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent'
         }
       />
       <span
         aria-hidden
         className={
-          'absolute h-5 w-5 rounded-full bg-white shadow transition-all ' +
-          (disabled ? 'start-[2px] bg-white/80' : on ? 'start-[22px]' : 'start-[2px]')
+          'absolute h-5 w-5 rounded-full border transition-all ' +
+          (disabled
+            ? 'start-[2px] border-line-strong bg-muted'
+            : on
+              ? 'start-[22px] border-accent bg-white shadow'
+              : 'start-[2px] border-line-strong bg-white shadow')
         }
       />
     </span>

@@ -68,11 +68,11 @@ export function AyahMenu({
           </button>
         </div>
 
-        <p className="mb-3 line-clamp-3 rounded-[12px] bg-bg p-3 text-[var(--text-base)] leading-[1.9] text-ink/85">
+        <p className="mb-3 line-clamp-3 rounded-[var(--radius-md)] bg-bg p-3 text-[var(--text-base)] leading-[1.9] text-ink/85">
           {ayahText}
         </p>
 
-        <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-md)] border border-line">
           {actions.map((action) => (
             <li key={action.key}>
               <button
