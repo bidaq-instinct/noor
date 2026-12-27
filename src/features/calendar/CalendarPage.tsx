@@ -24,7 +24,7 @@ const WEEKDAYS: ReadonlyArray<{ full: string; short: string }> = [
   { full: 'سبت', short: 'س' },
 ];
 
-const shortDate = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
+const shortDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' });
 
 /** a Date at noon of its own day → the day key the rest of the app uses */
 function dayKeyOf(date: Date): string {
@@ -39,7 +39,7 @@ export function CalendarPage() {
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
-  const monthLabel = new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' }).format(cursor);
+  const monthLabel = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(cursor);
 
   const firstWeekday = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();

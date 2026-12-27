@@ -5,7 +5,7 @@ export interface HijriDate {
   text: string;
 }
 
-const formatter = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {
+const formatter = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
@@ -26,7 +26,7 @@ export function hijriDate(date: Date, offsetDays = 0): HijriDate {
   return { day, month, year, text: `${day} ${month} ${year} هـ` };
 }
 
-const weekdayFormatter = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
+const weekdayFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long' });
 
 export function weekdayName(date: Date): string {
   return weekdayFormatter.format(date);

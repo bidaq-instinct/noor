@@ -512,3 +512,32 @@ summary,
 .mword--hidden .tj {
   color: inherit;
 }
+
+/* الحديقة: the quiet celebration when something is placed. Nothing moves for
+   anyone who asked for reduced motion — the item simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .garden-pop { animation: garden-pop 700ms var(--ease) both; transform-box: fill-box; transform-origin: center bottom; }
+}
+@keyframes garden-pop { 0% { opacity: 0; scale: 0.6; } 60% { opacity: 1; scale: 1.06; } 100% { scale: 1; } }
+
+/* الحديقة keeps its own palette: green by day, and a deep evening green in the
+   dark theme so the drawing does not glare out of the page. */
+:root {
+  --garden-sky-1: #dff1e4;
+  --garden-sky-2: #eef7ec;
+  --garden-sky-3: #f6fbf3;
+  --garden-grass-1: #7cc08b;
+  --garden-grass-2: #4f9a67;
+  --garden-water-1: #8fd3e8;
+  --garden-water-2: #5fb4d6;
+}
+[data-theme='dark'] {
+  --garden-sky-1: #16281f;
+  --garden-sky-2: #1c3126;
+  --garden-sky-3: #21382c;
+  --garden-grass-1: #2c5540;
+  --garden-grass-2: #1f3f30;
+  /* same water, one step down in lightness, so it does not glow at night */
+  --garden-water-1: #3b7f96;
+  --garden-water-2: #2a6277;
+}

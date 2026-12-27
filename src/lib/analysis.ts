@@ -6,6 +6,7 @@ import { addDaysToKey } from './dayKey';
 import { TRACKED_PRAYERS, dayCounts, type PrayerLog } from './prayerLog';
 import {
   activeHabits,
+  dueOn,
   goldenDay,
   habitStreak,
   markOf,
@@ -29,24 +30,39 @@ export interface HabitStat {
 const windowDays = (today: string, days: number): string[] =>
   Array.from({ length: days }, (_, i) => addDaysToKey(today, i - (days - 1)));
 
-/** The longest run of done days a habit has ever had. */
-export function bestStreak(log: HabitLog, id: string, today: string): number {
+/**
+ * The longest run of done days a habit has ever had.
+ *
+ * The calendar is walked day by day rather than the log's keys, because a run
+ * is broken by a day the habit was due on and missed — not by a weekday it was
+ * never due on, and not by a deliberate rest.
+ */
+export function bestStreak(habit: Habit, log: HabitLog, today: string): number {
   const days = Object.keys(log).filter((d) => d <= today).sort();
+  if (!days.length) return 0;
   let best = 0;
   let run = 0;
-  let previous: string | null = null;
-  for (const day of days) {
-    const mark = markOf(log, day, id);
-    if (mark === 'skipped') continue; // neutral: the run survives, it does not grow
-    if (mark !== 'done') {
-      run = 0;
-      previous = day;
+  let day = days[0];
+  for (let guard = 0; guard < 3660 && day <= today; guard++) {
+    if (!dueOn(habit, day)) {
+      day = addDaysToKey(day, 1);
       continue;
     }
-    if (previous && addDaysToKey(previous, 1) !== day) run = 0;
-    run++;
-    previous = day;
-    if (run > best) best = run;
+    const mark = markOf(log, day, habit.id);
+    if (mark === 'skipped') {
+      // a rest day neither extends the run nor counts as a done day: the same
+      // answer the longest-run figure gave before the calendar walk existed
+      run = 0;
+      day = addDaysToKey(day, 1);
+      continue;
+    }
+    if (mark === 'done') {
+      run++;
+      if (run > best) best = run;
+    } else {
+      run = 0;
+    }
+    day = addDaysToKey(day, 1);
   }
   return best;
 }
@@ -62,14 +78,16 @@ export function habitStats(
   return activeHabits(habits).map((habit) => {
     const weekDone = week.filter((d) => markOf(log, d, habit.id) === 'done').length;
     const monthDone = month.filter((d) => markOf(log, d, habit.id) === 'done').length;
+    // the rate is over the days the habit was actually due, not over the calendar
+    const monthDue = month.filter((d) => dueOn(habit, d)).length;
     return {
       id: habit.id,
       name: habit.name,
       week: weekDone,
       month: monthDone,
-      rate: Math.round((monthDone / month.length) * 100),
-      current: habitStreak(log, habit.id, today, protectedDays),
-      best: bestStreak(log, habit.id, today),
+      rate: monthDue ? Math.round((monthDone / monthDue) * 100) : 0,
+      current: habitStreak(habit, log, today, protectedDays),
+      best: bestStreak(habit, log, today),
     };
   });
 }

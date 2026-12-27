@@ -70,7 +70,7 @@ describe('habit plan', () => {
     expect(planCountLabel(0)).toBe('مفيش عادات لسه');
     expect(planCountLabel(1)).toBe('عادة واحدة');
     expect(planCountLabel(2)).toBe('عادتين');
-    expect(planCountLabel(4)).toBe('٤ عادات');
+    expect(planCountLabel(4)).toBe('4 عادات');
   });
 
   it('only offers ids that exist in the option lists', () => {

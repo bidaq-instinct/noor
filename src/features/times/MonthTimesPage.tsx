@@ -16,7 +16,7 @@ export function MonthTimesPage() {
   const hijriOffset = useSettings((s) => s.hijriOffset);
 
   const today = new Date();
-  const monthName = new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' }).format(today);
+  const monthName = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(today);
 
   const rows = useMemo(() => {
     const year = today.getFullYear();

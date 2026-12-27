@@ -64,7 +64,7 @@ describe('the reminder before each prayer', () => {
         (k) => PRE_PRAYER_SLOT[k] === slotOf(item.id),
       )!;
       expect(prayerAt(item.at, key).getTime() - item.at.getTime()).toBe(10 * 60000);
-      expect(item.title).toBe(`قبل ${PRAYER_LABELS[key]} ١٠ د`);
+      expect(item.title).toBe(`قبل ${PRAYER_LABELS[key]} 10 د`);
     }
     // five a day over the two-week window, minus whatever already passed today
     const days = new Set(items.map((n) => Math.floor(n.id / ID_STRIDE)));

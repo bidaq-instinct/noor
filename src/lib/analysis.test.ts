@@ -30,14 +30,14 @@ describe('per-habit stats', () => {
     for (const day of ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-10', '2026-12-11']) {
       log = setHabitMark(log, day, 'a', 'done');
     }
-    expect(bestStreak(log, 'a', '2026-12-26')).toBe(3);
+    expect(bestStreak(habit('a'), log, '2026-12-26')).toBe(3);
   });
 
   it('a skipped day keeps a run alive without extending it', () => {
     let log: HabitLog = {};
     for (const day of ['2026-12-01', '2026-12-02', '2026-12-04']) log = setHabitMark(log, day, 'a', 'done');
     log = setHabitMark(log, '2026-12-03', 'a', 'skipped');
-    expect(bestStreak(log, 'a', '2026-12-26')).toBe(2);
+    expect(bestStreak(habit('a'), log, '2026-12-26')).toBe(2);
   });
 });
 

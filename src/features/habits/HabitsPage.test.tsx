@@ -31,7 +31,8 @@ describe('HabitsPage', () => {
   it('shows the habits and the built-in prayers row', () => {
     renderPage();
     expect(screen.getByText('العادات')).toBeTruthy();
-    expect(screen.getByText('ورد القرآن')).toBeTruthy();
+    // the name appears twice now: once as a chip under today's ring and once in the grid
+    expect(screen.getAllByText('ورد القرآن').length).toBeGreaterThan(0);
     expect(screen.getByText('الصلوات الخمس')).toBeTruthy();
   });
 
@@ -45,11 +46,12 @@ describe('HabitsPage', () => {
     expect(useSettings.getState().habitLog[today].h1).toBe('skipped');
   });
 
-  it('adds a habit from the input', () => {
+  it('adds a habit from the sheet', () => {
     renderPage();
-    const input = screen.getByLabelText('عادة جديدة');
+    fireEvent.click(screen.getByRole('button', { name: 'أضف عادة' }));
+    const input = screen.getByLabelText('اسم العادة');
     fireEvent.change(input, { target: { value: 'رياضة' } });
-    fireEvent.click(screen.getByLabelText('أضف'));
+    fireEvent.click(screen.getByRole('button', { name: 'أضف العادة' }));
     expect(useSettings.getState().habits.map((h) => h.name)).toContain('رياضة');
   });
 

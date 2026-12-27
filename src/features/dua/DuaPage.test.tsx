@@ -81,8 +81,8 @@ describe('DuaPage', () => {
     expect(screen.getByText(/جنب الدعاء تحفظه في المفضلة/)).toBeTruthy();
     fireEvent.click(screen.getAllByLabelText('ضيف للمفضلة')[0]);
     expect(useSettings.getState().favorites).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /المفضلة \(١\)/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /المفضلة \(١\)/ }));
+    expect(screen.getByRole('button', { name: /المفضلة \(1\)/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /المفضلة \(1\)/ }));
     expect(screen.queryByText('لسه مفيش أدعية في المفضلة')).toBeNull();
   });
 });

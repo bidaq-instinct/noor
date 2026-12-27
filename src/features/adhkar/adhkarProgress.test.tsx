@@ -32,7 +32,7 @@ describe('adhkar progress before opening', () => {
   it('shows the section size on a closed section', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('الصباح والمساء')).toBeTruthy());
-    expect(screen.getByText('٢')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
     // nothing is expanded on arrival
     expect(screen.queryByText('ذكر الصباح الأول')).toBeNull();
   });
@@ -42,7 +42,7 @@ describe('adhkar progress before opening', () => {
     useSettings.setState({ adhkarProgress: { 'الصباح والمساء#0': 1 } });
     renderPage();
     await waitFor(() => expect(screen.getByText('الصباح والمساء')).toBeTruthy());
-    expect(screen.getByText('١ من ٢')).toBeTruthy();
+    expect(screen.getByText('1 من 2')).toBeTruthy();
   });
 
   it('acknowledges a finished section quietly when it is open', async () => {

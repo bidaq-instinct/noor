@@ -20,10 +20,10 @@ describe('offline data files', () => {
 
   it('says the count in words, never a bare Arabic-Indic zero', () => {
     expect(offlineLabel(0, 342)).toBe('مش محمّل أوفلاين');
-    expect(offlineLabel(0, 342)).not.toContain('٠');
+    expect(offlineLabel(0, 342)).not.toContain('0');
     expect(offlineLabel(342, 342)).toBe('محفوظ أوفلاين كله');
     expect(offlineLabel(1, 1)).toBe('محفوظ أوفلاين كله');
-    expect(offlineLabel(120, 342)).toBe('محفوظ ١٢٠ من ٣٤٢');
+    expect(offlineLabel(120, 342)).toBe('محفوظ 120 من 342');
     expect(offlineLabel(0, 0)).toBe('مفيش ملفات');
   });
 });

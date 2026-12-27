@@ -23,11 +23,21 @@ import {
   markOf,
   newHabitId,
   nextMark,
+  normaliseDays,
   setHabitMark,
   type Habit,
   type HabitLog,
 } from '../lib/habits';
 import { normaliseHabitReminder } from '../lib/habitReminders';
+import {
+  EMPTY_GARDEN,
+  canBuyDecor,
+  canBuildNext,
+  goldenDaysCount,
+  nextStructure,
+  seedsBalance,
+  type GardenState,
+} from '../lib/garden';
 import {
   MAX_PROFILES,
   cleanProfileName,
@@ -57,6 +67,14 @@ export interface CustomDhikr {
   id: string;
   text: string;
   count: number;
+}
+
+/** What the add-habit sheet collects beyond the name. */
+export interface HabitPlan {
+  /** weekdays the habit is due on, 0 = Saturday … 6 = Friday; absent = every day */
+  days?: number[];
+  /** the first day it counts; absent = from the beginning */
+  startsOn?: string;
 }
 
 interface TasbihState {
@@ -141,7 +159,8 @@ interface SettingsState {
   /** the habit tracker: the habits kept, and every habit's mark on every day */
   habits: Habit[];
   habitLog: HabitLog;
-  addHabit: (name: string) => void;
+  /** `plan` carries the recurrence and the start day the add sheet collected */
+  addHabit: (name: string, plan?: HabitPlan) => void;
   /** the first-run questionnaire's starter plan: several habits in one go */
   applyHabitPlan: (plan: PlanHabit[]) => void;
   renameHabit: (id: string, name: string) => void;
@@ -154,6 +173,13 @@ interface SettingsState {
   setHabitReminderOn: (on: boolean) => void;
   /** sets or clears one habit's daily reminder */
   setHabitReminder: (id: string, time: { hour: number; minute: number } | null) => void;
+  /**
+   * Changes which weekdays a habit is due on. The change takes effect today and
+   * never looks back: every day before it keeps the answer it already had.
+   */
+  setHabitDays: (id: string, days: number[] | null) => void;
+  /** Moves the day the habit starts counting; never earlier than it already was. */
+  setHabitStart: (id: string, day: string) => void;
   /** يوميات التوبة: the daily mood and the private journal entries */
   tawba: TawbaState;
   setMood: (day: string, mood: Mood | null) => void;
@@ -162,6 +188,12 @@ interface SettingsState {
   /** سنن اليوم: the daily checklist */
   sunan: SunanLog;
   toggleSunnah: (day: string, id: string) => void;
+  /** الحديقة: what the seeds bought. The balance itself is derived, never stored. */
+  garden: GardenState;
+  /** «ابنِ»: raises the next structure, and only when the seeds are there */
+  buildNext: () => void;
+  /** places one decoration, and only when the seeds are there and there is room */
+  buyDecor: (id: string) => void;
   /** Sabr Day: one protected day per month, neutral for the streaks */
   sabrDays: SabrDays;
   protectSabrDay: (day: string) => void;
@@ -234,6 +266,7 @@ export const DATA_DEFAULTS = {
   habits: EMPTY_HABITS,
   habitLog: EMPTY_HABIT_LOG,
   sabrDays: [] as SabrDays,
+  garden: EMPTY_GARDEN,
   tawba: EMPTY_TAWBA,
   sunan: EMPTY_SUNAN_LOG,
   habitReminderOn: false,
@@ -420,13 +453,52 @@ export const useSettings = create<SettingsState>()(
       markPrayer: (day, prayer, mark) =>
         set((state) => ({ prayerLog: setMark(state.prayerLog, day, prayer, mark) })),
 
-      addHabit: (name) =>
+      addHabit: (name, plan) =>
         set((state) => {
           const clean = name.trim().slice(0, 40);
           if (!clean) return {};
           const order = state.habits.reduce((max, h) => Math.max(max, h.order), 0) + 1;
+          const days = normaliseDays(plan?.days);
+          const startsOn = plan?.startsOn && /^\d{4}-\d{2}-\d{2}$/.test(plan.startsOn) ? plan.startsOn : undefined;
           return {
-            habits: [...state.habits, { id: newHabitId(state.habits), name: clean, order, createdAt: todayKey() }],
+            habits: [
+              ...state.habits,
+              {
+                id: newHabitId(state.habits),
+                name: clean,
+                order,
+                createdAt: todayKey(),
+                ...(days ? { days } : {}),
+                ...(startsOn ? { startsOn, startsSince: todayKey() } : {}),
+              },
+            ],
+          };
+        }),
+      setHabitDays: (id, days) =>
+        set((state) => {
+          const clean = normaliseDays(days);
+          const today = todayKey();
+          return {
+            habits: state.habits.map((h) => {
+              if (h.id !== id) return h;
+              const next = { ...h };
+              if (clean) {
+                next.days = clean;
+                // the change starts today: yesterday and before stay daily
+                next.daysSince = h.daysSince && h.daysSince < today ? h.daysSince : today;
+              } else {
+                delete next.days;
+                delete next.daysSince;
+              }
+              return next;
+            }),
+          };
+        }),
+      setHabitStart: (id, day) =>
+        set((state) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return {};
+          return {
+            habits: state.habits.map((h) => (h.id === id ? { ...h, startsOn: day, startsSince: todayKey() } : h)),
           };
         }),
       /**
@@ -507,6 +579,30 @@ export const useSettings = create<SettingsState>()(
         set((state) => ({ tawba: addEntry(state.tawba, day, prompt, text, Date.now()) })),
       removeTawba: (id) => set((state) => ({ tawba: removeEntry(state.tawba, id) })),
       toggleSunnah: (day, id) => set((state) => ({ sunan: toggleSunnah(state.sunan, day, id) })),
+      /**
+       * One write, and nothing at all when the seeds are not there: a purchase is
+       * all or nothing, so a balance can never go negative and a half-bought
+       * garden can never be stored.
+       */
+      buildNext: () =>
+        set((state) => {
+          const balance = seedsBalance(
+            goldenDaysCount(state.habits, state.habitLog, state.prayerLog, todayKey()),
+            state.garden,
+          );
+          const next = nextStructure(state.garden);
+          if (!next || !canBuildNext(state.garden, balance)) return {};
+          return { garden: { ...state.garden, built: [...state.garden.built, next.id] } };
+        }),
+      buyDecor: (id) =>
+        set((state) => {
+          const balance = seedsBalance(
+            goldenDaysCount(state.habits, state.habitLog, state.prayerLog, todayKey()),
+            state.garden,
+          );
+          if (!canBuyDecor(state.garden, balance, id)) return {};
+          return { garden: { ...state.garden, decor: [...state.garden.decor, { id, day: todayKey() }] } };
+        }),
       protectSabrDay: (day) => set((state) => ({ sabrDays: protectDay(state.sabrDays, day) })),
       clearSabrDay: (day) => set((state) => ({ sabrDays: unprotectDay(state.sabrDays, day) })),
       toggleFavorite: (id) =>

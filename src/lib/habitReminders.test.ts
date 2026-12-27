@@ -38,11 +38,11 @@ describe('reminder times', () => {
   });
 
   it('isolates the digits so an RTL paragraph cannot flip the time', () => {
-    expect(reminderLabel({ hour: 6, minute: 0 })).toBe('\u2066٠٦:٠٠\u2069');
+    expect(reminderLabel({ hour: 6, minute: 0 })).toBe('\u206606:00\u2069');
   });
 
   it('prints Arabic-Indic digits', () => {
-    expect(reminderLabel({ hour: 21, minute: 5 })).toContain('٢١:٠٥');
+    expect(reminderLabel({ hour: 21, minute: 5 })).toContain('21:05');
   });
 
   it('puts the reminder on the right local moment', () => {

@@ -27,10 +27,11 @@ const SettingsPage = lazy(() => import('./features/settings/SettingsPage').then(
 const MonthTimesPage = lazy(() => import('./features/times/MonthTimesPage').then((m) => ({ default: m.MonthTimesPage })));
 const StatsPage = lazy(() => import('./features/stats/StatsPage').then((m) => ({ default: m.StatsPage })));
 const HabitsPage = lazy(() => import('./features/habits/HabitsPage').then((m) => ({ default: m.HabitsPage })));
+const GoldenDayPage = lazy(() => import('./features/habits/GoldenDayPage').then((m) => ({ default: m.GoldenDayPage })));
 const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
 const TawbaPage = lazy(() => import('./features/tawba/TawbaPage').then((m) => ({ default: m.TawbaPage })));
 const DuaPage = lazy(() => import('./features/dua/DuaPage').then((m) => ({ default: m.DuaPage })));
-const OasisPage = lazy(() => import('./features/oasis/OasisPage').then((m) => ({ default: m.OasisPage })));
+const GardenPage = lazy(() => import('./features/garden/GardenPage').then((m) => ({ default: m.GardenPage })));
 const SalihPage = lazy(() => import('./features/salih/SalihPage').then((m) => ({ default: m.SalihPage })));
 const MosquesPage = lazy(() => import('./features/mosques/MosquesPage').then((m) => ({ default: m.MosquesPage })));
 const HifzPage = lazy(() => import('./features/hifz/HifzPage').then((m) => ({ default: m.HifzPage })));
@@ -142,10 +143,11 @@ export default function App() {
         <Route path="tasbih" element={<TasbihPage />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="habits" element={<HabitsPage />} />
+        <Route path="golden" element={<GoldenDayPage />} />
         <Route path="analysis" element={<AnalysisPage />} />
         <Route path="tawba" element={<TawbaPage />} />
         <Route path="dua" element={<DuaPage />} />
-        <Route path="oasis" element={<OasisPage />} />
+        <Route path="oasis" element={<GardenPage />} />
         <Route path="salih" element={<SalihPage />} />
         <Route path="mosques" element={<MosquesPage />} />
         <Route path="stats" element={<StatsPage />} />

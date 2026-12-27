@@ -26,16 +26,25 @@ export const STORE_KEY = 'noor-settings';
  * older payload starts with all three empty.
  * 7 -> 8 added notif.prePrayer and notif.fasting; both come from their defaults
  * switched off, so an existing install schedules exactly what it did before.
+ * 15 -> 16 added a habit's own plan: days (the weekdays it is due), daysSince
+ * (the day that plan took effect) and startsOn (the day it starts counting).
+ * An older payload has none of them, which means every day — exactly how the
+ * golden day already judged those habits, so no past day changes.
  * 14 -> 15 added asmaMeaning (whether the name's explanation shows in its
  * sheet); it starts on, so an older payload simply starts showing it.
+ * 16 -> 17 added garden (what the seeds bought: the structures raised and the
+ * decorations placed). An older payload starts with an empty garden, and its
+ * seeds are whatever its golden days have already earned, so nobody's garden
+ * starts behind where their record already put it.
  */
-export const STORE_VERSION = 15;
+export const STORE_VERSION = 17;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
 import { normaliseHabitLog, normaliseHabits } from './habits';
 import { normaliseSabrDays } from './sabrDay';
 import { normaliseTawba } from './tawba';
+import { normaliseGarden } from './garden';
 import { normaliseSunanLog } from './sunan';
 import { normaliseBeadHistory } from './tasbihGoal';
 import { firstProfile, normaliseProfileData, normaliseProfiles } from './profiles';
@@ -101,6 +110,9 @@ export function migrateState<T extends Record<string, unknown>>(
         break;
       case 'sabrDays':
         base[key] = normaliseSabrDays(value);
+        break;
+      case 'garden':
+        base[key] = normaliseGarden(value);
         break;
       case 'tawba':
         base[key] = normaliseTawba(value);

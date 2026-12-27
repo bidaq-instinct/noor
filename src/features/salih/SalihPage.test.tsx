@@ -43,14 +43,14 @@ describe('صالح', () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'النية' }));
     expect(screen.getByText(/إنَّما الأعمالُ بالنِّيَّات/)).toBeTruthy();
-    expect(screen.getByText('صحيح البخاري، حديث ١')).toBeTruthy();
+    expect(screen.getByText('صحيح البخاري، حديث 1')).toBeTruthy();
   });
 
   it('shows a verse range for a theme that spans two ayahs', () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'الضيق' }));
     expect(screen.getByText(/آية الشرح 5/)).toBeTruthy();
-    expect(screen.getByText('سورة الشرح ٥–٦')).toBeTruthy();
+    expect(screen.getByText('سورة الشرح 5–6')).toBeTruthy();
   });
 
   it('says nothing is generated and offers the journal', () => {

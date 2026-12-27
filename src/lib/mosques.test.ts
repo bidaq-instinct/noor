@@ -59,9 +59,9 @@ describe('mosque helpers', () => {
   });
 
   it('writes distances the way a person reads them', () => {
-    expect(formatDistance(0.45)).toBe('٤٥٠ م');
-    expect(formatDistance(3.2)).toBe('٣٫٢ كم');
-    expect(formatDistance(12.4)).toBe('١٢ كم');
+    expect(formatDistance(0.45)).toBe('450 م');
+    expect(formatDistance(3.2)).toBe('3٫2 كم');
+    expect(formatDistance(12.4)).toBe('12 كم');
     expect(formatDistance(Number.NaN)).toBe('');
   });
 

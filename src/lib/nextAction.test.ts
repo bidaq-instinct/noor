@@ -79,7 +79,7 @@ describe('getNextAction', () => {
       base({ khatma: { read: [], targetDays: 30, startedAt: '2026-12-01' }, khatmaPagesLeft: 4, habitLog: {} }),
     );
     expect(action.id).toBe('khatma');
-    expect(action.detail).toContain('٤');
+    expect(action.detail).toContain('4');
   });
 
   it('names the single pending habit, and counts several', () => {
@@ -95,7 +95,7 @@ describe('getNextAction', () => {
         habitLog: {},
       }),
     );
-    expect(two.title).toContain('٢');
+    expect(two.title).toContain('2');
   });
 
   it('treats a rested habit as settled', () => {
@@ -106,7 +106,7 @@ describe('getNextAction', () => {
   it('offers the reviews when they are due', () => {
     const action = getNextAction(base({ hifzDue: 3 }));
     expect(action.id).toBe('review');
-    expect(action.detail).toContain('٣');
+    expect(action.detail).toContain('3');
   });
 
   it('a finished day with a reading place says carry on reading', () => {
