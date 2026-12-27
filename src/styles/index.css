@@ -267,6 +267,9 @@ summary,
 }
 
 .mushaf-sheet {
+  /* room for the marks above and below the letters: at 1.92 the kasra of one
+     line landed on the letters of the next */
+  --mushaf-lh: 2.3;
   --mushaf-paper: #fffdf6;
   --mushaf-ink: #1a1a17;
   --mushaf-rule: #d8c8a2;
@@ -333,10 +336,10 @@ summary,
   flex-direction: row;
   align-items: baseline;
   justify-content: space-between;
-  min-height: calc(var(--mushaf-fs, 21px) * 1.92);
+  min-height: calc(var(--mushaf-fs, 21px) * var(--mushaf-lh, 2.35));
   font-family: 'Amiri Quran', 'Noto Kufi Arabic', serif;
   font-size: var(--mushaf-fs, 21px);
-  line-height: 1.92;
+  line-height: var(--mushaf-lh, 2.35);
   white-space: nowrap;
 }
 
