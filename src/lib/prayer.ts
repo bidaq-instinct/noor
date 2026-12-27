@@ -96,6 +96,35 @@ export function currentPrayerIndex(slots: PrayerSlot[], now: Date): number {
   return slots.reduce((acc, slot, i) => (slot.isPrayer && slot.at.getTime() <= now.getTime() ? i : acc), -1);
 }
 
+export interface PrayerRow {
+  slot: PrayerSlot;
+  /** its time has already come and gone today */
+  passed: boolean;
+  /** the last prayer whose time has passed: the one the day is standing in */
+  isCurrent: boolean;
+  /** the prayer the countdown above the card is counting to */
+  isNext: boolean;
+}
+
+/**
+ * Every prayer of the day, in the order they are prayed. Nothing is hidden by
+ * the clock: a prayer that has passed stays on the card and is marked as
+ * passed, and the next one carries the highlight. Before fajr all five are
+ * ahead; after isha all five are behind and the highlight is on tomorrow's
+ * fajr, which is why the next prayer's key is passed in rather than worked out
+ * again here.
+ */
+export function prayerRows(slots: PrayerSlot[], now: Date, nextKey: string): PrayerRow[] {
+  const prayers = slots.filter((slot) => slot.isPrayer);
+  const current = currentPrayerIndex(prayers, now);
+  return prayers.map((slot, i) => ({
+    slot,
+    passed: slot.at.getTime() <= now.getTime(),
+    isCurrent: i === current,
+    isNext: slot.key === nextKey,
+  }));
+}
+
 export interface NextPrayer {
   slot: PrayerSlot;
   /** true when the next prayer is tomorrow's fajr */

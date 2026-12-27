@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
-import type { PrayerSlot } from '../../types';
 import { useClock } from '../../hooks/useClock';
 import { Countdown } from '../../components/ui/Countdown';
 import { formatClock, toArabicDigits } from '../../lib/format';
@@ -11,7 +10,7 @@ import { portionFor } from '../../lib/khatma';
 import { hijriDate, weekdayName } from '../../lib/hijri';
 import { isRamadan, nextRamadanEvent, normaliseRamadan, ramadanDay, ramadanTimes } from '../../lib/ramadan';
 import { travelSuggestion } from '../../lib/travel';
-import { currentPrayerIndex, daySlots, nextPrayer } from '../../lib/prayer';
+import { daySlots, nextPrayer, prayerRows } from '../../lib/prayer';
 import { getNextAction } from '../../lib/nextAction';
 import { dueReviews } from '../../lib/hifz';
 import { todayKey, useSettings } from '../../app/store';
@@ -89,12 +88,6 @@ export function HomePage() {
   const next = nextPrayer(now, city, options);
   const hijri = hijriDate(now, hijriOffset);
 
-  /**
-   * «دلوقتي» belongs to the last prayer whose time has passed, and it keeps that
-   * place until the next prayer starts. Sunrise sits in the same slot list but is
-   * not a prayer, so it can never carry the label.
-   */
-  const currentIndex = currentPrayerIndex(slots, now);
   const todayPortion = khatma ? portionFor(khatma, todayKey(now)) : null;
   const adhkarCountedToday = adhkarDay === todayKey(now) ? Object.keys(adhkarProgress).length : 0;
   const khatmaPagesLeft = todayPortion ? Math.max(0, todayPortion.target - todayPortion.doneToday) : 0;
@@ -235,47 +228,52 @@ export function HomePage() {
         </div>
       </Link>
 
-      {/* 2. the prayers of the day: the one that is now and the one after it */}
+      {/* 2. the prayers of the day, all five of them. Nothing is hidden because
+          of the clock: what has passed stays on the card, marked as passed, and
+          the next prayer is the one that stands out. */}
       <Card className="p-0">
-        <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
-          <h2 className="text-[var(--text-base)] font-semibold">مواقيت النهارده</h2>
+        <div className="flex items-center justify-between px-4 pb-0.5 pt-3">
+          <h2 className="text-[var(--text-base)] font-semibold">مواقيت الصلاة</h2>
           <Link to="/times" className="-my-2 inline-flex min-h-[44px] items-center px-1 text-[var(--text-sm)] text-accent">
             كل المواقيت
           </Link>
         </div>
         <ul className="divide-y divide-line">
-          {/* now first, then what comes after it: reading down the card is reading forward in the day */}
-          {((): PrayerSlot[] => {
-            const current = slots[currentIndex];
-            if (!current || current.key === next.slot.key) return [next.slot];
-            return [current, next.slot];
-          })().map((slot) => {
-              const isCurrent = slot.key === slots[currentIndex]?.key;
-              const isNext = slot.key === next.slot.key;
+          {prayerRows(slots, now, next.slot.key).map(({ slot, passed, isCurrent, isNext }) => {
               const nextIsTomorrow = isNext && next.tomorrow;
               return (
                 <li
                   key={slot.key}
-                  className={'flex items-center justify-between gap-2 px-4 py-2 ' + (isNext ? 'bg-accent-soft/60' : '')}
+                  className={
+                    'flex min-h-[48px] items-center justify-between gap-2 px-4 py-0.5 ' +
+                    (isNext ? 'bg-accent-soft/60' : '')
+                  }
                 >
-                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className={isNext ? 'font-semibold text-accent' : ''}>{slot.name}</span>
-                    {isCurrent && (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">دلوقتي</span>
-                    )}
-                    {nextIsTomorrow && (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[var(--text-2xs)] text-accent">بكرة</span>
-                    )}
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
                     <span
                       className={
-                        'num shrink-0 whitespace-nowrap text-[var(--text-base)] ' +
+                        'text-[var(--text-sm)] ' +
+                        (isNext ? 'font-semibold text-accent' : passed ? 'text-muted' : '')
+                      }
+                    >
+                      {slot.name}
+                    </span>
+                    <span
+                      className={
+                        'num shrink-0 whitespace-nowrap text-[var(--text-sm)] ' +
                         (isNext ? 'font-semibold text-accent' : 'text-muted')
                       }
                     >
                       {formatClock(slot.at)}
                     </span>
+                    {isCurrent && (
+                      <span className="shrink-0 rounded-full bg-accent/10 px-1.5 py-px text-[var(--text-2xs)] leading-4 text-accent">دلوقتي</span>
+                    )}
+                    {nextIsTomorrow && (
+                      <span className="shrink-0 rounded-full bg-accent/10 px-1.5 py-px text-[var(--text-2xs)] leading-4 text-accent">بكرة</span>
+                    )}
                   </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       aria-label={`${slot.name}: صليتها`}
@@ -284,14 +282,18 @@ export function HomePage() {
                         navigator.vibrate?.(15);
                         markPrayer(today, slot.key, 'prayed');
                       }}
-                      className={
-                        'grid h-11 w-11 place-items-center rounded-full border ' +
-                        (markFor(prayerLog, today, slot.key) === 'prayed'
-                          ? 'border-accent bg-accent text-white'
-                          : 'border-line text-muted')
-                      }
+                      className="grid h-11 w-11 place-items-center rounded-full"
                     >
-                      <Icon name="check" size={15} />
+                      <span
+                        className={
+                          'grid h-8 w-8 place-items-center rounded-full border ' +
+                          (markFor(prayerLog, today, slot.key) === 'prayed'
+                            ? 'border-accent bg-accent text-white'
+                            : 'border-line text-muted')
+                        }
+                      >
+                        <Icon name="check" size={13} />
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -301,14 +303,18 @@ export function HomePage() {
                         navigator.vibrate?.(15);
                         markPrayer(today, slot.key, 'missed');
                       }}
-                      className={
-                        'grid h-11 w-11 place-items-center rounded-full border ' +
-                        (markFor(prayerLog, today, slot.key) === 'missed'
-                          ? 'border-danger bg-danger text-white'
-                          : 'border-line text-muted')
-                      }
+                      className="grid h-11 w-11 place-items-center rounded-full"
                     >
-                      <Icon name="close" size={15} />
+                      <span
+                        className={
+                          'grid h-8 w-8 place-items-center rounded-full border ' +
+                          (markFor(prayerLog, today, slot.key) === 'missed'
+                            ? 'border-danger bg-danger text-white'
+                            : 'border-line text-muted')
+                        }
+                      >
+                        <Icon name="close" size={13} />
+                      </span>
                     </button>
                   </span>
                 </li>
@@ -440,7 +446,7 @@ export function HomePage() {
           <Link to="/stats" className="press block rounded-[var(--radius-lg)] border border-line bg-card p-4">
             <span className="flex justify-between text-[var(--text-sm)] font-semibold">
               <span>متابعتي</span>
-              <span className="num text-accent">صليت {toArabicDigits(prayed)} من ٥</span>
+              <span className="num text-accent">صليت {toArabicDigits(prayed)} من {toArabicDigits(5)}</span>
             </span>
             <span className="mt-2 block h-2 overflow-hidden rounded-full bg-accent-soft">
               <span
