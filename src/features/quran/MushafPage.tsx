@@ -23,6 +23,7 @@ import { useShareImage } from '../share/ShareImage';
 import { useSurahAudio } from '../audio/useSurahAudio';
 import { AudioBar } from '../audio/AudioBar';
 import { displayAyahText } from '../../lib/quranText';
+import { QuranSearch } from './QuranSearch';
 
 const LONG_PRESS_MS = 450;
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
@@ -54,6 +55,7 @@ export function MushafPage() {
   const [audioSurah, setAudioSurah] = useState<number | null>(null);
   const [pendingAyah, setPendingAyah] = useState<number | null>(null);
   const [toast, setToast] = useState('');
+  const [searching, setSearching] = useState(false);
   const pressTimer = useRef<number | null>(null);
   const toastTimer = useRef<number | null>(null);
   const touchX = useRef<number | null>(null);
@@ -232,6 +234,14 @@ export function MushafPage() {
           </p>
         </div>
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSearching(true)}
+            aria-label="دور في المصحف"
+            className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] border border-line bg-bg"
+          >
+            <Icon name="search" size={17} />
+          </button>
           <button
             type="button"
             onClick={() => setFontPx(Math.max(16, fontPx - 1))}
@@ -461,6 +471,8 @@ export function MushafPage() {
           }}
         />
       )}
+
+      {searching && <QuranSearch onClose={() => setSearching(false)} />}
 
       {shareOverlay}
 
