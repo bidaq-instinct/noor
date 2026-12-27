@@ -70,7 +70,7 @@ export function DayDetailSheet({ day, onClose }: { day: string; onClose: () => v
           </button>
         </div>
 
-        <ul className="mt-3 divide-y divide-line rounded-[12px] border border-line">
+        <ul className="mt-3 divide-y divide-line rounded-[var(--radius-md)] border border-line">
           {slots.map((slot) => {
             const mark = markFor(prayerLog, day, slot.key);
             return (
