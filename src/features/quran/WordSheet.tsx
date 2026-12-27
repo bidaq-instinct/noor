@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../../components/ui/Icon';
 import { toArabicDigits } from '../../lib/format';
 import { useSettings } from '../../app/store';
@@ -51,7 +52,7 @@ export function WordSheet({
   const analysis = morph?.[wordIndex];
   const rootCount = useRootCount(analysis?.r ?? null);
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45" onClick={onClose}>
       <div
         className="max-h-[88dvh] w-full max-w-[600px] overflow-auto rounded-t-[var(--radius-xl)] bg-card pb-[calc(10px+env(safe-area-inset-bottom))]"
@@ -253,6 +254,7 @@ export function WordSheet({
           onClose={() => setTafsirOpen(false)}
         />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

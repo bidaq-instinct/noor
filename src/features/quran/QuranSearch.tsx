@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/ui/Icon';
 import { toArabicDigits, toLatinDigits } from '../../lib/format';
@@ -71,7 +72,7 @@ export function QuranSearch({ onClose }: { onClose: () => void }) {
     navigate(`/mushaf/${page}`);
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40" onClick={onClose}>
       <div
         className="max-h-[85dvh] w-full max-w-[600px] overflow-auto rounded-t-[var(--radius-xl)] bg-card p-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
@@ -137,6 +138,7 @@ export function QuranSearch({ onClose }: { onClose: () => void }) {
           </ul>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
