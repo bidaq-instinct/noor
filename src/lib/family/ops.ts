@@ -10,7 +10,7 @@
 import { dateKey } from '../dayKey';
 import { call, apiConfigured } from './client';
 import { normaliseCode } from './codes';
-import { randomSecret, sha256Hex } from './crypto';
+import { derivePasswordKey, randomSecret, sha256Hex } from './crypto';
 import { mergeSync, type SyncData } from './merge';
 import { due, enqueue, onOffline, onRefused, onSent, parked, retryParked } from './outbox';
 import { useFamily } from './store';
@@ -70,7 +70,7 @@ export async function signUpWithEmail(
   const res = await call<SignedIn & { recovery_code: string; mail?: string }>('account.signup', {
     name: clean,
     email: address,
-    password,
+    password_key: await derivePasswordKey(password, address),
   });
   if (!res.ok) return { ok: false, code: res.code };
   const account = accountFrom({ ...res.data, name: clean }, address);
@@ -83,7 +83,10 @@ export async function signUpWithEmail(
 
 export async function signInWithEmail(email: string, password: string): Promise<OpResult<{ account: Account }>> {
   const address = email.trim().toLowerCase();
-  const res = await call<SignedIn>('account.login', { email: address, password });
+  const res = await call<SignedIn>('account.login', {
+    email: address,
+    password_key: await derivePasswordKey(password, address),
+  });
   if (!res.ok) return { ok: false, code: res.code };
   const account = accountFrom({ ...res.data }, address);
   useFamily.getState().setAccount(account);
@@ -115,9 +118,14 @@ export async function requestPasswordReset(email: string): Promise<OpResult<{ se
 
 /** The new password. Every old session dies on the server; this phone gets a fresh one. */
 export async function resetPassword(token: string, password: string): Promise<OpResult<{ account: Account }>> {
-  const res = await call<SignedIn>('password.reset.confirm', { token: token.trim(), password });
-  if (!res.ok) return { ok: false, code: res.code };
+  // the reset link is mailed to the address, and that address is the salt
   const previous = useFamily.getState().account;
+  const address = (previous?.email ?? '').trim().toLowerCase();
+  const res = await call<SignedIn>('password.reset.confirm', {
+    token: token.trim(),
+    password_key: await derivePasswordKey(password, address || 'noor'),
+  });
+  if (!res.ok) return { ok: false, code: res.code };
   const account: Account = {
     ...(previous ?? {
       id: res.data.account_id,
@@ -139,7 +147,15 @@ export async function resetPassword(token: string, password: string): Promise<Op
 export async function changePassword(current: string, next: string): Promise<OpResult<{ changed: true }>> {
   const auth = credentials();
   if (!auth) return { ok: false, code: 'no_account' };
-  const res = await call<{ changed: true; session: string }>('password.change', { current, password: next }, auth);
+  const address = (useFamily.getState().account?.email ?? '').trim().toLowerCase();
+  const res = await call<{ changed: true; session: string }>(
+    'password.change',
+    {
+      current: await derivePasswordKey(current, address || 'noor'),
+      password_key: await derivePasswordKey(next, address || 'noor'),
+    },
+    auth,
+  );
   if (!res.ok) return { ok: false, code: res.code };
   useFamily.getState().patchAccount({ session: res.data.session, secret: '' });
   return { ok: true, data: { changed: true } };
