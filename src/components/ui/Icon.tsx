@@ -24,6 +24,9 @@ const PATHS = {
   refresh: 'M20 12a8 8 0 1 1-2.4-5.7M20 4.5V10h-5.5',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
+  lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z',
+  users: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 5.9M17.5 14a5.5 5.5 0 0 1 3.5 6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

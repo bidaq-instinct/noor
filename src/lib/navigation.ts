@@ -54,6 +54,7 @@ export const HOME_MORE: NavItem[] = [
   { to: '/golden', label: 'اليوم الذهبي', icon: 'sun', hint: 'خريطة الشهر' },
   { to: '/stats', label: 'إحصائياتي', icon: 'check', hint: 'صلوات وختمة وأذكار' },
   { to: '/downloads', label: 'التحميل أوفلاين', icon: 'download', hint: 'صوت وتفسير' },
+  { to: '/family', label: 'بيتنا', icon: 'users', hint: 'أهلك وسلسلتك' },
   { to: '/settings', label: 'الإعدادات', icon: 'settings', hint: 'الحساب والإشعارات' },
 ];
 
