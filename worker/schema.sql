@@ -9,8 +9,14 @@ create table if not exists accounts (
   secret_hash   text not null check (length(secret_hash) = 64),
   recovery_hash text not null check (length(recovery_hash) = 64),
   created_at    text not null,
-  last_seen_at  text not null
+  last_seen_at  text not null,
+  -- the email way in; null on the accounts that only ever had a code
+  email             text,
+  password_hash     text,
+  email_verified_at text
 );
+
+create unique index if not exists accounts_email on accounts (lower(email)) where email is not null;
 
 create table if not exists links (
   id                      text primary key,
@@ -59,6 +65,31 @@ create table if not exists cheers (
 
 create index if not exists cheers_to   on cheers (to_id, created_at);
 create index if not exists cheers_sync on cheers (created_at);
+
+-- A signed-in phone. The server keeps the hash of the token, never the token.
+create table if not exists sessions (
+  id           text primary key,
+  account_id   text not null references accounts(id) on delete cascade,
+  token_hash   text not null unique,
+  created_at   text not null,
+  last_seen_at text not null,
+  expires_at   text not null
+);
+
+create index if not exists sessions_account on sessions (account_id);
+
+-- One row per link we mailed: a verified address, or a password reset.
+create table if not exists email_tokens (
+  id         text primary key,
+  account_id text not null references accounts(id) on delete cascade,
+  kind       text not null check (kind in ('verify','reset')),
+  token_hash text not null unique,
+  created_at text not null,
+  expires_at text not null,
+  used_at    text
+);
+
+create index if not exists email_tokens_account on email_tokens (account_id, kind);
 
 create table if not exists hits (
   key          text primary key,

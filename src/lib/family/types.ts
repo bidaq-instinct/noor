@@ -43,8 +43,18 @@ export interface Account {
   /** the code people type to find you, XXXXX-XXXXX */
   code: string;
   name: string;
-  /** the device secret. Never sent anywhere except as the bearer token. */
+  /**
+   * The device secret, for the accounts made with a code and a recovery code.
+   * Empty on an account that was signed into with an email: that one keeps a
+   * session token instead, and the secret never existed on this phone.
+   */
   secret: string;
+  /** The session token from an email sign-in. Never sent anywhere but the bearer header. */
+  session?: string;
+  /** The address the account was made with, when it was. */
+  email?: string;
+  /** Whether that address has been confirmed yet. */
+  verified?: boolean;
   /** the recovery code was shown once; this only remembers that it happened */
   recoveryShown: boolean;
   createdAt: string;

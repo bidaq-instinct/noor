@@ -8,8 +8,14 @@
  */
 export interface Credentials {
   id: string;
+  /** the device secret; empty on an account that signs in with an email */
   secret: string;
+  /** the session token from an email sign-in, when there is one */
+  session?: string;
 }
+
+/** The bearer token: a session if this phone has one, otherwise id and secret. */
+export const bearer = (auth: Credentials): string => auth.session ?? `${auth.id}.${auth.secret}`;
 
 export type CallResult<T> =
   | { ok: true; data: T }
@@ -17,9 +23,13 @@ export type CallResult<T> =
   | { ok: false; kind: 'offline'; code: 'offline' };
 
 /** Where the function lives; empty means this build has no server at all. */
-export const API_BASE: string = (import.meta.env?.VITE_FAMILY_API as string | undefined)?.replace(/\/+$/, '') ?? '';
+export const apiBase = (): string =>
+  ((import.meta.env?.VITE_FAMILY_API as string | undefined) ?? '').replace(/\/+$/, '');
 
-export const apiConfigured = (base = API_BASE): boolean => base.length > 0;
+/** Kept for the places that want the value once; new code should ask apiBase(). */
+export const API_BASE: string = apiBase();
+
+export const apiConfigured = (base = apiBase()): boolean => base.length > 0;
 
 const TIMEOUT_MS = 8_000;
 
@@ -33,7 +43,7 @@ export async function call<T>(
   auth: Credentials | null = null,
   opts: { base?: string; timeoutMs?: number; fetchImpl?: typeof fetch } = {},
 ): Promise<CallResult<T>> {
-  const base = (opts.base ?? API_BASE).replace(/\/+$/, '');
+  const base = (opts.base ?? apiBase()).replace(/\/+$/, '');
   if (!base) return { ok: false, kind: 'offline', code: 'offline' };
   const doFetch = opts.fetchImpl ?? fetch;
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -43,7 +53,7 @@ export async function call<T>(
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        ...(auth ? { authorization: `Bearer ${auth.id}.${auth.secret}` } : {}),
+        ...(auth ? { authorization: `Bearer ${bearer(auth)}` } : {}),
       },
       body: JSON.stringify({ v: 1, action, payload }),
       ...(controller ? { signal: controller.signal } : {}),
