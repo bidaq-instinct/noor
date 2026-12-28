@@ -131,8 +131,15 @@ async function consumeEmailToken(env: Env, token: string, kind: 'verify' | 'rese
   )
     .bind(hash, kind)
     .first<{ id: string; account_id: string; expires_at: string; used_at: string | null }>();
-  if (!row || row.used_at) return null;
+  if (!row) return null;
   if (Date.parse(row.expires_at) < Date.now()) return null;
+  // a confirmation link that was already used still answers yes for a quarter of
+  // an hour: the mail is opened twice by accident far more often than by an
+  // attacker, and the address is confirmed either way
+  if (row.used_at) {
+    const age = Date.now() - Date.parse(row.used_at);
+    return kind === 'verify' && age < 15 * 60_000 ? row.account_id : null;
+  }
   const used = await env.DB.prepare('update email_tokens set used_at = ?2 where id = ?1 and used_at is null')
     .bind(row.id, nowIso())
     .run();
@@ -164,7 +171,7 @@ const verifyMail = (env: Env, name: string, token: string) => ({
     'دوس على الرابط ده عشان نأكد إن الإيميل بتاعك:',
     `${appUrl(env)}/#/family/verify?t=${token}`,
     '',
-    'الرابط صالح ٢٤ ساعة وبيفتح مرة واحدة.',
+    'الرابط صالح 24 ساعة وبيفتح مرة واحدة.',
     'لو مش إنت اللي عملت الحساب، اتجاهل الرسالة دي.',
   ].join('\n'),
 });
@@ -177,7 +184,7 @@ const resetMail = (env: Env, name: string, token: string) => ({
     'وصلنا طلب إن حد يغيّر كلمة السر. دوس على الرابط ده عشان تحدد كلمة سر جديدة:',
     `${appUrl(env)}/#/family/reset?t=${token}`,
     '',
-    'الرابط صالح ٣٠ دقيقة وبيفتح مرة واحدة، وبعد ما تغيّر كلمة السر كل الأجهزة اللي داخلة بتخرج.',
+    'الرابط صالح 30 دقيقة وبيفتح مرة واحدة، وبعد ما تغيّر كلمة السر كل الأجهزة اللي داخلة بتخرج.',
     'لو مش إنت اللي طلبته، اتجاهل الرسالة وكلمة السر القديمة تفضل شغالة.',
   ].join('\n'),
 });

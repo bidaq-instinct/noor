@@ -7,7 +7,7 @@
  * screen, without asking anyone. Everything else on these screens is one field
  * and one button, and the code-and-recovery door stays open beside them.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -76,7 +76,7 @@ export function SignUpPage() {
     setError('');
     if (!name.trim()) return setError('اكتب اسمك — ده اللي أهلك هيشوفوه.');
     if (!email.includes('@')) return setError('اكتب إيميل صحيح.');
-    if (password.length < 8) return setError('كلمة السر ٨ حروف على الأقل.');
+    if (password.length < 8) return setError('كلمة السر 8 حروف على الأقل.');
     setBusy(true);
     const res = await signUpWithEmail(name, email, password);
     setBusy(false);
@@ -128,7 +128,7 @@ export function SignUpPage() {
           onChange={setPassword}
           type="password"
           autoComplete="new-password"
-          hint="٨ حروف على الأقل. لو نسيتها، فيه رابط بيرجّعك من شاشة الدخول."
+          hint="8 حروف على الأقل. لو نسيتها، فيه رابط بيرجّعك من شاشة الدخول."
         />
         {error ? <p className="text-[var(--text-sm)] text-danger">{error}</p> : null}
         <button className={buttonClass} disabled={busy} onClick={submit}>
@@ -205,11 +205,14 @@ export function VerifyPage() {
   const navigate = useNavigate();
   const token = params.get('t') ?? '';
   const [state, setState] = useState<'working' | 'done' | 'failed'>('working');
+  const asked = useRef(false);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       if (!token) return setState('failed');
+      if (asked.current) return;
+      asked.current = true;
       const res = await confirmEmail(token);
       if (alive) setState(res.ok ? 'done' : 'failed');
     })();
@@ -232,7 +235,7 @@ export function VerifyPage() {
         {state === 'failed' ? (
           <>
             <p className="text-[var(--text-base)] font-semibold text-danger">الرابط مش صالح</p>
-            <p className="text-[var(--text-sm)] text-muted">الرابط بيفتح مرة واحدة، وصلاحيته ٢٤ ساعة. اطلب رسالة جديدة.</p>
+            <p className="text-[var(--text-sm)] text-muted">الرابط بيفتح مرة واحدة، وصلاحيته 24 ساعة. اطلب رسالة جديدة.</p>
           </>
         ) : null}
         <button className={buttonClass} onClick={() => navigate('/family')}>
@@ -268,7 +271,7 @@ export function ResetPage() {
 
   const setNewPassword = async () => {
     setError('');
-    if (password.length < 8) return setError('كلمة السر ٨ حروف على الأقل.');
+    if (password.length < 8) return setError('كلمة السر 8 حروف على الأقل.');
     setBusy(true);
     const res = await resetPassword(token, password);
     setBusy(false);
@@ -295,7 +298,7 @@ export function ResetPage() {
   if (token) {
     return (
       <div className="space-y-3 pb-6">
-        <PageHeader title="كلمة سر جديدة" subtitle="الرابط صالح ٣٠ دقيقة" to="/family" />
+        <PageHeader title="كلمة سر جديدة" subtitle="الرابط صالح 30 دقيقة" to="/family" />
         <Card className="space-y-3">
           <Field
             label="كلمة السر الجديدة"
@@ -303,7 +306,7 @@ export function ResetPage() {
             onChange={setPassword}
             type="password"
             autoComplete="new-password"
-            hint="٨ حروف على الأقل."
+            hint="8 حروف على الأقل."
           />
           {error ? <p className="text-[var(--text-sm)] text-danger">{error}</p> : null}
           <button className={buttonClass} disabled={busy} onClick={setNewPassword}>
@@ -323,7 +326,7 @@ export function ResetPage() {
           <>
             <p className="text-[var(--text-base)] font-semibold text-accent">شوف إيميلك</p>
             <p className="text-[var(--text-sm)] leading-relaxed text-muted">
-              لو الإيميل ده عليه حساب، هتلاقي رسالة فيها رابط لتغيير كلمة السر. الرابط صالح ٣٠ دقيقة
+              لو الإيميل ده عليه حساب، هتلاقي رسالة فيها رابط لتغيير كلمة السر. الرابط صالح 30 دقيقة
               وبيفتح مرة واحدة.
             </p>
             <button className={buttonClass} onClick={() => setSent(false)}>

@@ -16,6 +16,32 @@ const BUILD_ID = (() => {
   }
 })();
 
+/**
+ * The family API lives on another host, and the page's CSP names every host it
+ * may talk to. Adding it here keeps that list honest: whatever VITE_FAMILY_API
+ * points at is allowed, and an offline build adds nothing.
+ */
+const FAMILY_API_ORIGIN = (() => {
+  const raw = process.env.VITE_FAMILY_API;
+  if (!raw) return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+})();
+
+const allowFamilyApi = () => ({
+  name: 'allow-family-api',
+  transformIndexHtml(html: string) {
+    if (!FAMILY_API_ORIGIN) return html;
+    return html.replace(
+      "connect-src 'self'",
+      `connect-src 'self' ${FAMILY_API_ORIGIN}`,
+    );
+  },
+});
+
 export default defineConfig({
   /**
    * The tests are about prayer times in an Egyptian city, so they run in Cairo's
@@ -29,6 +55,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    allowFamilyApi(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon.png'],
