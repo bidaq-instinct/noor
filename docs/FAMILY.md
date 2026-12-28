@@ -95,3 +95,11 @@ rate-limited per IP, so a second run straight after the first answers
 
 What sits on that server: two names, a streak integer, a cheer day. No email,
 no phone number, no device id, no location, no text.
+
+### The publishing credentials
+
+The push and the PR were made with a classic GitHub token on the `bidaq-instinct`
+account, kept in the vault as **GitHub token (noor publish agent)** (repo scope).
+It expires **2027-01-27**. Whoever publishes next has to renew it there first,
+otherwise the push fails with a credentials error and nothing else will look
+wrong.
