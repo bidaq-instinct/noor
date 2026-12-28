@@ -30,6 +30,7 @@ beforeEach(() => {
     prayerLog: {},
     adhkarDay: day,
     adhkarProgress: {},
+    adhkarSets: [],
     khatma: null,
   });
 });
@@ -50,8 +51,8 @@ describe('مهام اليوم card', () => {
     expect(screen.getByText('1 من 3')).toBeTruthy();
   });
 
-  it('reads the adhkar from the counters, and only for their own day', () => {
-    useSettings.setState({ adhkarDay: day, adhkarProgress: { a: 1 } });
+  it('reads the adhkar from the sets finished today, and only from their own day', () => {
+    useSettings.setState({ adhkarDay: day, adhkarSets: ['أذكار الصباح والمساء'] });
     renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
 
@@ -72,7 +73,7 @@ describe('مهام اليوم card', () => {
   it('pays the fourth seed once when all three are in, and turns into the reward', () => {
     useSettings.setState({
       prayerLog: { [day]: allPrayed },
-      adhkarProgress: { a: 2 },
+      adhkarSets: ['أذكار الصباح والمساء'],
       khatma: { startedAt: '2026-12-01', targetDays: 30, read: [1], log: { [day]: 1 }, completed: 0 },
     });
     renderCard();

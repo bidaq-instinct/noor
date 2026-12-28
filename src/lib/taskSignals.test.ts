@@ -9,7 +9,7 @@ const base = {
   day,
   prayerLog: {} as PrayerLog,
   adhkarDay: day,
-  adhkarProgress: {} as Record<string, number>,
+  adhkarSets: [] as string[],
   khatma: null as { log: Record<string, number> } | null,
 };
 
@@ -30,9 +30,11 @@ describe('when a task counts as done', () => {
     expect(taskSignals({ ...base, prayerLog: { [day]: log } }).prayers).toBe(false);
   });
 
-  it('reads the adhkar from their own day only', () => {
-    expect(taskSignals({ ...base, adhkarProgress: { a: ADHKAR_MIN_COUNT } }).adhkar).toBe(true);
-    expect(taskSignals({ ...base, adhkarDay: '2026-12-26', adhkarProgress: { a: 9 } }).adhkar).toBe(false);
+  it('counts a finished set, not a single dhikr, and only from its own day', () => {
+    const set = ['أذكار الصباح والمساء'];
+    expect(taskSignals({ ...base, adhkarSets: set.slice(0, ADHKAR_MIN_COUNT) }).adhkar).toBe(true);
+    expect(taskSignals({ ...base, adhkarSets: [] }).adhkar).toBe(false);
+    expect(taskSignals({ ...base, adhkarDay: '2026-12-26', adhkarSets: set }).adhkar).toBe(false);
   });
 
   it('reads the wird from the khatma day log', () => {

@@ -45,6 +45,7 @@ export function AdhkarPage() {
   const showRulings = useSettings((s) => s.adhkarRulings);
   const custom = useSettings((s) => s.custom);
   const countDhikr = useSettings((s) => s.countDhikr);
+  const markAdhkarSet = useSettings((s) => s.markAdhkarSet);
   const resetDhikr = useSettings((s) => s.resetDhikr);
   const toggleFavorite = useSettings((s) => s.toggleFavorite);
   const addCustom = useSettings((s) => s.addCustom);
@@ -124,6 +125,16 @@ export function AdhkarPage() {
       })) as Row[],
     }));
   }, [sections]);
+
+  // a set is finished when every dhikr in it is — the same test the closed
+  // section header runs — and it is recorded once so the day's tasks can read it
+  useEffect(() => {
+    for (const group of rowsBySection) {
+      if (group.rows.length && group.rows.every((row) => (progress[row.id] ?? 0) >= row.count)) {
+        markAdhkarSet(group.section.t);
+      }
+    }
+  }, [rowsBySection, progress, markAdhkarSet]);
 
   const favoriteRows = useMemo(() => {
     const all = [...customRows, ...rowsBySection.flatMap((group) => group.rows)];

@@ -147,6 +147,8 @@ interface SettingsState {
   bookmarks: { surah: number; ayah: number; at: number }[];
   adhkarDay: string;
   adhkarProgress: Record<string, number>;
+  /** the adhkar sections finished today, by title: a finished set stays finished */
+  adhkarSets: string[];
   adhkarRulings: boolean;
   /** إظهار شرح الأسماء في ورقة الاسم; on by default because he asked to see it */
   asmaMeaning: boolean;
@@ -239,6 +241,8 @@ interface SettingsState {
   setLastRead: (pos: { surah: number; ayah: number; name?: string } | null) => void;
   toggleBookmark: (pos: { surah: number; ayah: number }) => void;
   countDhikr: (id: string) => void;
+  /** One adhkar set (a whole section) finished today, recorded by the adhkar screen. */
+  markAdhkarSet: (key: string) => void;
   resetDhikr: (id: string) => void;
   toggleFavorite: (id: string) => void;
   addCustom: (text: string, count: number) => void;
@@ -281,6 +285,7 @@ export const DATA_DEFAULTS = {
   bookmarks: [] as { surah: number; ayah: number; at: number }[],
   adhkarDay: todayKey(),
   adhkarProgress: {} as Record<string, number>,
+  adhkarSets: [] as string[],
   /** Show the short hadith status line under each unresolved dhikr. On by default. */
   adhkarRulings: true,
   asmaMeaning: true,
@@ -454,9 +459,18 @@ export const useSettings = create<SettingsState>()(
       countDhikr: (id) =>
         set((state) => {
           const day = todayKey();
-          const progress = state.adhkarDay === day ? { ...state.adhkarProgress } : {};
+          const fresh = state.adhkarDay !== day;
+          const progress = fresh ? {} : { ...state.adhkarProgress };
           progress[id] = (progress[id] ?? 0) + 1;
-          return { adhkarDay: day, adhkarProgress: progress };
+          return { adhkarDay: day, adhkarProgress: progress, ...(fresh ? { adhkarSets: [] } : {}) };
+        }),
+      markAdhkarSet: (key) =>
+        set((state) => {
+          const day = todayKey();
+          // counters that belong to another day cannot finish a set today
+          if (state.adhkarDay !== day) return {};
+          if (state.adhkarSets.includes(key)) return {};
+          return { adhkarSets: [...state.adhkarSets, key] };
         }),
       resetDhikr: (id) =>
         set((state) => {
@@ -624,7 +638,7 @@ export const useSettings = create<SettingsState>()(
             day,
             prayerLog: state.prayerLog,
             adhkarDay: state.adhkarDay,
-            adhkarProgress: state.adhkarProgress,
+            adhkarSets: state.adhkarSets,
             khatma: state.khatma,
           });
           const done = doneTasks(signals);

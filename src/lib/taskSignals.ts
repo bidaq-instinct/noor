@@ -10,9 +10,9 @@ import { TRACKED_PRAYERS, type PrayerLog } from './prayerLog';
 import type { TaskId } from './taskSeeds';
 
 /**
- * الأذكار: how much of the adhkar counts as done. He has not said yet whether
- * the morning set alone is enough or both sets are; until he does, one dhikr
- * counted today counts, which keeps the task doable every day.
+ * الأذكار: how many sets count as done. A set is one section of the adhkar
+ * (morning, evening, after-prayer …) and it is finished when every dhikr in it
+ * is finished. He settled it: one set, morning or evening, not both.
  */
 export const ADHKAR_MIN_COUNT = 1;
 
@@ -33,20 +33,20 @@ export interface SignalInput {
   /** the local day key being judged */
   day: string;
   prayerLog: PrayerLog;
-  /** the day the adhkar counters belong to */
+  /** the day the finished adhkar sets belong to */
   adhkarDay: string;
-  adhkarProgress: Record<string, number>;
+  /** the adhkar sections finished today, by title; the adhkar screen records them */
+  adhkarSets: string[];
   khatma: { log: Record<string, number> } | null;
 }
 
 /** Which of the day's tasks the record already answers yes to. */
-export function taskSignals({ day, prayerLog, adhkarDay, adhkarProgress, khatma }: SignalInput): TaskSignals {
+export function taskSignals({ day, prayerLog, adhkarDay, adhkarSets, khatma }: SignalInput): TaskSignals {
   const marks = prayerLog[day] ?? {};
-  const adhkarCount =
-    adhkarDay === day ? Object.values(adhkarProgress).reduce((total, n) => total + n, 0) : 0;
+  const sets = adhkarDay === day ? adhkarSets.length : 0;
   return {
     prayers: TRACKED_PRAYERS.every((prayer) => marks[prayer] === 'prayed'),
-    adhkar: adhkarCount >= ADHKAR_MIN_COUNT,
+    adhkar: sets >= ADHKAR_MIN_COUNT,
     wird: (khatma?.log[day] ?? 0) >= WIRD_MIN_PAGES,
   };
 }

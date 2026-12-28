@@ -31,17 +31,17 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   const garden = useSettings((s) => s.garden);
   const prayerLog = useSettings((s) => s.prayerLog);
   const adhkarDay = useSettings((s) => s.adhkarDay);
-  const adhkarProgress = useSettings((s) => s.adhkarProgress);
+  const adhkarSets = useSettings((s) => s.adhkarSets);
   const khatma = useSettings((s) => s.khatma);
   const syncTasks = useSettings((s) => s.syncTasks);
 
   // the day's tasks are read from the screens that already know the answer, and
   // whatever is done and unpaid is paid once, here
-  const signals = taskSignals({ day: today, prayerLog, adhkarDay, adhkarProgress, khatma });
+  const signals = taskSignals({ day: today, prayerLog, adhkarDay, adhkarSets, khatma });
   const done = doneTasks(signals);
   useEffect(() => {
     syncTasks(today);
-  }, [syncTasks, today, prayerLog, adhkarDay, adhkarProgress, khatma]);
+  }, [syncTasks, today, prayerLog, adhkarDay, adhkarSets, khatma]);
   const allDone = done.length === DAILY_TASKS.length;
   const balance = seedsBalanceNow(taskSeeds, garden);
   const next = nextStructure(garden);
