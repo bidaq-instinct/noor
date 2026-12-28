@@ -1,18 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DailyTasksCard } from './DailyTasksCard';
-import { useSettings } from '../../app/store';
+import { todayKey, useSettings } from '../../app/store';
 import { EMPTY_TASK_SEEDS, ledgerSeeds } from '../../lib/taskSeeds';
 
 /**
- * The one rule that matters here: a seed, once paid, is paid. Unchecking a task
- * takes the tick off, not the seed, and checking it again pays nothing — which
- * is what stops a day from being milked by tapping the same task on and off.
+ * The card reads the day from the screens that already know it, and pays once.
+ * Nothing here is a tick: the prayers are read from the prayer tracker, the
+ * adhkar from the counters, the wird from the khatma's own day log.
  */
 
-const task = (name: RegExp) => screen.getByRole('button', { name });
+const day = todayKey();
+const allPrayed = { fajr: 'prayed', dhuhr: 'prayed', asr: 'prayed', maghrib: 'prayed', isha: 'prayed' } as const;
 
 const renderCard = () =>
   render(
@@ -21,61 +22,76 @@ const renderCard = () =>
     </MemoryRouter>,
   );
 
-describe('مهام اليوم card', () => {
-  beforeEach(() => {
-    useSettings.setState({
-      taskLog: {},
-      taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 0 },
-      garden: { built: [], decor: [] },
-    });
+beforeEach(() => {
+  useSettings.setState({
+    taskLog: {},
+    taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 0 },
+    garden: { built: [], decor: [] },
+    prayerLog: {},
+    adhkarDay: day,
+    adhkarProgress: {},
+    adhkarSets: [],
+    khatma: null,
   });
-  afterEach(cleanup);
+});
+afterEach(cleanup);
 
-  it('shows the three tasks and how many are done', () => {
+describe('مهام اليوم card', () => {
+  it('shows the three tasks, all unpaid on a day with nothing in it', () => {
     renderCard();
     expect(screen.getByText('3 مهام النهارده')).toBeTruthy();
     expect(screen.getByText('0 من 3')).toBeTruthy();
-    expect(screen.getByText('الفرائض الخمس')).toBeTruthy();
-    expect(screen.getByText('أذكار الصباح والمساء')).toBeTruthy();
-    expect(screen.getByText('ورد القرآن')).toBeTruthy();
+    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(0);
   });
 
-  it('pays one seed the first time a task is checked', () => {
+  it('reads the prayers from the prayer tracker, and pays that one seed', () => {
+    useSettings.setState({ prayerLog: { [day]: allPrayed } });
     renderCard();
-    fireEvent.click(task(/الفرائض الخمس/));
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
     expect(screen.getByText('1 من 3')).toBeTruthy();
   });
 
-  it('keeps the seed when the task is unchecked, and pays nothing when it is checked again', () => {
+  it('reads the adhkar from the sets finished today, and only from their own day', () => {
+    useSettings.setState({ adhkarDay: day, adhkarSets: ['أذكار الصباح والمساء'] });
     renderCard();
-    fireEvent.click(task(/الفرائض الخمس/));
-    fireEvent.click(task(/الفرائض الخمس/)); // unchecked
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
-    expect(screen.getByText('0 من 3')).toBeTruthy();
-    fireEvent.click(task(/الفرائض الخمس/)); // checked again
+
+    useSettings.setState({ taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 0 }, adhkarDay: '2026-12-20' });
+    cleanup();
+    renderCard();
+    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(0);
+  });
+
+  it('reads the wird from the pages read today', () => {
+    useSettings.setState({
+      khatma: { startedAt: '2026-12-01', targetDays: 30, read: [1], log: { [day]: 1 }, completed: 0 },
+    });
+    renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
   });
 
-  it('turns into the reward card when all three are done, and pays the fourth seed once', () => {
+  it('pays the fourth seed once when all three are in, and turns into the reward', () => {
+    useSettings.setState({
+      prayerLog: { [day]: allPrayed },
+      adhkarSets: ['أذكار الصباح والمساء'],
+      khatma: { startedAt: '2026-12-01', targetDays: 30, read: [1], log: { [day]: 1 }, completed: 0 },
+    });
     renderCard();
-    fireEvent.click(task(/الفرائض الخمس/));
-    fireEvent.click(task(/أذكار الصباح والمساء/));
-    fireEvent.click(task(/ورد القرآن/));
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(4);
     expect(screen.getByText('يوم ذهبي')).toBeTruthy();
-    expect(screen.getByText('4 بذور في الحديقة')).toBeTruthy();
-    // the card is the reward now, so there is no third tick to pay again
-    expect(screen.queryByText('3 مهام النهارده')).toBeNull();
+    cleanup();
+    renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(4);
   });
 
-  it('says what the balance is good for', () => {
-    useSettings.setState({ taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 8 } });
+  it('keeps the seed when the record stops saying the task is done', () => {
+    useSettings.setState({ prayerLog: { [day]: allPrayed } });
     renderCard();
-    fireEvent.click(task(/الفرائض الخمس/));
-    fireEvent.click(task(/أذكار الصباح والمساء/));
-    fireEvent.click(task(/ورد القرآن/));
-    expect(screen.getByText(/تكفي تبني ممشى/)).toBeTruthy();
+    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
+    useSettings.setState({ prayerLog: {} });
+    cleanup();
+    renderCard();
+    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
+    expect(screen.getByText('0 من 3')).toBeTruthy();
   });
 });

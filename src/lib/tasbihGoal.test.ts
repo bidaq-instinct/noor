@@ -38,7 +38,7 @@ describe('the growing goal', () => {
   });
 
   it('explains itself in one line', () => {
-    expect(goalNote({ goal: 33, average: 0, days: 0, fallback: true })).toContain('٣٣');
+    expect(goalNote({ goal: 33, average: 0, days: 0, fallback: true })).toContain('33');
     expect(goalNote({ goal: 110, average: 100, days: 3, fallback: false })).toContain('110');
   });
 });

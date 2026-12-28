@@ -76,6 +76,6 @@ export function clampGoal(value: number): number {
 
 /** One line under the counter saying where the number came from. */
 export function goalNote(info: GoalInfo): string {
-  if (info.fallback) return 'الهدف لسه ٣٣ — امشي عليه كام يوم وهو هيكبر لوحده';
+  if (info.fallback) return 'الهدف لسه 33 — امشي عليه كام يوم وهو هيكبر لوحده';
   return `متوسطك ${info.average} في اليوم على مدى ${info.days} أيام، فبقى الهدف ${info.goal}`;
 }

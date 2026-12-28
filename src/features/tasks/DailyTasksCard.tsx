@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { todayKey, useSettings } from '../../app/store';
 import { DAILY_TASKS, SEEDS_ALL_THREE, seedsBalanceNow } from '../../lib/taskSeeds';
+import { doneTasks, taskSignals } from '../../lib/taskSignals';
 import { nextStructure } from '../../lib/garden';
 import { seedsCount } from '../../lib/arabicCount';
 import { toArabicDigits } from '../../lib/format';
@@ -25,12 +27,21 @@ function SeedIcon({ size = 18 }: { size?: number }) {
  */
 export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   const today = todayKey();
-  const taskLog = useSettings((s) => s.taskLog);
-  const toggleTask = useSettings((s) => s.toggleTask);
   const taskSeeds = useSettings((s) => s.taskSeeds);
   const garden = useSettings((s) => s.garden);
+  const prayerLog = useSettings((s) => s.prayerLog);
+  const adhkarDay = useSettings((s) => s.adhkarDay);
+  const adhkarSets = useSettings((s) => s.adhkarSets);
+  const khatma = useSettings((s) => s.khatma);
+  const syncTasks = useSettings((s) => s.syncTasks);
 
-  const done = taskLog[today] ?? [];
+  // the day's tasks are read from the screens that already know the answer, and
+  // whatever is done and unpaid is paid once, here
+  const signals = taskSignals({ day: today, prayerLog, adhkarDay, adhkarSets, khatma });
+  const done = doneTasks(signals);
+  useEffect(() => {
+    syncTasks(today);
+  }, [syncTasks, today, prayerLog, adhkarDay, adhkarSets, khatma]);
   const allDone = done.length === DAILY_TASKS.length;
   const balance = seedsBalanceNow(taskSeeds, garden);
   const next = nextStructure(garden);
@@ -46,20 +57,20 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
             <SeedIcon key={i} />
           ))}
         </div>
-        <p className="mt-2 text-[var(--text-base)] font-semibold">{seedsCount(seedsToday)} في الحديقة</p>
+        <p className="mt-2 text-[var(--text-base)] font-semibold">{seedsCount(seedsToday)} في حديقتي</p>
         <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
           {next
             ? balance >= next.price
               ? `بقى عندك ${seedsCount(balance)} — تكفي تبني ${next.name}`
               : `بقى عندك ${seedsCount(balance)} — فاضل ${seedsCount(next.price - balance)} على ${next.name}`
-            : `بقى عندك ${seedsCount(balance)} — الحديقة كاملة`}
+            : `بقى عندك ${seedsCount(balance)} — حديقتي كاملة`}
         </p>
         <div className="mt-3 flex gap-2">
           <Link
             to="/oasis"
             className="flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-md)] bg-accent text-[var(--text-sm)] font-semibold text-white active:opacity-95"
           >
-            روح للحديقة
+            روح لحديقتي
           </Link>
           <Link
             to="/golden"
@@ -91,13 +102,9 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
           const isDone = done.includes(task.id);
           return (
             <li key={task.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.vibrate?.(12);
-                  toggleTask(today, task.id);
-                }}
-                aria-pressed={isDone}
+              <Link
+                to={task.to}
+                aria-label={`${task.name}${isDone ? ' — خلصت' : ''}`}
                 className="flex min-h-[52px] w-full items-center gap-2.5 py-1.5 text-start active:opacity-90"
               >
                 <span
@@ -112,8 +119,11 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
                   <span className={'block text-[var(--text-base)] ' + (isDone ? 'font-semibold' : '')}>{task.name}</span>
                   {!compact && <span className="block text-[var(--text-2xs)] text-muted">{task.note}</span>}
                 </span>
-                <span className="num shrink-0 text-[var(--text-xs)] text-muted">{seedsCount(task.seed)}</span>
-              </button>
+                <span className="num shrink-0 text-[var(--text-xs)] text-muted">
+                  {isDone ? 'خلصت' : seedsCount(task.seed)}
+                </span>
+                <Icon name="back" size={13} className="shrink-0 rotate-180 text-muted" />
+              </Link>
             </li>
           );
         })}

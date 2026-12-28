@@ -308,7 +308,7 @@ export function DownloadsPage() {
             onClick={() => enqueue(surahs.filter((s) => s.n >= 78).map((s) => s.n))}
             className="min-h-[48px] rounded-[var(--radius-md)] border border-accent px-3 text-[var(--text-sm)] font-semibold text-accent active:bg-accent-soft disabled:opacity-50"
           >
-            جزء عمّ (٧٨–١١٤)
+            جزء عمّ (78–114)
           </button>
         </div>
 
@@ -343,15 +343,15 @@ export function DownloadsPage() {
             [
               {
                 id: 'mushaf' as const,
-                title: 'صفحات المصحف (٦٠٤ صفحة)',
-                note: '١٫٦ ميجا · شكل الصفحة المطبوعة',
+                title: 'صفحات المصحف (604 صفحة)',
+                note: '1.6 ميجا · شكل الصفحة المطبوعة',
                 saved: offline?.mushaf ?? 0,
                 files: mushafFiles,
               },
               {
                 id: 'tafsir' as const,
                 title: 'التفاسير الثلاثة',
-                note: '٢٢ ميجا · المنتخب والميسر والوسيط',
+                note: '22 ميجا · المنتخب والميسر والوسيط',
                 saved: offline?.tafsir ?? 0,
                 files: tafsirFiles,
               },

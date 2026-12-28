@@ -222,7 +222,7 @@ export function QiblaPage() {
         {aligned && (
           <p className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gold/20 px-3 text-[var(--text-sm)] font-semibold text-gold-ink">
             <Icon name="compass" size={14} />
-            متوازي مع القبلة (±٥°)
+            متوازي مع القبلة (±5°)
           </p>
         )}
         {state === 'active' && heading !== null && !aligned && (
@@ -276,7 +276,7 @@ export function QiblaPage() {
 
       <Card className="text-[var(--text-xs)] leading-relaxed text-muted">
         الزاوية محسوبة من إحداثيات مدينتك. لو البوصلة مش دقيقة، ابعد الموبايل عن أي حاجة معدنية وحرّكه
-        على شكل ٨ مرة واحدة.
+        على شكل 8 مرة واحدة.
       </Card>
     </div>
   );

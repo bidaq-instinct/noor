@@ -32,11 +32,14 @@ const renderPage = () =>
 afterEach(cleanup);
 
 describe('صالح', () => {
-  it('opens on a theme of the day with a verse read from the Qurʾan file', () => {
+  it('reads the verse from the Qurʾan file for a theme that has one', () => {
     renderPage();
     expect(screen.getByText('صالح')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'الصبر' })).toBeTruthy();
-    expect(screen.getByText(/سورة /)).toBeTruthy();
+    // a theme with a verse, chosen by name: the theme of the day may be a
+    // hadith-only one, and this test is about the verse coming from the file
+    fireEvent.click(screen.getByRole('button', { name: 'الصبر' }));
+    expect(screen.getByText('سورة البقرة 153')).toBeTruthy();
+    expect(screen.getByText(/آية 153/)).toBeTruthy();
   });
 
   it('shows a hadith with its collection and number when a theme has one', () => {
@@ -61,6 +64,7 @@ describe('صالح', () => {
 
   it('sets the verse in the Qurʾan face, not the interface face', () => {
     renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'الصبر' }));
     const verse = document.querySelector('p[dir="rtl"]') as HTMLElement;
     expect(verse).toBeTruthy();
     expect(verse.style.fontFamily).toContain('Amiri Quran');
