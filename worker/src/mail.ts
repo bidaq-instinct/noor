@@ -83,8 +83,11 @@ async function sendSmtp(auth: { user: string; password: string }, mail: Mail): P
     await expect('354');
     const message = [
       `From: "نور" <${auth.user}>`,
+      // a message with no Message-ID scores badly at every big provider
+      `Message-ID: <${crypto.randomUUID()}@noor.bidaq-instinct.workers.dev>`,
       `To: <${mail.to}>`,
       'MIME-Version: 1.0',
+      'Auto-Submitted: auto-generated',
       'Content-Type: text/plain; charset="UTF-8"',
       'Content-Transfer-Encoding: base64',
       `Subject: =?UTF-8?B?${utf8ToB64(mail.subject)}?=`,
