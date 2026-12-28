@@ -26,6 +26,20 @@ const QiblaPage = lazy(() => import('./features/qibla/QiblaPage').then((m) => ({
 const SettingsPage = lazy(() => import('./features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const MonthTimesPage = lazy(() => import('./features/times/MonthTimesPage').then((m) => ({ default: m.MonthTimesPage })));
 const StatsPage = lazy(() => import('./features/stats/StatsPage').then((m) => ({ default: m.StatsPage })));
+const FamilyPage = lazy(() => import('./features/family/FamilyPage').then((m) => ({ default: m.FamilyPage })));
+const FamilyAccountPage = lazy(() =>
+  import('./features/family/AccountPage').then((m) => ({ default: m.AccountPage })),
+);
+const FamilyCodePage = lazy(() => import('./features/family/CodePage').then((m) => ({ default: m.CodePage })));
+const FamilyAddPage = lazy(() =>
+  import('./features/family/AddPersonPage').then((m) => ({ default: m.AddPersonPage })),
+);
+const FamilyPersonPage = lazy(() =>
+  import('./features/family/PersonPage').then((m) => ({ default: m.PersonPage })),
+);
+const FamilyRequestPage = lazy(() =>
+  import('./features/family/RequestPage').then((m) => ({ default: m.RequestPage })),
+);
 const HabitsPage = lazy(() => import('./features/habits/HabitsPage').then((m) => ({ default: m.HabitsPage })));
 const GoldenDayPage = lazy(() => import('./features/habits/GoldenDayPage').then((m) => ({ default: m.GoldenDayPage })));
 const TasksPage = lazy(() => import('./features/tasks/TasksPage').then((m) => ({ default: m.TasksPage })));
@@ -155,6 +169,12 @@ export default function App() {
         <Route path="salih" element={<SalihPage />} />
         <Route path="mosques" element={<MosquesPage />} />
         <Route path="stats" element={<StatsPage />} />
+        <Route path="family" element={<FamilyPage />} />
+        <Route path="family/account" element={<FamilyAccountPage />} />
+        <Route path="family/code" element={<FamilyCodePage />} />
+        <Route path="family/add" element={<FamilyAddPage />} />
+        <Route path="family/person/:id" element={<FamilyPersonPage />} />
+        <Route path="family/request/:id" element={<FamilyRequestPage />} />
         <Route path="hifz" element={<HifzPage />} />
         <Route path="asmas" element={<AsmasPage />} />
         <Route path="*" element={<NotFoundPage />} />

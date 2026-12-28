@@ -339,6 +339,14 @@ export function SettingsPage() {
         </Card>
 
         <Link
+          to="/family"
+          className="flex items-center justify-between rounded-[var(--radius-lg)] border border-line bg-card p-4 text-[var(--text-base)] shadow-[var(--shadow-card)]"
+        >
+          <span>بيتنا — حسابك وربط أهلك</span>
+          <span className="text-accent">‹</span>
+        </Link>
+
+        <Link
           to="/downloads"
           className="flex items-center justify-between rounded-[var(--radius-lg)] border border-line bg-card p-4 text-[var(--text-base)] shadow-[var(--shadow-card)]"
         >
@@ -352,7 +360,7 @@ export function SettingsPage() {
         <Card className="divide-y divide-line p-0 text-[var(--text-sm)] text-muted">
           {(
             [
-              ['الإصدار', `${APP_VERSION} — تطبيق شخصي، بدون حساب أو سيرفر`],
+              ['الإصدار', `${APP_VERSION} — تطبيق شخصي. الحساب اختياري وبيفتح ربط العيلة بس، وباقي التطبيق بيفضل على موبايلك.`],
               ['البناء', BUILD_ID],
               ['المواقيت', 'بتوقيت جهازك، محسوبة لإحداثيات المدينة المختارة.'],
               [
