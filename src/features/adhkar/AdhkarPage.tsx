@@ -7,6 +7,13 @@ import { useShareImage } from '../share/ShareImage';
 import { adhkarNote } from '../../lib/adhkarRulings';
 import { sectionFromHash } from '../../lib/notifDest';
 import {
+  HALVES_SECTION_TITLE,
+  adhkarHalves,
+  halfKey,
+  halfSetKey,
+  type AdhkarHalf,
+} from '../../lib/adhkarHalves';
+import {
   ADHKAR_SOURCE_SUBTITLE,
   ADHKAR_SOURCE_TITLE,
   adhkarSource,
@@ -32,6 +39,12 @@ export function AdhkarPage() {
   // pixels, and opening with it expanded hid the rest of the screen
   const [open, setOpen] = useState<number | null>(null);
   const [tab, setTab] = useState<'all' | 'favorites'>('all');
+  /**
+   * أذكار الصباح والمساء is one merged list, said twice a day. The switch picks
+   * which pass the counters belong to; the items themselves are the same, and
+   * the evening's wording is his to settle, not this screen's to invent.
+   */
+  const [half, setHalf] = useState<AdhkarHalf>('morning');
   // a notification tap opens the section it was about: "#/adhkar?section=3"
   const [focusSection, setFocusSection] = useState<number | null>(() => sectionFromHash(window.location.hash));
   const [highlight, setHighlight] = useState<number | null>(null);
@@ -116,7 +129,7 @@ export function AdhkarPage() {
     return sections.map((section, sectionIndex) => ({
       section,
       rows: section.items.map((item, itemIndex) => ({
-        id: `${section.t}#${itemIndex}`,
+        id: section.t === HALVES_SECTION_TITLE ? halfKey(itemIndex, half) : `${section.t}#${itemIndex}`,
         text: item.x,
         count: item.r,
         section: section.t,
@@ -124,17 +137,26 @@ export function AdhkarPage() {
         itemIndex,
       })) as Row[],
     }));
-  }, [sections]);
+  }, [sections, half]);
 
   // a set is finished when every dhikr in it is — the same test the closed
   // section header runs — and it is recorded once so the day's tasks can read it
   useEffect(() => {
     for (const group of rowsBySection) {
+      // the halves section is recorded per pass, never as one set
+      if (group.section.t === HALVES_SECTION_TITLE) continue;
       if (group.rows.length && group.rows.every((row) => (progress[row.id] ?? 0) >= row.count)) {
         markAdhkarSet(group.section.t);
       }
     }
   }, [rowsBySection, progress, markAdhkarSet]);
+
+  // each pass of the halves section is recorded on its own, once it is finished
+  const halves = useMemo(() => adhkarHalves(progress), [progress]);
+  useEffect(() => {
+    if (halves.morningDone) markAdhkarSet(halfSetKey('morning'));
+    if (halves.eveningDone) markAdhkarSet(halfSetKey('evening'));
+  }, [halves, markAdhkarSet]);
 
   const favoriteRows = useMemo(() => {
     const all = [...customRows, ...rowsBySection.flatMap((group) => group.rows)];
@@ -360,6 +382,7 @@ export function AdhkarPage() {
             // reader knows where he stands without opening 24 items to find out
             const finished = group.rows.filter((row) => (progress[row.id] ?? 0) >= row.count).length;
             const total = group.rows.length;
+            const isHalves = group.section.t === HALVES_SECTION_TITLE;
             const sectionDone = total > 0 && finished === total;
             return (
               <div
@@ -395,6 +418,31 @@ export function AdhkarPage() {
                     ‹
                   </span>
                 </button>
+                {isOpen && isHalves && (
+                  <div className="flex items-center gap-1.5 border-t border-line px-4 pt-3">
+                    {(
+                      [
+                        { id: 'morning' as const, label: 'الصبح', part: halves.morning },
+                        { id: 'evening' as const, label: 'المسا', part: halves.evening },
+                      ]
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setHalf(item.id)}
+                        aria-pressed={half === item.id}
+                        className={
+                          'min-h-[44px] flex-1 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-1.5 text-[var(--text-sm)] ' +
+                          (half === item.id
+                            ? 'bg-accent-soft font-semibold text-accent'
+                            : 'border border-line text-muted')
+                        }
+                      >
+                        {`${item.label} ${toArabicDigits(item.part.done)}/${toArabicDigits(item.part.total)}`}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {isOpen && (
                   <>
                     <ul className="space-y-2.5 border-t border-line px-4 py-3">{group.rows.map(renderRow)}</ul>

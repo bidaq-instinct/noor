@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Icon } from '../../components/ui/Icon';
 import { useSettings } from '../../app/store';
 import { MAX_PROFILES } from '../../lib/profiles';
+import { seedsBalanceNow, type TaskSeeds } from '../../lib/taskSeeds';
+import { STRUCTURES, type GardenState } from '../../lib/garden';
+import { toArabicDigits } from '../../lib/format';
 import { useDialog } from '../../lib/useDialog';
 
 /**
@@ -17,6 +20,25 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
   const addProfile = useSettings((s) => s.addProfile);
   const renameProfile = useSettings((s) => s.renameProfile);
   const removeProfile = useSettings((s) => s.removeProfile);
+  const profileData = useSettings((s) => s.profileData);
+  const taskSeeds = useSettings((s) => s.taskSeeds);
+  const garden = useSettings((s) => s.garden);
+
+  /**
+   * بذور وحديقة: what one person has. The active person's numbers are the live
+   * ones; everybody else's are read from the snapshot that waits for them, so
+   * the line never shows one person's seeds under another person's name.
+   */
+  const seedsLine = (id: string): string => {
+    const live = id === activeId;
+    const seeds = (live ? taskSeeds : (profileData[id]?.taskSeeds as TaskSeeds | undefined)) ?? null;
+    const theirGarden = (live ? garden : (profileData[id]?.garden as GardenState | undefined)) ?? null;
+    if (!seeds) return 'لسه مفيش بذور';
+    const balance = seedsBalanceNow(seeds, theirGarden ?? { built: [], decor: [] });
+    const built = (theirGarden?.built ?? []).length;
+    const structures = STRUCTURES.length;
+    return `بذور ${toArabicDigits(balance)} · الحديقة ${toArabicDigits(built)}/${toArabicDigits(structures)}`;
+  };
 
   const [name, setName] = useState('');
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -39,13 +61,15 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center justify-between">
           <p className="text-[var(--text-base)] font-bold">أفراد البيت</p>
+          {/* a text control, like «اسم» beside it: an icon-only square read as a
+              placeholder next to the sheet's other buttons, and the sheet closes
+              on a tap outside anyway */}
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
-            className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted"
+            className="shrink-0 rounded-[var(--radius-sm)] border border-line px-2.5 py-1.5 text-[var(--text-xs)] text-muted"
           >
-            <Icon name="close" size={14} />
+            إغلاق
           </button>
         </div>
         <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
@@ -94,6 +118,9 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
                       className="min-w-0 flex-1 text-start"
                     >
                       <span className="block truncate text-[var(--text-sm)] font-semibold">{profile.name}</span>
+                      <span className="mt-0.5 block text-[var(--text-2xs)] text-muted">
+                        {seedsLine(profile.id)}
+                      </span>
                       <span className="mt-0.5 block text-[var(--text-2xs)] text-muted">
                         {active ? 'الفرد الحالي' : 'دوس للتبديل'}
                       </span>

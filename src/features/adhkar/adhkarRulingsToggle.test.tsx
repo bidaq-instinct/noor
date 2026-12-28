@@ -67,7 +67,8 @@ describe('adhkar status line preference', () => {
     // 8 added notif.prePrayer and notif.fasting, 9 added hifz, 10 added habits,
     // 11 added sabrDays, 12 added habitReminderOn, 13 added tawba and sunan,
     // 17 added the garden; nothing this payload touches changed
-    expect(STORE_VERSION).toBe(18);
+    // 18 added the seed ledger; 19 made more fields personal and added the plan
+    expect(STORE_VERSION).toBe(19);
   });
 
   it('does not turn the line back on for someone who turned it off', () => {
