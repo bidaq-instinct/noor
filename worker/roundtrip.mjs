@@ -2,7 +2,10 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import { handle } from '/tmp/worker.mjs';
 
-const db = new DatabaseSync('/tmp/rt.db');
+const DB_FILE = process.env.RT_DB ?? '/tmp/noor-family-roundtrip.db';
+// a fresh file every run, so the harness can be run twice in a row
+fs.rmSync(DB_FILE, { force: true });
+const db = new DatabaseSync(DB_FILE);
 db.exec(fs.readFileSync('/workspace/noor-live/worker/schema.sql', 'utf8'));
 
 const shim = {
