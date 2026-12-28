@@ -103,3 +103,36 @@ account, kept in the vault as **GitHub token (noor publish agent)** (repo scope)
 It expires **2027-01-27**. Whoever publishes next has to renew it there first,
 otherwise the push fails with a credentials error and nothing else will look
 wrong.
+
+### Checking that it really works (read this before trusting a green check)
+
+The page carries a `Content-Security-Policy` whose `connect-src` names every host
+the app may talk to, and the family worker has to be one of them. A build made
+without `VITE_FAMILY_API` does not name it, and then **every family call is
+refused by the browser before it leaves the page**. The app looks fine, the
+screens open, and nothing works. That is exactly what happened on 2026-12-28 and
+it shipped to him as "working".
+
+Two traps that make this easy to miss:
+
+- **The automation browser lies about it.** The browser used for agent checks has
+  web security relaxed, so CSP is not enforced there. A request that a real
+  browser blocks will come back `401` from the worker and look like success.
+  Never conclude that a page can reach the worker from a check in that browser.
+- **The build reads `.env.production`, not the shell.** A CSP plugin that looks
+  at `process.env` only will silently do nothing in CI. `vite.config.ts` uses
+  `loadEnv(mode)` so the shell and the file both work; keep it that way.
+
+**After every deploy, before saying it works:**
+
+1. `curl -s https://bidaq-instinct.github.io/noor/index.html | grep -o "connect-src[^;]*"`
+   and confirm the worker host is in that list.
+2. Load the live site in a **plain** browser (headless Chrome on this machine is
+   plain enough: no automation flags) and make one real family call - a signup,
+   or a sync with a real token - then confirm the effect **on the server**, not
+   on the screen: a row in D1, or a `verified` flag that changed.
+3. For mail, do not trust `mail: "sent"` from the worker. That only means Gmail
+   accepted the SMTP message. Read the message in a real inbox. The managed
+   inbox `xxjtho@mail.instinct.com` filters mail from this sender, so use a
+   throwaway inbox with an HTTP API (Guerrilla Mail answers today; mail.tm
+   returned no domains and 1secmail is gone).
