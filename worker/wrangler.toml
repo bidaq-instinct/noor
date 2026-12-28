@@ -1,0 +1,11 @@
+name = "noor-family"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noor-family"
+database_id = "PASTE_THE_ID_HERE"
+
+[observability]
+enabled = true
