@@ -61,13 +61,15 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center justify-between">
           <p className="text-[var(--text-base)] font-bold">أفراد البيت</p>
+          {/* a text control, like «اسم» beside it: an icon-only square read as a
+              placeholder next to the sheet's other buttons, and the sheet closes
+              on a tap outside anyway */}
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
-            className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted"
+            className="shrink-0 rounded-[var(--radius-sm)] border border-line px-2.5 py-1.5 text-[var(--text-xs)] text-muted"
           >
-            <Icon name="close" size={14} />
+            إغلاق
           </button>
         </div>
         <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">

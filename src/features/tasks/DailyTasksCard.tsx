@@ -23,7 +23,7 @@ function SeedIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-/** «الصبح ٦ من ٢٤ · المسا ٢ من ٢٤» — the adhkar task's own two passes. */
+/** «الصبح 0/24 · المسا 0/24» — the adhkar task's own two passes. */
 function halvesLine(progress: Record<string, number>): string {
   const halves = adhkarHalves(progress);
   const one = (half: { done: number; total: number }) => `${toArabicDigits(half.done)}/${toArabicDigits(half.total)}`;
@@ -81,8 +81,9 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   const next = nextStructure(garden);
   const seedsToday = planSeedsFor(plan);
   const halves = halvesLine(adhkarProgress);
-  const tierWord =
-    tier.tasks === 2 ? 'مهمتين' : tier.tasks === 3 ? '٣ مهام' : tier.tasks === 4 ? '٤ مهام' : '٥ مهام';
+  // Latin digits, like every other number on this screen: Arabic-Indic five
+  // renders as a dot at 320 and reads as zero
+  const tierWord = tier.tasks === 2 ? 'مهمتين' : `${tier.tasks} مهام`;
 
   const banner =
     streak >= 1 ? (
@@ -179,8 +180,15 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
                     <span className={'block text-[var(--text-base)] ' + (done ? 'font-semibold' : '')}>{name}</span>
                     {!compact && <span className="block text-[var(--text-2xs)] text-muted">{note}</span>}
                   </span>
-                  <span className="shrink-0 text-[var(--text-xs)] whitespace-nowrap text-muted">
-                    {done ? 'خلصت' : <SeedIcon size={12} />}
+                  <span className="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[var(--text-xs)] text-muted">
+                    {done ? (
+                      'خلصت'
+                    ) : (
+                      <>
+                        <SeedIcon size={12} />
+                        <span className="num">+1</span>
+                      </>
+                    )}
                   </span>
                 </Link>
               </li>
