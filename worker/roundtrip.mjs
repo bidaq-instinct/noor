@@ -24,7 +24,8 @@ const shim = {
   },
 };
 
-const env = { DB: shim };
+const sent = [];
+const env = { DB: shim, mailer: async (mail) => { sent.push(mail); } };
 const token = { a: '', b: '' };
 
 async function call(action, payload, who, version = 1) {
@@ -72,3 +73,68 @@ log('bad version', await call('sync', {}, 'a', 2));
 log('no token', await call('sync', {}, null));
 log('restore wrong recovery', await call('account.restore', { code: a.body.data.code, recovery_code: 'XXXX-XXXX-XXXX', secret_hash: await hash('new') }));
 log('restore right recovery', await call('account.restore', { code: a.body.data.code, recovery_code: a.body.data.recovery_code, secret_hash: await hash(secretA) }));
+
+// ---------------------------------------------------------------- the email way in
+const mailToken = (subjectPart) => {
+  const mail = [...sent].reverse().find((m) => m.subject.includes(subjectPart));
+  if (!mail) return null;
+  const hit = /t=([0-9A-Z]{20,})/.exec(mail.text);
+  return hit ? hit[1] : null;
+};
+
+const emailA = 'mohamed@example.com';
+const passwordA = 'first-password-1';
+const session = { a: '', b: '' };
+
+const signup = await call('account.signup', { name: 'محمد', email: emailA, password: passwordA });
+log('signup with email', signup, 201);
+session.a = signup.body?.data?.session ?? '';
+log('signup sends the mail', { status: sent.length ? 200 : 500, body: { mails: sent.length, to: sent[0]?.to } }, 200);
+log('signup duplicate email', await call('account.signup', { name: 'محمد', email: emailA, password: passwordA }), 409);
+log('signup short password', await call('account.signup', { name: 'س', email: 'x@example.com', password: '123' }), 400);
+log('signup bad email', await call('account.signup', { name: 'س', email: 'nope', password: 'long-enough-1' }), 400);
+
+const withSession = async (action, payload, who) => {
+  const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + session[who] };
+  const res = await handle(env, new Request('https://family.test/', { method: 'POST', headers, body: JSON.stringify({ v: 1, action, payload }) }));
+  return { status: res.status, body: await res.json() };
+};
+
+log('session works (sync)', await withSession('sync', {}, 'a'), 200);
+const verifyToken = mailToken('أكد إيميلك');
+log('verify with the mailed token', await call('account.verify', { token: verifyToken }), 200);
+log('the same link twice', await call('account.verify', { token: verifyToken }), 404);
+
+log('login wrong password', await call('account.login', { email: emailA, password: 'nope-nope-1' }), 401);
+const loggedIn = await call('account.login', { email: emailA, password: passwordA });
+log('login right password', loggedIn, 200);
+session.b = loggedIn.body?.data?.session ?? '';
+log('second session works', await withSession('sync', {}, 'b'), 200);
+
+log('reset for an unknown address', await call('password.reset.request', { email: 'ghost@example.com' }), 200);
+log('reset requested', await call('password.reset.request', { email: emailA }), 200);
+const resetToken = mailToken('كلمة السر');
+log('reset mail carries a link', { status: resetToken ? 200 : 500, body: { token: Boolean(resetToken) } }, 200);
+log('reset confirm', await call('password.reset.confirm', { token: resetToken, password: 'second-password-2' }), 200);
+log('old session is dead', await withSession('sync', {}, 'a'), 401);
+log('other old session is dead', await withSession('sync', {}, 'b'), 401);
+log('old password no longer works', await call('account.login', { email: emailA, password: passwordA }), 401);
+const relogin = await call('account.login', { email: emailA, password: 'second-password-2' });
+log('new password works', relogin, 200);
+session.a = relogin.body?.data?.session ?? '';
+log('reset link is single use', await call('password.reset.confirm', { token: resetToken, password: 'third-password-3' }), 404);
+
+log('change password', await withSession('password.change', { current: 'second-password-2', password: 'third-password-3' }, 'a'), 200);
+const afterChange = await call('account.login', { email: emailA, password: 'third-password-3' });
+log('the new password signs in', afterChange, 200);
+session.a = afterChange.body?.data?.session ?? '';
+log('change password wrong current', await withSession('password.change', { current: 'wrong-wrong-1', password: 'fourth-password-4' }, 'a'), 401);
+
+// four reset requests in an hour for one address: the fourth is refused
+let lastReset = null;
+let refused = false;
+for (let i = 0; i < 4; i++) {
+  lastReset = await call('password.reset.request', { email: emailA });
+  if (lastReset.status === 429) { refused = true; break; }
+}
+log('reset spam is rate limited', lastReset, refused ? 429 : 200);

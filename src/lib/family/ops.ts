@@ -20,12 +20,139 @@ export type OpResult<T> = { ok: true; data: T } | { ok: false; code: string };
 
 const credentials = () => {
   const account = useFamily.getState().account;
-  return account ? { id: account.id, secret: account.secret } : null;
+  return account ? { id: account.id, secret: account.secret, session: account.session } : null;
 };
 
 const nowIso = () => new Date().toISOString();
 
 /* ------------------------------- the account ------------------------------- */
+
+/**
+ * The email way in.
+ *
+ * Signing up still hands back a code and a recovery code, because those are the
+ * second door: a family member with no email to hand can still be given the code
+ * and still restore the account. What is new is that the same account can be
+ * signed into on any phone with the address and the password, and that a
+ * forgotten password is recoverable without anyone's help.
+ */
+
+interface SignedIn {
+  account_id: string;
+  code: string;
+  name?: string;
+  email?: string;
+  verified?: boolean;
+  session?: string;
+  recovery_code?: string;
+}
+
+const accountFrom = (data: SignedIn, email?: string): Account => ({
+  id: data.account_id,
+  code: data.code,
+  name: data.name ?? '',
+  secret: '',
+  session: data.session ?? '',
+  email: data.email ?? email ?? '',
+  verified: Boolean(data.verified),
+  recoveryShown: false,
+  createdAt: nowIso(),
+});
+
+export async function signUpWithEmail(
+  name: string,
+  email: string,
+  password: string,
+): Promise<OpResult<{ account: Account; recoveryCode: string; mail: string }>> {
+  const clean = name.trim().slice(0, 24);
+  const address = email.trim().toLowerCase();
+  if (!clean) return { ok: false, code: 'invalid_name' };
+  const res = await call<SignedIn & { recovery_code: string; mail?: string }>('account.signup', {
+    name: clean,
+    email: address,
+    password,
+  });
+  if (!res.ok) return { ok: false, code: res.code };
+  const account = accountFrom({ ...res.data, name: clean }, address);
+  useFamily.getState().setAccount(account);
+  return {
+    ok: true,
+    data: { account, recoveryCode: res.data.recovery_code, mail: res.data.mail ?? 'sent' },
+  };
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<OpResult<{ account: Account }>> {
+  const address = email.trim().toLowerCase();
+  const res = await call<SignedIn>('account.login', { email: address, password });
+  if (!res.ok) return { ok: false, code: res.code };
+  const account = accountFrom({ ...res.data }, address);
+  useFamily.getState().setAccount(account);
+  return { ok: true, data: { account } };
+}
+
+/** The link in the mail. Works without being signed in: the token is the proof. */
+export async function confirmEmail(token: string): Promise<OpResult<{ verified: boolean }>> {
+  const res = await call<{ verified: boolean }>('account.verify', { token: token.trim() });
+  if (!res.ok) return { ok: false, code: res.code };
+  useFamily.getState().patchAccount({ verified: true });
+  return { ok: true, data: { verified: true } };
+}
+
+export async function resendVerification(): Promise<OpResult<{ mail: string }>> {
+  const auth = credentials();
+  if (!auth) return { ok: false, code: 'no_account' };
+  const res = await call<{ mail: string }>('account.resend', {}, auth);
+  if (!res.ok) return { ok: false, code: res.code };
+  return { ok: true, data: { mail: res.data.mail } };
+}
+
+/** Asks for a reset link. The server answers the same way whether or not the address exists. */
+export async function requestPasswordReset(email: string): Promise<OpResult<{ sent: true }>> {
+  const res = await call<{ sent: true }>('password.reset.request', { email: email.trim().toLowerCase() });
+  if (!res.ok) return { ok: false, code: res.code };
+  return { ok: true, data: { sent: true } };
+}
+
+/** The new password. Every old session dies on the server; this phone gets a fresh one. */
+export async function resetPassword(token: string, password: string): Promise<OpResult<{ account: Account }>> {
+  const res = await call<SignedIn>('password.reset.confirm', { token: token.trim(), password });
+  if (!res.ok) return { ok: false, code: res.code };
+  const previous = useFamily.getState().account;
+  const account: Account = {
+    ...(previous ?? {
+      id: res.data.account_id,
+      code: '',
+      name: '',
+      secret: '',
+      recoveryShown: false,
+      createdAt: nowIso(),
+    }),
+    id: res.data.account_id,
+    session: res.data.session ?? '',
+    secret: '',
+    verified: true,
+  };
+  useFamily.getState().setAccount(account);
+  return { ok: true, data: { account } };
+}
+
+export async function changePassword(current: string, next: string): Promise<OpResult<{ changed: true }>> {
+  const auth = credentials();
+  if (!auth) return { ok: false, code: 'no_account' };
+  const res = await call<{ changed: true; session: string }>('password.change', { current, password: next }, auth);
+  if (!res.ok) return { ok: false, code: res.code };
+  useFamily.getState().patchAccount({ session: res.data.session, secret: '' });
+  return { ok: true, data: { changed: true } };
+}
+
+/** Leaves this phone. The account and its links stay on the server for the next sign-in. */
+export async function signOut(): Promise<OpResult<{ signedOut: true }>> {
+  const auth = credentials();
+  if (auth) await call('account.logout', {}, auth);
+  useFamily.getState().clearAccount();
+  return { ok: true, data: { signedOut: true } };
+}
+
 
 export async function createAccount(name: string): Promise<OpResult<{ account: Account; recoveryCode: string }>> {
   const clean = name.trim().slice(0, 24);

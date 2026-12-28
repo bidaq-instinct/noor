@@ -108,7 +108,7 @@ export function FamilyPage() {
             </p>
             <button
               type="button"
-              onClick={() => navigate('/family/account')}
+              onClick={() => navigate('/family/signup')}
               className="mt-3 w-full rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] font-semibold text-white active:opacity-90"
             >
               ابدأ

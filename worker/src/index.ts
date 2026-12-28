@@ -7,11 +7,26 @@
  * the queries themselves: every statement is scoped to the account that proved
  * it owns the token.
  */
-export interface Env {
-  DB: D1Database;
-}
+import {
+  ALPHABET,
+  CORS,
+  Refusal,
+  checkRate,
+  fail,
+  json,
+  newCode,
+  newRecovery,
+  nowIso,
+  ok,
+  randomCode,
+  sameHash,
+  sha256Hex,
+  type Env,
+} from './core';
+import * as email from './auth';
 
-const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+export type { Env } from './core';
+
 const RELATIONS = new Set([
   'father', 'mother', 'brother', 'sister', 'son', 'daughter', 'wife', 'husband', 'other',
 ]);
@@ -19,6 +34,14 @@ const RELATIONS = new Set([
 const LIMITS: Record<string, number> = {
   'account.create': 3,
   'account.restore': 5,
+  'account.signup': 5,
+  'account.login': 20,
+  'account.verify': 20,
+  'account.resend': 5,
+  'account.logout': 30,
+  'password.reset.request': 5,
+  'password.reset.confirm': 10,
+  'password.change': 10,
   'link.lookup': 60,
   'link.request': 20,
   'link.decide': 60,
@@ -29,67 +52,35 @@ const LIMITS: Record<string, number> = {
   sync: 120,
 };
 
-const CORS: Record<string, string> = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'authorization, content-type',
-  'access-control-allow-methods': 'POST, OPTIONS',
-};
-
-class Refusal extends Error {
-  constructor(
-    readonly code: string,
-    readonly status = 400,
-  ) {
-    super(code);
-  }
-}
-
-const json = (body: unknown, status = 200): Response =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json', ...CORS },
-  });
-
-const ok = (data: unknown, status = 200): Response => json({ ok: true, data }, status);
-const fail = (code: string, status: number): Response => json({ ok: false, error: { code, message: code } }, status);
-
-const nowIso = (): string => new Date().toISOString();
-
-async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function sameHash(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-const randomCode = (length: number): string => {
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  let out = '';
-  for (const byte of bytes) out += ALPHABET[byte % 32];
-  return out;
-};
-
-const newCode = (): string => {
-  const body = randomCode(8);
-  return `${body.slice(0, 4)}-${body.slice(4)}`;
-};
-
-const newRecovery = (): string => {
-  const body = randomCode(12);
-  return `${body.slice(0, 4)}-${body.slice(4, 8)}-${body.slice(8, 12)}`;
-};
-
-/** The token: account id, a dot, the device secret it hashed at sign-up. */
+/**
+ * Two ways to prove who is asking.
+ *
+ * A session token from email sign-in: opaque, 52 characters, hashed in the
+ * sessions table, and the only thing a phone keeps. Or the original device
+ * token, account id and secret, for the accounts that were made with a code and
+ * a recovery code and never had an email.
+ */
 async function authenticate(env: Env, request: Request): Promise<{ id: string; name: string } | null> {
   const header = request.headers.get('authorization') ?? '';
   if (!header.startsWith('Bearer ')) return null;
   const token = header.slice(7);
+
+  // a session token has no dot in it; the device token always does
+  if (!token.includes('.') && token.length >= 40) {
+    const hash = await sha256Hex(token);
+    const row = await env.DB.prepare(
+      `select a.id, a.name from sessions s join accounts a on a.id = s.account_id
+        where s.token_hash = ?1 and s.expires_at > ?2 limit 1`,
+    )
+      .bind(hash, nowIso())
+      .first<{ id: string; name: string }>();
+    if (!row) return null;
+    const now = nowIso();
+    await env.DB.prepare('update sessions set last_seen_at = ?2 where token_hash = ?1').bind(hash, now).run();
+    await env.DB.prepare('update accounts set last_seen_at = ?2 where id = ?1').bind(row.id, now).run();
+    return { id: row.id, name: row.name };
+  }
+
   const dot = token.indexOf('.');
   if (dot <= 0) return null;
   const id = token.slice(0, dot);
@@ -104,21 +95,6 @@ async function authenticate(env: Env, request: Request): Promise<{ id: string; n
   if (!sameHash(await sha256Hex(secret), row.secret_hash)) return null;
   await env.DB.prepare('update accounts set last_seen_at = ?2 where id = ?1').bind(id, nowIso()).run();
   return { id: row.id, name: row.name };
-}
-
-/** The hour counter: one row per key, reset when the window has passed. */
-async function checkRate(env: Env, key: string, limit: number): Promise<void> {
-  const now = nowIso();
-  const row = await env.DB.prepare(
-    `insert into hits (key, window_start, count) values (?1, ?2, 1)
-     on conflict(key) do update set
-       count = case when hits.window_start < ?3 then 1 else hits.count + 1 end,
-       window_start = case when hits.window_start < ?3 then ?2 else hits.window_start end
-     returning count`,
-  )
-    .bind(key, now, new Date(Date.now() - 3600_000).toISOString())
-    .first<{ count: number }>();
-  if (row && row.count > limit) throw new Refusal('rate_limited', 429);
 }
 
 interface LinkRow {
@@ -413,7 +389,17 @@ export async function handle(env: Env, request: Request): Promise<Response> {
   if (!(action in LIMITS)) return fail('unknown_action', 400);
 
   try {
-    const needsAuth = action !== 'account.create' && action !== 'account.restore';
+    const openActions = new Set([
+      'account.create',
+      'account.restore',
+      'account.signup',
+      'account.login',
+      'account.verify',
+      'password.reset.request',
+      'password.reset.confirm',
+      'account.logout',
+    ]);
+    const needsAuth = !openActions.has(action);
     const me = needsAuth ? await authenticate(env, request) : null;
     if (needsAuth && !me) return fail('unauthorized', 401);
 
@@ -425,6 +411,22 @@ export async function handle(env: Env, request: Request): Promise<Response> {
         return await createAccount(env, payload);
       case 'account.restore':
         return await restoreAccount(env, payload);
+      case 'account.signup':
+        return await email.signup(env, payload);
+      case 'account.login':
+        return await email.login(env, payload);
+      case 'account.verify':
+        return await email.verifyEmail(env, payload);
+      case 'account.resend':
+        return await email.resendVerification(env, me!.id);
+      case 'account.logout':
+        return await email.logout(env, request);
+      case 'password.reset.request':
+        return await email.resetRequest(env, payload);
+      case 'password.reset.confirm':
+        return await email.resetConfirm(env, payload);
+      case 'password.change':
+        return await email.changePassword(env, me!.id, payload);
       case 'link.lookup': {
         const target = await findTarget(env, me!.id, String(payload.code ?? '').toUpperCase());
         return ok({ name: target.name });
