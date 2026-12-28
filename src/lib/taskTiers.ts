@@ -9,7 +9,16 @@
  * The pick is deterministic from the day key, so the same day always yields the
  * same list: a re-render, a re-open or a restore can never reshuffle the day.
  */
-export type ExtraTaskId = 'tasbih' | 'dua' | 'hifz' | 'asmas' | 'tawba' | 'sunan' | 'analysis' | 'calendar';
+export type ExtraTaskId = 'tasbih' | 'tawba' | 'sunan' | 'hifz-review' | 'hifz-memorise';
+
+/**
+ * The three tasks every day is built on, in the order they are shown. They are
+ * named here as well as in lib/taskSeeds so this file can build a day's list
+ * without importing the ledger that imports it; a test holds the two equal.
+ */
+export const BASE_TASK_IDS = ['prayers', 'adhkar', 'wird'] as const;
+export type BaseTaskId = (typeof BASE_TASK_IDS)[number];
+export type DayTaskId = BaseTaskId | ExtraTaskId;
 
 export interface ExtraTask {
   id: ExtraTaskId;
@@ -20,16 +29,19 @@ export interface ExtraTask {
   seed: number;
 }
 
-/** The pool the day's extras are drawn from. Order matters: it is the cycle. */
+/**
+ * The pool the day's extras are drawn from, and only tasks the app can answer
+ * for itself: every one of them pays a seed because a record already exists —
+ * beads counted today, a mood or a journal entry written, a sunnah ticked, an
+ * ayah memorised or reviewed. A task whose only proof would be the tap on its
+ * own row is not in this list.
+ */
 export const EXTRA_TASKS: ExtraTask[] = [
-  { id: 'tasbih', name: 'تسبيح ١٠٠', note: 'ميّة تسبيحة على المسبحة', route: '/tasbih', seed: 1 },
-  { id: 'dua', name: 'دعاء من الأدعية', note: 'دعاء واحد من أدعية النور', route: '/dua', seed: 1 },
-  { id: 'hifz', name: 'مراجعة حفظ', note: 'راجع اللي حفظته', route: '/hifz', seed: 1 },
-  { id: 'asmas', name: 'أسماء الله', note: 'اقرأ اسم ومعناه', route: '/asmas', seed: 1 },
-  { id: 'tawba', name: 'يوميات التوبة', note: 'سجّل يومك بصدق', route: '/tawba', seed: 1 },
+  { id: 'tasbih', name: 'تسبيح النهارده', note: 'أي عدد من التسبيح', route: '/tasbih', seed: 1 },
   { id: 'sunan', name: 'سنن اليوم', note: 'سنّة واحدة على الأقل', route: '/golden', seed: 1 },
-  { id: 'analysis', name: 'شوف تحليلك', note: 'بصة على أسبوعك', route: '/analysis', seed: 1 },
-  { id: 'calendar', name: 'المناسبات والصيام', note: 'شوف يومك في التقويم', route: '/calendar', seed: 1 },
+  { id: 'tawba', name: 'يوميات التوبة', note: 'سجّل يومك أو حالتك', route: '/tawba', seed: 1 },
+  { id: 'hifz-review', name: 'مراجعة حفظ', note: 'راجع آية من اللي حفظته', route: '/hifz', seed: 1 },
+  { id: 'hifz-memorise', name: 'حفظ جديد', note: 'احفظ آية جديدة', route: '/hifz', seed: 1 },
 ];
 
 export const EXTRA_TASK_IDS: ExtraTaskId[] = EXTRA_TASKS.map((task) => task.id);
@@ -75,35 +87,43 @@ function hash(text: string): number {
 }
 
 /**
- * The day's extras: as many as its tier carries, picked from the pool by the
- * day key. `off` are the tasks this person turned off; they are skipped and the
- * list is filled from the rest of the pool, so a tier always carries its full
- * number of tasks while anything is left to offer.
+ * The day's whole list: its tier's number of tasks, built from the three base
+ * tasks first and the extras filling the rest, picked from the pool by the day
+ * key. A light day is therefore shorter than three tasks — it drops the tail of
+ * the base three — and a heavy one adds extras. `off` are the extras this
+ * person turned off: they are skipped and the list is filled from the rest of
+ * the pool, so a day carries its full number while anything is left to offer.
  */
-export function planForDay(streak: number, day: string, off: readonly ExtraTaskId[] = []): ExtraTaskId[] {
+export function planForDay(streak: number, day: string, off: readonly ExtraTaskId[] = []): DayTaskId[] {
   const count = taskCountFor(streak);
+  const base = BASE_TASK_IDS.slice(0, Math.min(BASE_TASK_IDS.length, count));
+  const extraCount = Math.max(0, count - base.length);
   const offSet = new Set(off);
   const start = hash(day) % EXTRA_TASKS.length;
   const picked: ExtraTaskId[] = [];
-  for (let step = 0; step < EXTRA_TASKS.length && picked.length < count; step++) {
+  for (let step = 0; step < EXTRA_TASKS.length && picked.length < extraCount; step++) {
     const task = EXTRA_TASKS[(start + step) % EXTRA_TASKS.length];
     if (offSet.has(task.id)) continue;
     picked.push(task.id);
   }
-  return picked;
+  return [...base, ...picked];
 }
 
-/** Seeds the day's extra tasks pay: one each, plus one for the whole set. */
-export const extraSeedsFor = (plan: readonly ExtraTaskId[]): number =>
+/** Seeds the day's list pays: one per task, plus one for the whole set. */
+export const planSeedsFor = (plan: readonly DayTaskId[]): number =>
   plan.length ? plan.length + SEEDS_EXTRA_SET : 0;
 
 /** Reads a stored plan back into shape: known ids only, no duplicates. */
-export function normaliseTaskPlan(value: unknown): Record<string, ExtraTaskId[]> {
+export function normaliseTaskPlan(value: unknown): Record<string, DayTaskId[]> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
-  const out: Record<string, ExtraTaskId[]> = {};
+  const out: Record<string, DayTaskId[]> = {};
   for (const [day, ids] of Object.entries(value as Record<string, unknown>)) {
     if (!Array.isArray(ids)) continue;
-    const clean = ids.filter((id): id is ExtraTaskId => typeof id === 'string' && EXTRA_TASK_IDS.includes(id as ExtraTaskId));
+    const clean = ids.filter(
+      (id): id is DayTaskId =>
+        typeof id === 'string' &&
+        (EXTRA_TASK_IDS.includes(id as ExtraTaskId) || BASE_TASK_IDS.includes(id as BaseTaskId)),
+    );
     if (clean.length) out[day] = [...new Set(clean)];
   }
   return out;

@@ -20,8 +20,12 @@
  * for being golden, plus the one for all three.
  */
 import { SEEDS_PER_GOLDEN_DAY, seedsSpent, type GardenState } from './garden';
+import { BASE_TASK_IDS, EXTRA_TASK_IDS, type DayTaskId } from './taskTiers';
 
 export type TaskId = 'prayers' | 'adhkar' | 'wird';
+
+/** Everything the ledger can pay: the three base tasks and the day's extras. */
+export type LedgerTaskId = DayTaskId;
 
 export interface DailyTask {
   id: TaskId;
@@ -54,7 +58,7 @@ export interface TaskSeeds {
    */
   openingEarned: number;
   /** day key -> the tasks that have already paid. Entries are only ever added. */
-  paid: Record<string, TaskId[]>;
+  paid: Record<string, LedgerTaskId[]>;
   /** day keys that have already paid the all-three bonus */
   bonus: string[];
 }
@@ -72,9 +76,9 @@ export const openTaskSeeds = (goldenDays: number): TaskSeeds => ({
   bonus: [],
 });
 
-export const tasksPaidOn = (seeds: TaskSeeds, day: string): TaskId[] => seeds.paid[day] ?? [];
+export const tasksPaidOn = (seeds: TaskSeeds, day: string): LedgerTaskId[] => seeds.paid[day] ?? [];
 
-export const taskPaidOn = (seeds: TaskSeeds, day: string, id: TaskId): boolean =>
+export const taskPaidOn = (seeds: TaskSeeds, day: string, id: LedgerTaskId): boolean =>
   tasksPaidOn(seeds, day).includes(id);
 
 /** How many of the day's tasks have paid, and whether the bonus is in. */
@@ -86,13 +90,26 @@ export function daySeeds(seeds: TaskSeeds, day: string): { paid: number; bonus: 
  * Pays the tasks that are done and not yet paid. Idempotent: a task already in
  * the ledger is not paid again, nothing is ever removed, and a day that has
  * paid its bonus never pays another one.
+ *
+ * `plan` is the day's frozen list of extras. The set bonus is the whole day's
+ * set — the three tasks plus that day's extras — so a five-task golden day
+ * pays six. A day that predates the tiers has no plan, and then the three
+ * tasks alone are the set, exactly as they were.
  */
-export function payTasks(seeds: TaskSeeds, day: string, done: readonly TaskId[]): TaskSeeds {
+export function payTasks(
+  seeds: TaskSeeds,
+  day: string,
+  done: readonly LedgerTaskId[],
+  plan: readonly DayTaskId[] = [],
+): TaskSeeds {
   const paid = tasksPaidOn(seeds, day);
-  const fresh = done.filter((id) => TASK_IDS.includes(id) && !paid.includes(id));
+  const allowed = new Set<string>(plan.length ? plan : TASK_IDS);
+  const fresh = done.filter((id) => isLedgerId(id) && allowed.has(id) && !paid.includes(id));
   if (!fresh.length) return seeds;
   const next = [...paid, ...fresh];
-  const bonus = seeds.bonus.includes(day) || next.length < TASK_IDS.length ? seeds.bonus : [...seeds.bonus, day];
+  const required: LedgerTaskId[] = plan.length ? [...plan] : [...TASK_IDS];
+  const setIn = required.every((id) => next.includes(id));
+  const bonus = seeds.bonus.includes(day) || !setIn ? seeds.bonus : [...seeds.bonus, day];
   return { ...seeds, paid: { ...seeds.paid, [day]: next }, bonus };
 }
 
@@ -115,21 +132,25 @@ export function seedsBalanceNow(seeds: TaskSeeds, garden: GardenState): number {
 /** The month path's milestones, in golden days inside one hijri month. */
 export const PATH_MILESTONES = [7, 14, 21, 30] as const;
 
+const LEDGER_IDS: string[] = [...BASE_TASK_IDS, ...EXTRA_TASK_IDS];
+
+const isLedgerId = (id: string): id is LedgerTaskId => LEDGER_IDS.includes(id);
+
 /** Drops anything that is not a task id, so a hand-edited file cannot pay one. */
-const cleanTaskIds = (value: unknown): TaskId[] => {
+const cleanTaskIds = (value: unknown): LedgerTaskId[] => {
   if (!Array.isArray(value)) return [];
-  const seen = new Set<TaskId>();
+  const seen = new Set<string>();
   for (const raw of value) {
-    if (typeof raw === 'string' && TASK_IDS.includes(raw as TaskId)) seen.add(raw as TaskId);
+    if (typeof raw === 'string' && isLedgerId(raw)) seen.add(raw);
   }
-  return TASK_IDS.filter((id) => seen.has(id));
+  return LEDGER_IDS.filter((id) => seen.has(id)) as LedgerTaskId[];
 };
 
 /** Reads a stored ledger back into shape, keeping every seed it already paid. */
 export function normaliseTaskSeeds(value: unknown): TaskSeeds {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return EMPTY_TASK_SEEDS;
   const raw = value as Record<string, unknown>;
-  const paid: Record<string, TaskId[]> = {};
+  const paid: Record<string, LedgerTaskId[]> = {};
   if (typeof raw.paid === 'object' && raw.paid !== null && !Array.isArray(raw.paid)) {
     for (const [day, ids] of Object.entries(raw.paid as Record<string, unknown>)) {
       const clean = cleanTaskIds(ids);
@@ -141,12 +162,16 @@ export function normaliseTaskSeeds(value: unknown): TaskSeeds {
   return { openingEarned: Math.max(0, opening), paid, bonus: [...new Set(bonus)] };
 }
 
-/** Reads a stored set of checks back into shape: known task ids, nothing else. */
+/**
+ * Reads a stored set of checks back into shape: known task ids, nothing else.
+ * taskLog is the three tasks of the day; an extra pays through the ledger and
+ * never appears here, so anything that is not one of the three is dropped.
+ */
 export function normaliseTaskLog(value: unknown): Record<string, TaskId[]> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
   const out: Record<string, TaskId[]> = {};
   for (const [day, ids] of Object.entries(value as Record<string, unknown>)) {
-    const clean = cleanTaskIds(ids);
+    const clean = cleanTaskIds(ids).filter((id): id is TaskId => TASK_IDS.includes(id as TaskId));
     if (clean.length) out[day] = clean;
   }
   return out;

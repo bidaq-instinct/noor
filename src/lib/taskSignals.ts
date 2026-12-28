@@ -8,6 +8,7 @@
  */
 import { TRACKED_PRAYERS, type PrayerLog } from './prayerLog';
 import { bothHalvesDone } from './adhkarHalves';
+import { EXTRA_TASK_IDS, type ExtraTaskId } from './taskTiers';
 import type { TaskId } from './taskSeeds';
 
 /**
@@ -61,3 +62,35 @@ export function doneTasks(signals: TaskSignals): TaskId[] {
   if (signals.wird) done.push('wird');
   return done;
 }
+
+/**
+ * الدرجات: what an extra task's completion means, read from the record the app
+ * already keeps. Nothing here is a tick of its own — a task with no record to
+ * point at is not in the pool at all (see lib/taskTiers).
+ */
+export interface ExtraInput {
+  day: string;
+  tasbih: { count: number; day: string; history: Record<string, number> };
+  tawba: { mood: Record<string, string>; entries: { day: string }[] };
+  sunan: Record<string, string[]>;
+  hifz: { progress: Record<string, { memorisedAt: string; lastReviewed?: string }> };
+}
+
+export type ExtraSignals = Record<ExtraTaskId, boolean>;
+
+export function extraSignals({ day, tasbih, tawba, sunan, hifz }: ExtraInput): ExtraSignals {
+  const items = Object.values(hifz?.progress ?? {});
+  return {
+    // beads counted on the day, whether they are in the day's history or still
+    // in the live counter that the history is written from
+    tasbih: (tasbih?.history?.[day] ?? 0) > 0 || (tasbih?.day === day && (tasbih?.count ?? 0) > 0),
+    sunan: (sunan?.[day] ?? []).length > 0,
+    tawba: Boolean(tawba?.mood?.[day]) || (tawba?.entries ?? []).some((entry) => entry.day === day),
+    'hifz-review': items.some((item) => item.lastReviewed === day),
+    'hifz-memorise': items.some((item) => item.memorisedAt === day),
+  };
+}
+
+/** The extras that are done today, in the pool's own order. */
+export const doneExtras = (signals: ExtraSignals): ExtraTaskId[] =>
+  EXTRA_TASK_IDS.filter((id) => signals[id]);

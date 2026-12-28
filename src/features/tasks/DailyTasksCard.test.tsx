@@ -37,6 +37,8 @@ const renderCard = () =>
 beforeEach(() => {
   useSettings.setState({
     taskLog: {},
+    taskPlan: {},
+    extrasOff: [],
     taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 0 },
     garden: { built: [], decor: [] },
     prayerLog: {},
@@ -49,10 +51,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('مهام اليوم card', () => {
-  it('shows the three tasks, all unpaid on a day with nothing in it', () => {
+  it('shows a light day of two tasks on a broken streak', () => {
     renderCard();
-    expect(screen.getByText('3 مهام النهارده')).toBeTruthy();
-    expect(screen.getByText('0 من 3')).toBeTruthy();
+    // no streak: the tier is 0, so the day is two tasks and still can be golden
+    expect(screen.getByText('2 مهام النهارده')).toBeTruthy();
+    expect(screen.getByText('0 من 2')).toBeTruthy();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(0);
   });
 
@@ -60,7 +63,7 @@ describe('مهام اليوم card', () => {
     useSettings.setState({ prayerLog: { [day]: allPrayed } });
     renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
-    expect(screen.getByText('1 من 3')).toBeTruthy();
+    expect(screen.getByText('1 من 2')).toBeTruthy();
   });
 
   it('reads the adhkar from both passes finished today, and only from their own day', () => {
@@ -74,26 +77,28 @@ describe('مهام اليوم card', () => {
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(0);
   });
 
-  it('reads the wird from the pages read today', () => {
+  it('reads the wird from the pages read today, on a day that carries it', () => {
     useSettings.setState({
+      // a three-task day, so the wird is on the list at all
+      taskPlan: { [day]: ['prayers', 'adhkar', 'wird'] },
       khatma: { startedAt: '2026-12-01', targetDays: 30, read: [1], log: { [day]: 1 }, completed: 0 },
     });
     renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
   });
 
-  it('pays the fourth seed once when all three are in, and turns into the reward', () => {
+  it('pays the set seed once when the whole light day is in, and turns into the reward', () => {
     useSettings.setState({
       prayerLog: { [day]: allPrayed },
       adhkarProgress: bothPasses(),
-      khatma: { startedAt: '2026-12-01', targetDays: 30, read: [1], log: { [day]: 1 }, completed: 0 },
     });
     renderCard();
-    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(4);
+    // two tasks + the set seed
+    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(3);
     expect(screen.getByText('يوم ذهبي')).toBeTruthy();
     cleanup();
     renderCard();
-    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(4);
+    expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(3);
   });
 
   it('keeps the seed when the record stops saying the task is done', () => {
@@ -104,6 +109,6 @@ describe('مهام اليوم card', () => {
     cleanup();
     renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
-    expect(screen.getByText('0 من 3')).toBeTruthy();
+    expect(screen.getByText('0 من 2')).toBeTruthy();
   });
 });

@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DATA_DEFAULTS, useSettings } from './store';
 import { migrateState } from '../lib/migrate';
+import { GLOBAL_KEYS, PERSONAL_KEYS } from '../lib/profiles';
+import { EMPTY_TASK_SEEDS, seedsBalanceNow } from '../lib/taskSeeds';
 
 beforeEach(() => {
   localStorage.clear();
@@ -114,5 +116,81 @@ describe('family mode', () => {
   it('does not switch to a profile that is not there', () => {
     useSettings.getState().switchProfile('ghost');
     expect(useSettings.getState().activeProfileId).toBe('p1');
+  });
+
+  it('files every stored field under one person or the phone, never both and never neither', () => {
+    const stored = Object.keys(DATA_DEFAULTS);
+    const personal = new Set<string>(PERSONAL_KEYS);
+    const global = new Set<string>(GLOBAL_KEYS);
+    // a field in neither list stays flat across a switch, so the person
+    // arriving inherits it and the person leaving loses it
+    expect(stored.filter((key) => !personal.has(key) && !global.has(key))).toEqual([]);
+    expect(stored.filter((key) => personal.has(key) && global.has(key))).toEqual([]);
+    // and a list entry that no longer exists is a stale promise
+    expect([...personal].filter((key) => !stored.includes(key))).toEqual([]);
+    expect([...global].filter((key) => !stored.includes(key))).toEqual([]);
+  });
+
+  it('starts a new person with an empty seed ledger, and cannot spend the first one’s seeds', () => {
+    useSettings.setState({
+      garden: { built: [], decor: [] },
+      taskSeeds: { openingEarned: 27, paid: {}, bonus: [] },
+      taskLog: {},
+    });
+    const firstId = useSettings.getState().activeProfileId;
+    expect(seedsBalanceNow(useSettings.getState().taskSeeds, useSettings.getState().garden)).toBe(27);
+
+    useSettings.getState().addProfile('ماما');
+
+    const second = useSettings.getState();
+    expect(second.taskSeeds).toEqual(EMPTY_TASK_SEEDS);
+    expect(second.garden).toEqual({ built: [], decor: [] });
+    expect(second.taskLog).toEqual({});
+    // nothing to spend: the ledger it inherited before this fix would have
+    // bought the first person's seeds into the second person's garden
+    useSettings.getState().buildNext();
+    expect(useSettings.getState().garden.built).toEqual([]);
+
+    useSettings.getState().switchProfile(firstId);
+    const back = useSettings.getState();
+    expect(back.taskSeeds.openingEarned).toBe(27);
+    expect(seedsBalanceNow(back.taskSeeds, back.garden)).toBe(27);
+  });
+
+  it('keeps the adhkar sets and the day’s tasks with the person who did them', () => {
+    useSettings.setState({
+      adhkarSets: ['الصباح والمساء'],
+      taskLog: { '2026-12-27': ['prayers'] },
+    });
+    const firstId = useSettings.getState().activeProfileId;
+
+    useSettings.getState().addProfile('ماما');
+    expect(useSettings.getState().adhkarSets).toEqual([]);
+    expect(useSettings.getState().taskLog).toEqual({});
+
+    useSettings.getState().switchProfile(firstId);
+    expect(useSettings.getState().adhkarSets).toEqual(['الصباح والمساء']);
+    expect(useSettings.getState().taskLog['2026-12-27']).toEqual(['prayers']);
+  });
+
+  it('fills a parked person from before the seed ledger with a blank person’s fields', () => {
+    const out = migrateState(
+      {
+        profiles: [{ id: 'p1', name: 'أنا' }, { id: 'p2', name: 'ماما' }],
+        activeProfileId: 'p1',
+        profileData: { p2: { habits: [{ id: 'a', name: 'رياضة', order: 1, createdAt: '2026-12-01' }] } },
+        taskSeeds: { openingEarned: 9, paid: {}, bonus: [] },
+      },
+      18,
+      DATA_DEFAULTS as unknown as Record<string, unknown>,
+    ) as Record<string, unknown>;
+
+    const parked = (out.profileData as Record<string, Record<string, unknown>>).p2;
+    expect(parked.taskSeeds).toEqual(EMPTY_TASK_SEEDS);
+    expect(parked.taskLog).toEqual({});
+    expect(parked.adhkarSets).toEqual([]);
+    expect(parked.custom).toEqual([]);
+    // and nothing the person already had is touched
+    expect((parked.habits as { name: string }[])[0].name).toBe('رياضة');
   });
 });

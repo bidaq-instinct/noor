@@ -36,8 +36,10 @@ import {
   nextStructure,
   type GardenState,
 } from '../lib/garden';
-import { doneTasks, taskSignals } from '../lib/taskSignals';
-import { type ExtraTaskId } from '../lib/taskTiers';
+import { doneExtras, doneTasks, extraSignals, taskSignals } from '../lib/taskSignals';
+import { planForDay, type DayTaskId, type ExtraTaskId } from '../lib/taskTiers';
+import { goldenStreak } from '../lib/habits';
+import { addDaysToKey } from '../lib/dayKey';
 import {
   EMPTY_TASK_SEEDS,
   payTasks,
@@ -216,11 +218,11 @@ interface SettingsState {
    * read. Once a day's list is written it never changes, so the same day cannot
    * hand out a different list on the next render.
    */
-  taskPlan: Record<string, ExtraTaskId[]>;
+  taskPlan: Record<string, DayTaskId[]>;
   /** the extras this person turned off; the day's plan is drawn around them */
   extrasOff: ExtraTaskId[];
   /** writes the day's list once, and does nothing at all if it is already there */
-  freezeTaskPlan: (day: string, ids: ExtraTaskId[]) => void;
+  freezeTaskPlan: (day: string, ids: DayTaskId[]) => void;
   /** turns one extra task off, or back on, for this person alone */
   toggleExtraTask: (id: ExtraTaskId) => void;
   /**
@@ -310,7 +312,7 @@ export const DATA_DEFAULTS = {
   garden: EMPTY_GARDEN,
   taskLog: {} as Record<string, TaskId[]>,
   taskSeeds: EMPTY_TASK_SEEDS,
-  taskPlan: {} as Record<string, ExtraTaskId[]>,
+  taskPlan: {} as Record<string, DayTaskId[]>,
   extrasOff: [] as ExtraTaskId[],
   tawba: EMPTY_TAWBA,
   sunan: EMPTY_SUNAN_LOG,
@@ -671,9 +673,28 @@ export const useSettings = create<SettingsState>()(
           const taskLog = { ...state.taskLog };
           if (done.length) taskLog[day] = done;
           else delete taskLog[day];
-          const taskSeeds = payTasks(state.taskSeeds, day, done);
-          if (taskSeeds === state.taskSeeds && state.taskLog[day]?.join() === done.join()) return {};
-          return { taskLog, taskSeeds };
+          // the extras read their own records, and the day's list is frozen the
+          // first time it is asked for, here as well as on the card
+          const extras = doneExtras(
+            extraSignals({ day, tasbih: state.tasbih, tawba: state.tawba, sunan: state.sunan, hifz: state.hifz }),
+          );
+          const plan =
+            state.taskPlan[day] ??
+            planForDay(
+              goldenStreak(state.habits, state.habitLog, state.prayerLog, addDaysToKey(day, -1), state.sabrDays),
+              day,
+              state.extrasOff,
+            );
+          const planned = [...done, ...extras].filter((id) => plan.includes(id as DayTaskId));
+          const taskSeeds = payTasks(state.taskSeeds, day, planned, plan);
+          const taskPlan = state.taskPlan[day] ? state.taskPlan : { ...state.taskPlan, [day]: plan };
+          if (
+            taskSeeds === state.taskSeeds &&
+            state.taskLog[day]?.join() === done.join() &&
+            taskPlan === state.taskPlan
+          )
+            return {};
+          return { taskLog, taskSeeds, taskPlan };
         }),
       /**
        * One write, and nothing at all when the seeds are not there: a purchase is
