@@ -73,11 +73,11 @@ describe('the email way in', () => {
     expect(account?.email).toBe('mohamed@example.com');
     expect(account?.verified).toBe(false);
     expect(account?.secret).toBe('');
-    expect(seen[0].payload).toEqual({
-      name: 'محمد',
-      email: 'mohamed@example.com',
-      password: 'first-password-1',
-    });
+    expect(seen[0].payload.name).toBe('محمد');
+    expect(seen[0].payload.email).toBe('mohamed@example.com');
+    // the password itself never leaves the phone: a 32-byte key in hex does
+    expect(seen[0].payload.password).toBeUndefined();
+    expect(String(seen[0].payload.password_key)).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('tells the person when the address is already taken', async () => {

@@ -26,18 +26,49 @@ import {
 } from './core';
 import { mailerFor } from './mail';
 
-const ITERATIONS = 210_000;
+/** The current pepper version, and the peppers the worker knows by version. */
+const pepperFor = (env: Env, version: string): string | null => {
+  const map = (env as unknown as Record<string, string | undefined>);
+  if (version === '1') return map.PASSWORD_PEPPER ?? null;
+  return map[`PASSWORD_PEPPER_V${version}`] ?? null;
+};
+
+const currentPepperVersion = (env: Env): string => (env as unknown as Record<string, string | undefined>).PASSWORD_PEPPER_VERSION ?? '1';
+
+const hexToBytes = (hex: string): Uint8Array => {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+};
+
+const bytesToHex = (bytes: Uint8Array): string =>
+  [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** HMAC-SHA256 of the phone's derived key, under the pepper for that version. */
+async function sealKey(env: Env, derivedKey: string): Promise<string> {
+  const version = currentPepperVersion(env);
+  const pepper = pepperFor(env, version);
+  if (!pepper) throw new Refusal('server_misconfigured', 500);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pepper), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, hexToBytes(derivedKey));
+  return `v${version}$${bytesToHex(new Uint8Array(mac))}`;
+}
+
+async function checkKey(env: Env, derivedKey: string, stored: string): Promise<boolean> {
+  const [tag, hex] = stored.split('$');
+  if (!tag?.startsWith('v') || !hex) return false;
+  const version = tag.slice(1);
+  const pepper = pepperFor(env, version);
+  if (!pepper) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pepper), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, hexToBytes(derivedKey));
+  return sameHash(bytesToHex(new Uint8Array(mac)), hex);
+}
 const SESSION_DAYS = 180;
 const VERIFY_MINUTES = 60 * 24;
 const RESET_MINUTES = 30;
 
 const enc = new TextEncoder();
-
-async function pbkdf2(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256);
-  return new Uint8Array(bits);
-}
 
 const b64 = (bytes: Uint8Array): string => {
   let out = '';
@@ -52,25 +83,10 @@ const unb64 = (text: string): Uint8Array => {
   return bytes;
 };
 
-/** `pbkdf2$sha256$<iterations>$<salt>$<digest>`, all base64. */
-export async function hashPassword(password: string): Promise<string> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const digest = await pbkdf2(password, salt, ITERATIONS);
-  return `pbkdf2$sha256$${ITERATIONS}$${b64(salt)}$${b64(digest)}`;
-}
-
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const parts = stored.split('$');
-  if (parts.length !== 5 || parts[0] !== 'pbkdf2' || parts[1] !== 'sha256') return false;
-  const iterations = Number(parts[2]);
-  if (!Number.isFinite(iterations) || iterations < 1000) return false;
-  const digest = await pbkdf2(password, unb64(parts[3]), iterations);
-  return sameHash(b64(digest), parts[4]);
-}
-
-const passwordProblem = (password: string): string | null => {
-  if (password.length < 8) return 'password_short';
-  if (password.length > 200) return 'password_long';
+/** The phone sends the derived key, 32 bytes in hex; the password itself never travels. */
+const keyProblem = (key: unknown): string | null => {
+  const value = String(key ?? '');
+  if (!/^[0-9a-f]{64}$/.test(value)) return 'bad_password_key';
   return null;
 };
 
@@ -207,10 +223,10 @@ const loadByEmail = (env: Env, email: string): Promise<AccountRow | null> =>
 export async function signup(env: Env, payload: Record<string, unknown>): Promise<Response> {
   const name = String(payload.name ?? '').trim().slice(0, 24);
   const email = normaliseEmail(payload.email);
-  const password = String(payload.password ?? '');
+  const key = String(payload.password_key ?? '');
   if (!name) throw new Refusal('invalid_name');
   if (!looksLikeEmail(email)) throw new Refusal('invalid_email');
-  const problem = passwordProblem(password);
+  const problem = keyProblem(key);
   if (problem) throw new Refusal(problem);
   if (await loadByEmail(env, email)) throw new Refusal('email_taken', 409);
 
@@ -234,7 +250,7 @@ export async function signup(env: Env, payload: Record<string, unknown>): Promis
           await sha256Hex(recovery),
           now,
           email,
-          await hashPassword(password),
+          await sealKey(env, key),
         )
         .run();
       const token = await issueEmailToken(env, id, 'verify', VERIFY_MINUTES);
@@ -272,11 +288,11 @@ export async function resendVerification(env: Env, me: string): Promise<Response
 
 export async function login(env: Env, payload: Record<string, unknown>): Promise<Response> {
   const email = normaliseEmail(payload.email);
-  const password = String(payload.password ?? '');
-  if (!looksLikeEmail(email) || !password) throw new Refusal('bad_credentials', 401);
+  const key = String(payload.password_key ?? '');
+  if (!looksLikeEmail(email) || !key) throw new Refusal('bad_credentials', 401);
   await checkRate(env, `login:${email}`, 10);
   const row = await loadByEmail(env, email);
-  const good = row?.password_hash ? await verifyPassword(password, row.password_hash) : false;
+  const good = row?.password_hash ? await checkKey(env, key, row.password_hash) : false;
   if (!row || !good) throw new Refusal('bad_credentials', 401);
   await env.DB.prepare('update accounts set last_seen_at = ?2 where id = ?1').bind(row.id, nowIso()).run();
   const session = await issueSession(env, row.id);
@@ -317,8 +333,8 @@ export async function resetRequest(env: Env, payload: Record<string, unknown>): 
 
 /** The new password lands, the mailbox is proven, and every old session dies. */
 export async function resetConfirm(env: Env, payload: Record<string, unknown>): Promise<Response> {
-  const password = String(payload.password ?? '');
-  const problem = passwordProblem(password);
+  const key = String(payload.password_key ?? '');
+  const problem = keyProblem(key);
   if (problem) throw new Refusal(problem);
   const accountId = await consumeEmailToken(env, String(payload.token ?? ''), 'reset');
   if (!accountId) throw new Refusal('bad_token', 404);
@@ -326,7 +342,7 @@ export async function resetConfirm(env: Env, payload: Record<string, unknown>): 
   await env.DB.prepare(
     'update accounts set password_hash = ?2, email_verified_at = coalesce(email_verified_at, ?3) where id = ?1',
   )
-    .bind(accountId, await hashPassword(password), now)
+    .bind(accountId, await sealKey(env, key), now)
     .run();
   await revokeAllSessions(env, accountId);
   const session = await issueSession(env, accountId);
@@ -335,17 +351,17 @@ export async function resetConfirm(env: Env, payload: Record<string, unknown>): 
 
 export async function changePassword(env: Env, me: string, payload: Record<string, unknown>): Promise<Response> {
   const current = String(payload.current ?? '');
-  const next = String(payload.password ?? '');
-  const problem = passwordProblem(next);
+  const next = String(payload.password_key ?? '');
+  const problem = keyProblem(next);
   if (problem) throw new Refusal(problem);
   const row = await env.DB.prepare('select password_hash from accounts where id = ?1')
     .bind(me)
     .first<{ password_hash: string | null }>();
-  if (!row?.password_hash || !(await verifyPassword(current, row.password_hash))) {
+  if (!row?.password_hash || !(await checkKey(env, current, row.password_hash))) {
     throw new Refusal('bad_credentials', 401);
   }
   await env.DB.prepare('update accounts set password_hash = ?2 where id = ?1')
-    .bind(me, await hashPassword(next))
+    .bind(me, await sealKey(env, next))
     .run();
   await revokeAllSessions(env, me);
   const session = await issueSession(env, me);

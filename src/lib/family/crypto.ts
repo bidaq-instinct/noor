@@ -96,3 +96,24 @@ export function randomSecret(): string {
   }
   return out;
 }
+
+/**
+ * The password never leaves the phone.
+ *
+ * PBKDF2-SHA256 at a high count, salted with the address itself: the same
+ * password on two addresses gives two different keys, no round trip is needed
+ * to learn the salt, and nothing the worker stores can be replayed without its
+ * pepper. The worker sees only the derived key.
+ */
+const PASSWORD_ITERATIONS = 600_000;
+
+export async function derivePasswordKey(password: string, email: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: encoder.encode(email.trim().toLowerCase()), iterations: PASSWORD_ITERATIONS, hash: 'SHA-256' },
+    base,
+    256,
+  );
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

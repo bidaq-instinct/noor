@@ -25,7 +25,7 @@ const shim = {
 };
 
 const sent = [];
-const env = { DB: shim, mailer: async (mail) => { sent.push(mail); } };
+const env = { DB: shim, PASSWORD_PEPPER: 'test-pepper-one', mailer: async (mail) => { sent.push(mail); } };
 const token = { a: '', b: '' };
 
 async function call(action, payload, who, version = 1) {
@@ -84,15 +84,21 @@ const mailToken = (subjectPart) => {
 
 const emailA = 'mohamed@example.com';
 const passwordA = 'first-password-1';
+// the phone sends the derived key; the harness stands in for the phone
+const key = async (password, email) => [...new Uint8Array(await crypto.subtle.deriveBits(
+  { name: 'PBKDF2', salt: new TextEncoder().encode(email), iterations: 1000, hash: 'SHA-256' },
+  await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']),
+  256,
+))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const session = { a: '', b: '' };
 
-const signup = await call('account.signup', { name: 'محمد', email: emailA, password: passwordA });
+const signup = await call('account.signup', { name: 'محمد', email: emailA, password_key: await key(passwordA, emailA) });
 log('signup with email', signup, 201);
 session.a = signup.body?.data?.session ?? '';
 log('signup sends the mail', { status: sent.length ? 200 : 500, body: { mails: sent.length, to: sent[0]?.to } }, 200);
-log('signup duplicate email', await call('account.signup', { name: 'محمد', email: emailA, password: passwordA }), 409);
-log('signup short password', await call('account.signup', { name: 'س', email: 'x@example.com', password: '123' }), 400);
-log('signup bad email', await call('account.signup', { name: 'س', email: 'nope', password: 'long-enough-1' }), 400);
+log('signup duplicate email', await call('account.signup', { name: 'محمد', email: emailA, password_key: await key(passwordA, emailA) }), 409);
+log('signup short password', await call('account.signup', { name: 'س', email: 'x@example.com', password_key: 'abc' }), 400);
+log('signup bad email', await call('account.signup', { name: 'س', email: 'nope', password_key: await key('long-enough-1', 'x@example.com') }), 400);
 
 const withSession = async (action, payload, who) => {
   const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + session[who] };
@@ -105,8 +111,8 @@ const verifyToken = mailToken('أكد إيميلك');
 log('verify with the mailed token', await call('account.verify', { token: verifyToken }), 200);
 log('the same link twice', await call('account.verify', { token: verifyToken }), 404);
 
-log('login wrong password', await call('account.login', { email: emailA, password: 'nope-nope-1' }), 401);
-const loggedIn = await call('account.login', { email: emailA, password: passwordA });
+log('login wrong password', await call('account.login', { email: emailA, password_key: await key('nope-nope-1', emailA) }), 401);
+const loggedIn = await call('account.login', { email: emailA, password_key: await key(passwordA, emailA) });
 log('login right password', loggedIn, 200);
 session.b = loggedIn.body?.data?.session ?? '';
 log('second session works', await withSession('sync', {}, 'b'), 200);
@@ -115,20 +121,20 @@ log('reset for an unknown address', await call('password.reset.request', { email
 log('reset requested', await call('password.reset.request', { email: emailA }), 200);
 const resetToken = mailToken('كلمة السر');
 log('reset mail carries a link', { status: resetToken ? 200 : 500, body: { token: Boolean(resetToken) } }, 200);
-log('reset confirm', await call('password.reset.confirm', { token: resetToken, password: 'second-password-2' }), 200);
+log('reset confirm', await call('password.reset.confirm', { token: resetToken, password_key: await key('second-password-2', emailA) }), 200);
 log('old session is dead', await withSession('sync', {}, 'a'), 401);
 log('other old session is dead', await withSession('sync', {}, 'b'), 401);
-log('old password no longer works', await call('account.login', { email: emailA, password: passwordA }), 401);
-const relogin = await call('account.login', { email: emailA, password: 'second-password-2' });
+log('old password no longer works', await call('account.login', { email: emailA, password_key: await key(passwordA, emailA) }), 401);
+const relogin = await call('account.login', { email: emailA, password_key: await key('second-password-2', emailA) });
 log('new password works', relogin, 200);
 session.a = relogin.body?.data?.session ?? '';
-log('reset link is single use', await call('password.reset.confirm', { token: resetToken, password: 'third-password-3' }), 404);
+log('reset link is single use', await call('password.reset.confirm', { token: resetToken, password_key: await key('third-password-3', emailA) }), 404);
 
-log('change password', await withSession('password.change', { current: 'second-password-2', password: 'third-password-3' }, 'a'), 200);
-const afterChange = await call('account.login', { email: emailA, password: 'third-password-3' });
+log('change password', await withSession('password.change', { current: await key('second-password-2', emailA), password_key: await key('third-password-3', emailA) }, 'a'), 200);
+const afterChange = await call('account.login', { email: emailA, password_key: await key('third-password-3', emailA) });
 log('the new password signs in', afterChange, 200);
 session.a = afterChange.body?.data?.session ?? '';
-log('change password wrong current', await withSession('password.change', { current: 'wrong-wrong-1', password: 'fourth-password-4' }, 'a'), 401);
+log('change password wrong current', await withSession('password.change', { current: await key('wrong-wrong-1', emailA), password_key: await key('fourth-password-4', emailA) }, 'a'), 401);
 
 // four reset requests in an hour for one address: the fourth is refused
 let lastReset = null;
