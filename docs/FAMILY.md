@@ -56,3 +56,42 @@ recovery code and then the right one.
 No push notifications (the streak and the cheer are seen when the app opens), no
 in-app QR scanner (the other phone's camera reads the code), and no du'a invites
 (the mockup draws them; the contract has no route that carries a message body).
+
+## The live deployment
+
+The family API is deployed on a Cloudflare account that belongs to the project
+(`bidaq-instinct`, signed in through the project's GitHub identity), free tier,
+no card. Its credentials are in the vault so anyone picking this up can repeat
+it.
+
+| | |
+| --- | --- |
+| Worker | https://noor-family.bidaq-instinct.workers.dev |
+| Account id | `72b353d87d4eb167559bbfa5c49b8349` |
+| D1 database | `noor-family` (`6bf9cff2-a11e-4af5-aa19-1b27a7c93bb1`, WNAM) |
+| workers.dev subdomain | `bidaq-instinct` |
+
+The app reads the address from `VITE_FAMILY_API`; `.env.production` carries it,
+so a production build talks to the live worker and a dev build stays offline.
+
+To deploy again:
+
+```
+cd worker
+npx wrangler d1 execute noor-family --remote --file=schema.sql   # only when the schema changes
+npx wrangler deploy
+```
+
+To walk the whole relationship against the live worker instead of a throwaway
+SQLite file:
+
+```
+cd worker && node roundtrip-live.mjs https://noor-family.bidaq-instinct.workers.dev
+```
+
+It does the same steps as the local harness, over HTTPS. `account.create` is
+rate-limited per IP, so a second run straight after the first answers
+`rate_limited`; wait out the window or clear `hits`.
+
+What sits on that server: two names, a streak integer, a cheer day. No email,
+no phone number, no device id, no location, no text.

@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "noor-family"
-database_id = "PASTE_THE_ID_HERE"
+database_id = "6bf9cff2-a11e-4af5-aa19-1b27a7c93bb1"
 
 [observability]
 enabled = true
