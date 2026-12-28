@@ -6,7 +6,7 @@
  * ever making one.
  */
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Icon } from '../../components/ui/Icon';
@@ -20,7 +20,11 @@ type Mode = 'create' | 'restore' | 'recovery';
 export function AccountPage() {
   const navigate = useNavigate();
   const account = useFamily((s) => s.account);
-  const [mode, setMode] = useState<Mode>(account ? 'recovery' : 'create');
+  const [params] = useSearchParams();
+  const wanted = params.get('mode');
+  const [mode, setMode] = useState<Mode>(
+    account ? 'recovery' : wanted === 'restore' ? 'restore' : 'create',
+  );
   const [name, setName] = useState(account?.name ?? '');
   const [code, setCode] = useState('');
   const [recoveryInput, setRecoveryInput] = useState('');

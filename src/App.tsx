@@ -31,6 +31,18 @@ const FamilyAccountPage = lazy(() =>
   import('./features/family/AccountPage').then((m) => ({ default: m.AccountPage })),
 );
 const FamilyCodePage = lazy(() => import('./features/family/CodePage').then((m) => ({ default: m.CodePage })));
+const FamilySignUpPage = lazy(() =>
+  import('./features/family/EmailAuth').then((m) => ({ default: m.SignUpPage })),
+);
+const FamilySignInPage = lazy(() =>
+  import('./features/family/EmailAuth').then((m) => ({ default: m.SignInPage })),
+);
+const FamilyVerifyPage = lazy(() =>
+  import('./features/family/EmailAuth').then((m) => ({ default: m.VerifyPage })),
+);
+const FamilyResetPage = lazy(() =>
+  import('./features/family/EmailAuth').then((m) => ({ default: m.ResetPage })),
+);
 const FamilyAddPage = lazy(() =>
   import('./features/family/AddPersonPage').then((m) => ({ default: m.AddPersonPage })),
 );
@@ -171,6 +183,10 @@ export default function App() {
         <Route path="stats" element={<StatsPage />} />
         <Route path="family" element={<FamilyPage />} />
         <Route path="family/account" element={<FamilyAccountPage />} />
+        <Route path="family/signup" element={<FamilySignUpPage />} />
+        <Route path="family/signin" element={<FamilySignInPage />} />
+        <Route path="family/verify" element={<FamilyVerifyPage />} />
+        <Route path="family/reset" element={<FamilyResetPage />} />
         <Route path="family/code" element={<FamilyCodePage />} />
         <Route path="family/add" element={<FamilyAddPage />} />
         <Route path="family/person/:id" element={<FamilyPersonPage />} />
