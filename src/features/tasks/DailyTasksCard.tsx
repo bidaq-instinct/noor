@@ -6,7 +6,8 @@ import { todayKey, useSettings } from '../../app/store';
 import { seedsBalanceNow, taskById } from '../../lib/taskSeeds';
 import { doneExtras, doneTasks, extraSignals, taskSignals } from '../../lib/taskSignals';
 import { adhkarHalves } from '../../lib/adhkarHalves';
-import { extraTaskById, planForDay, planSeedsFor, tierFor } from '../../lib/taskTiers';
+import { extraTaskById, planForDay, planSeedsFor, taskCountFor } from '../../lib/taskTiers';
+import { arabicCount } from '../../lib/arabicCount';
 import { goldenStreak } from '../../lib/habits';
 import { addDaysToKey } from '../../lib/dayKey';
 import { nextStructure } from '../../lib/garden';
@@ -59,7 +60,6 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   // the tier is decided by the run of golden days up to yesterday: today's own
   // work can never move the list it is being judged by
   const streak = goldenStreak(habits, habitLog, prayerLog, addDaysToKey(today, -1), sabrDays);
-  const tier = tierFor(streak);
   const plan = taskPlan[today] ?? planForDay(streak, today, extrasOff);
   useEffect(() => {
     freezeTaskPlan(today, planForDay(streak, today, extrasOff));
@@ -81,16 +81,20 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   const next = nextStructure(garden);
   const seedsToday = planSeedsFor(plan);
   const halves = halvesLine(adhkarProgress);
-  // Latin digits, like every other number on this screen: Arabic-Indic five
-  // renders as a dot at 320 and reads as zero
-  const tierWord = tier.tasks === 2 ? 'مهمتين' : `${tier.tasks} مهام`;
+  // what the tier ADDED to the light day, not the day's total: the card already
+  // says «0 من 5» above it, and a total there made the base tasks look like none
+  const addedCount = Math.max(0, plan.length - taskCountFor(0));
+  const addedWord = arabicCount(addedCount, { one: 'مهمة واحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة' });
+  const dayWord = arabicCount(plan.length, { one: 'مهمة واحدة', two: 'مهمتين', few: 'مهام', many: 'مهمة' });
 
   const banner =
     streak >= 1 ? (
       <div className="rounded-[var(--radius-md)] border border-gold/40 bg-gold/10 px-3 py-2">
         {/* two lines on purpose: at 320 one line orphans the last word */}
         <p className="text-[var(--text-sm)] font-semibold text-gold-ink">{`سلسلتك ${toArabicDigits(streak)} يوم ذهبي`}</p>
-        <p className="mt-0.5 text-[var(--text-xs)] text-muted">{`زوّدنا عليك ${tierWord}`}</p>
+        <p className="mt-0.5 text-[var(--text-xs)] text-muted">
+          {addedCount > 0 ? `زوّدنا عليك ${addedWord}` : `النهارده ${dayWord}، زي كل يوم`}
+        </p>
       </div>
     ) : (
       <div className="rounded-[var(--radius-md)] border border-line bg-surface-2 px-3 py-2">
