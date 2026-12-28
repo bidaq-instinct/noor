@@ -4,7 +4,7 @@ import { useSettings } from '../../app/store';
 import { MAX_PROFILES } from '../../lib/profiles';
 import { seedsBalanceNow, type TaskSeeds } from '../../lib/taskSeeds';
 import { STRUCTURES, type GardenState } from '../../lib/garden';
-import { seedsCount } from '../../lib/arabicCount';
+import { toArabicDigits } from '../../lib/format';
 import { useDialog } from '../../lib/useDialog';
 
 /**
@@ -37,7 +37,7 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
     const balance = seedsBalanceNow(seeds, theirGarden ?? { built: [], decor: [] });
     const built = (theirGarden?.built ?? []).length;
     const structures = STRUCTURES.length;
-    return `بذور ${seedsCount(balance)} · الحديقة ${seedsCount(built)} من ${seedsCount(structures)}`;
+    return `بذور ${toArabicDigits(balance)} · الحديقة ${toArabicDigits(built)}/${toArabicDigits(structures)}`;
   };
 
   const [name, setName] = useState('');

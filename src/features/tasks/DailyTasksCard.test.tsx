@@ -54,7 +54,7 @@ describe('مهام اليوم card', () => {
   it('shows a light day of two tasks on a broken streak', () => {
     renderCard();
     // no streak: the tier is 0, so the day is two tasks and still can be golden
-    expect(screen.getByText('2 مهام النهارده')).toBeTruthy();
+    expect(screen.getByText('مهام النهارده')).toBeTruthy();
     expect(screen.getByText('0 من 2')).toBeTruthy();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(0);
   });

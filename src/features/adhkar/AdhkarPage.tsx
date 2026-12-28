@@ -432,13 +432,13 @@ export function AdhkarPage() {
                         onClick={() => setHalf(item.id)}
                         aria-pressed={half === item.id}
                         className={
-                          'min-h-[44px] flex-1 rounded-[var(--radius-md)] px-3 py-1.5 text-[var(--text-sm)] ' +
+                          'min-h-[44px] flex-1 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-1.5 text-[var(--text-sm)] ' +
                           (half === item.id
                             ? 'bg-accent-soft font-semibold text-accent'
                             : 'border border-line text-muted')
                         }
                       >
-                        {`${item.label} ${toArabicDigits(item.part.done)} من ${toArabicDigits(item.part.total)}`}
+                        {`${item.label} ${toArabicDigits(item.part.done)}/${toArabicDigits(item.part.total)}`}
                       </button>
                     ))}
                   </div>

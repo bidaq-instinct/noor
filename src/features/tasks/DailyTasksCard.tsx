@@ -26,8 +26,7 @@ function SeedIcon({ size = 18 }: { size?: number }) {
 /** «الصبح ٦ من ٢٤ · المسا ٢ من ٢٤» — the adhkar task's own two passes. */
 function halvesLine(progress: Record<string, number>): string {
   const halves = adhkarHalves(progress);
-  const one = (half: { done: number; total: number }) =>
-    `${toArabicDigits(half.done)} من ${toArabicDigits(half.total)}`;
+  const one = (half: { done: number; total: number }) => `${toArabicDigits(half.done)}/${toArabicDigits(half.total)}`;
   return `الصبح ${one(halves.morning)} · المسا ${one(halves.evening)}`;
 }
 
@@ -142,7 +141,7 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
       {banner}
       <Card>
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[var(--text-base)] font-semibold">{toArabicDigits(plan.length)} مهام النهارده</h2>
+          <h2 className="text-[var(--text-base)] font-semibold">مهام النهارده</h2>
           <span className="num text-[var(--text-xs)] text-muted">
             {toArabicDigits(doneCount)} من {toArabicDigits(plan.length)}
           </span>
@@ -160,7 +159,6 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
             const name = base?.name ?? extra?.name ?? id;
             const note = base ? (id === 'adhkar' ? halves : base.note) : (extra?.note ?? '');
             const route = base?.to ?? extra?.route ?? '/';
-            const seed = base?.seed ?? extra?.seed ?? 1;
             const done = isDone(id);
             return (
               <li key={id}>
@@ -181,8 +179,8 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
                     <span className={'block text-[var(--text-base)] ' + (done ? 'font-semibold' : '')}>{name}</span>
                     {!compact && <span className="block text-[var(--text-2xs)] text-muted">{note}</span>}
                   </span>
-                  <span className="num shrink-0 text-[var(--text-xs)] text-muted">
-                    {done ? 'خلصت' : seedsCount(seed)}
+                  <span className="shrink-0 text-[var(--text-xs)] whitespace-nowrap text-muted">
+                    {done ? 'خلصت' : <SeedIcon size={12} />}
                   </span>
                 </Link>
               </li>
@@ -190,7 +188,7 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
           })}
         </ul>
         <p className="mt-2 rounded-[var(--radius-md)] bg-surface-2 px-2.5 py-2 text-[var(--text-2xs)] leading-relaxed text-muted">
-          {`الليلة كلها = يوم ذهبي + ${seedsCount(seedsToday)}`}
+          {`كل المهام = يوم ذهبي + ${seedsCount(seedsToday)}`}
         </p>
       </Card>
     </div>
