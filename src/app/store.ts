@@ -37,6 +37,7 @@ import {
   type GardenState,
 } from '../lib/garden';
 import { doneTasks, taskSignals } from '../lib/taskSignals';
+import { type ExtraTaskId } from '../lib/taskTiers';
 import {
   EMPTY_TASK_SEEDS,
   payTasks,
@@ -211,6 +212,18 @@ interface SettingsState {
   /** checks or unchecks one of the day's tasks, and pays it the first time only */
   toggleTask: (day: string, id: TaskId) => void;
   /**
+   * الدرجات: the extra tasks a day carries, frozen the first time the day is
+   * read. Once a day's list is written it never changes, so the same day cannot
+   * hand out a different list on the next render.
+   */
+  taskPlan: Record<string, ExtraTaskId[]>;
+  /** the extras this person turned off; the day's plan is drawn around them */
+  extrasOff: ExtraTaskId[];
+  /** writes the day's list once, and does nothing at all if it is already there */
+  freezeTaskPlan: (day: string, ids: ExtraTaskId[]) => void;
+  /** turns one extra task off, or back on, for this person alone */
+  toggleExtraTask: (id: ExtraTaskId) => void;
+  /**
    * Reads the day's tasks from the screens that already know the answer and
    * pays whatever is done and unpaid. Idempotent: calling it again pays nothing.
    */
@@ -297,6 +310,8 @@ export const DATA_DEFAULTS = {
   garden: EMPTY_GARDEN,
   taskLog: {} as Record<string, TaskId[]>,
   taskSeeds: EMPTY_TASK_SEEDS,
+  taskPlan: {} as Record<string, ExtraTaskId[]>,
+  extrasOff: [] as ExtraTaskId[],
   tawba: EMPTY_TAWBA,
   sunan: EMPTY_SUNAN_LOG,
   habitReminderOn: false,
@@ -632,13 +647,24 @@ export const useSettings = create<SettingsState>()(
           else delete taskLog[day];
           return { taskLog, taskSeeds: payTasks(state.taskSeeds, day, next) };
         }),
+      freezeTaskPlan: (day, ids) =>
+        set((state) => {
+          if (state.taskPlan[day] || !ids.length) return {};
+          return { taskPlan: { ...state.taskPlan, [day]: [...ids] } };
+        }),
+      toggleExtraTask: (id) =>
+        set((state) => ({
+          extrasOff: state.extrasOff.includes(id)
+            ? state.extrasOff.filter((x) => x !== id)
+            : [...state.extrasOff, id],
+        })),
       syncTasks: (day) =>
         set((state) => {
           const signals = taskSignals({
             day,
             prayerLog: state.prayerLog,
             adhkarDay: state.adhkarDay,
-            adhkarSets: state.adhkarSets,
+            adhkarProgress: state.adhkarProgress,
             khatma: state.khatma,
           });
           const done = doneTasks(signals);

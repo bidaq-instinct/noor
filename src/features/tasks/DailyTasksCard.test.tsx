@@ -5,6 +5,18 @@ import { MemoryRouter } from 'react-router-dom';
 import { DailyTasksCard } from './DailyTasksCard';
 import { todayKey, useSettings } from '../../app/store';
 import { EMPTY_TASK_SEEDS, ledgerSeeds } from '../../lib/taskSeeds';
+import { HALVES_ITEM_COUNTS, halfKey } from '../../lib/adhkarHalves';
+
+/** Both adhkar passes finished, which is what the task now asks for. */
+const bothPasses = () => {
+  const progress: Record<string, number> = {};
+  for (const half of ['morning', 'evening'] as const) {
+    HALVES_ITEM_COUNTS.forEach((count, index) => {
+      progress[halfKey(index, half)] = count;
+    });
+  }
+  return progress;
+};
 
 /**
  * The card reads the day from the screens that already know it, and pays once.
@@ -51,12 +63,12 @@ describe('مهام اليوم card', () => {
     expect(screen.getByText('1 من 3')).toBeTruthy();
   });
 
-  it('reads the adhkar from the sets finished today, and only from their own day', () => {
-    useSettings.setState({ adhkarDay: day, adhkarSets: ['أذكار الصباح والمساء'] });
+  it('reads the adhkar from both passes finished today, and only from their own day', () => {
+    useSettings.setState({ adhkarDay: day, adhkarProgress: bothPasses() });
     renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(1);
 
-    useSettings.setState({ taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 0 }, adhkarDay: '2026-12-20' });
+    useSettings.setState({ taskSeeds: { ...EMPTY_TASK_SEEDS, openingEarned: 0 }, adhkarDay: '2026-12-20', adhkarProgress: bothPasses() });
     cleanup();
     renderCard();
     expect(ledgerSeeds(useSettings.getState().taskSeeds)).toBe(0);
@@ -73,7 +85,7 @@ describe('مهام اليوم card', () => {
   it('pays the fourth seed once when all three are in, and turns into the reward', () => {
     useSettings.setState({
       prayerLog: { [day]: allPrayed },
-      adhkarSets: ['أذكار الصباح والمساء'],
+      adhkarProgress: bothPasses(),
       khatma: { startedAt: '2026-12-01', targetDays: 30, read: [1], log: { [day]: 1 }, completed: 0 },
     });
     renderCard();

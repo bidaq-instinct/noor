@@ -7,14 +7,15 @@
  * settled yet are one line each, here, and nowhere else.
  */
 import { TRACKED_PRAYERS, type PrayerLog } from './prayerLog';
+import { bothHalvesDone } from './adhkarHalves';
 import type { TaskId } from './taskSeeds';
 
 /**
- * الأذكار: how many sets count as done. A set is one section of the adhkar
- * (morning, evening, after-prayer …) and it is finished when every dhikr in it
- * is finished. He settled it: one set, morning or evening, not both.
+ * الأذكار: both passes, not one. He settled it: the morning and the evening
+ * each count on their own, and the task is done when both are finished. The
+ * two passes are read from the counters themselves (lib/adhkarHalves), so a
+ * half that is un-ticked stops counting.
  */
-export const ADHKAR_MIN_COUNT = 1;
 
 /**
  * ورد القرآن: how many pages of the khatma count as the day's wird. He has not
@@ -33,20 +34,21 @@ export interface SignalInput {
   /** the local day key being judged */
   day: string;
   prayerLog: PrayerLog;
-  /** the day the finished adhkar sets belong to */
+  /** the day the adhkar counters belong to */
   adhkarDay: string;
-  /** the adhkar sections finished today, by title; the adhkar screen records them */
-  adhkarSets: string[];
+  /** the adhkar counters: item key -> how many times it has been said */
+  adhkarProgress: Record<string, number>;
   khatma: { log: Record<string, number> } | null;
 }
 
 /** Which of the day's tasks the record already answers yes to. */
-export function taskSignals({ day, prayerLog, adhkarDay, adhkarSets, khatma }: SignalInput): TaskSignals {
+export function taskSignals({ day, prayerLog, adhkarDay, adhkarProgress, khatma }: SignalInput): TaskSignals {
   const marks = prayerLog[day] ?? {};
-  const sets = adhkarDay === day ? adhkarSets.length : 0;
+  // counters that belong to another day cannot finish today's passes
+  const adhkar = adhkarDay === day && bothHalvesDone(adhkarProgress ?? {});
   return {
     prayers: TRACKED_PRAYERS.every((prayer) => marks[prayer] === 'prayed'),
-    adhkar: sets >= ADHKAR_MIN_COUNT,
+    adhkar,
     wird: (khatma?.log[day] ?? 0) >= WIRD_MIN_PAGES,
   };
 }

@@ -36,6 +36,43 @@ export const PERSONAL_KEYS = [
   'lastRead',
   'khatma',
   'garden',
+  'taskSeeds',
+  'taskLog',
+  'taskPlan',
+  'extrasOff',
+  'adhkarSets',
+  'custom',
+  'notes',
+] as const;
+
+/**
+ * What belongs to the phone rather than to a person: the settings two people
+ * share. Everything stored that is not personal is here, and a test holds the
+ * two lists to exactly the stored fields, so a new field can never be left
+ * out of both and quietly leak from one person to the next.
+ */
+export const GLOBAL_KEYS = [
+  'theme',
+  'onboarded',
+  'city',
+  'fontPx',
+  'mushafFontPx',
+  'tajweed',
+  'method',
+  'madhab',
+  'hijriOffset',
+  'adjustments',
+  'adhkarRulings',
+  'asmaMeaning',
+  'habitReminderOn',
+  'reciter',
+  'repeat',
+  'downloaded',
+  'mushafPage',
+  'notif',
+  'profiles',
+  'activeProfileId',
+  'profileData',
 ] as const;
 
 export const DEFAULT_PROFILE_NAME = 'أنا';

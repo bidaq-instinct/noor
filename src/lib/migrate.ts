@@ -36,12 +36,18 @@ export const STORE_KEY = 'noor-settings';
  * decorations placed). An older payload starts with an empty garden, and its
  * seeds are whatever its golden days have already earned, so nobody's garden
  * starts behind where their record already put it.
+ * 18 -> 19 made five more fields personal (taskSeeds, taskLog, adhkarSets,
+ * custom, notes) and added taskPlan (the frozen list of a day's extra tasks)
+ * and extrasOff (the extras a person turned off). A parked profile's snapshot
+ * from before this had none of them, so each one is filled from the defaults
+ * and its seed ledger opens on its own golden days: nobody's balance moves,
+ * and nothing a parked person owned is left undefined when they switch back.
  * 17 -> 18 added taskSeeds (the ledger of seeds the daily tasks have paid) and
  * taskLog (which tasks are checked on a day). The ledger opens on the golden
  * days the payload already holds, times three: the number the garden showed
  * before the update is the number it shows after it, to the seed.
  */
-export const STORE_VERSION = 18;
+export const STORE_VERSION = 19;
 
 import { normalisePrayerLog } from './prayerLog';
 import { normaliseHifz } from './hifz';
@@ -54,7 +60,8 @@ import { goldenDaysCount } from './garden';
 import { dateKey } from './dayKey';
 import { normaliseSunanLog } from './sunan';
 import { normaliseBeadHistory } from './tasbihGoal';
-import { firstProfile, normaliseProfileData, normaliseProfiles } from './profiles';
+import { emptyPersonal, firstProfile, normaliseProfileData, normaliseProfiles } from './profiles';
+import { normaliseOffList, normaliseTaskPlan } from './taskTiers';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -126,6 +133,12 @@ export function migrateState<T extends Record<string, unknown>>(
         break;
       case 'taskLog':
         base[key] = normaliseTaskLog(value);
+        break;
+      case 'taskPlan':
+        base[key] = normaliseTaskPlan(value);
+        break;
+      case 'extrasOff':
+        base[key] = normaliseOffList(value);
         break;
       case 'tawba':
         base[key] = normaliseTawba(value);
@@ -238,6 +251,31 @@ export function migrateState<T extends Record<string, unknown>>(
       dateKey(),
     );
     base.taskSeeds = openTaskSeeds(golden);
+  }
+
+  // 18 -> 19: a profile parked before these fields were personal has no
+  // snapshot of them, so switching back would leave them undefined. Fill each
+  // parked snapshot from the defaults and open its ledger on its own days.
+  if (version < 19) {
+    const parked = (base.profileData as Record<string, Record<string, unknown>> | undefined) ?? {};
+    for (const [id, snapshot] of Object.entries(parked)) {
+      if (!isObject(snapshot)) continue;
+      const filled: Record<string, unknown> = {
+        ...emptyPersonal(defaults as Record<string, unknown>),
+        ...snapshot,
+      };
+      if (!('taskSeeds' in snapshot)) {
+        const golden = goldenDaysCount(
+          normaliseHabits(snapshot.habits),
+          normaliseHabitLog(snapshot.habitLog),
+          normalisePrayerLog(snapshot.prayerLog),
+          dateKey(),
+        );
+        filled.taskSeeds = openTaskSeeds(golden);
+      }
+      parked[id] = filled;
+    }
+    base.profileData = parked as never;
   }
 
   return base as T;
