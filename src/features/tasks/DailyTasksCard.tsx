@@ -87,9 +87,9 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   const banner =
     streak >= 1 ? (
       <div className="rounded-[var(--radius-md)] border border-gold/40 bg-gold/10 px-3 py-2">
-        <p className="text-[var(--text-xs)] font-semibold text-gold-ink">
-          {`سلسلتك ${toArabicDigits(streak)} يوم ذهبي — زوّدنا عليك ${tierWord}`}
-        </p>
+        {/* two lines on purpose: at 320 one line orphans the last word */}
+        <p className="text-[var(--text-sm)] font-semibold text-gold-ink">{`سلسلتك ${toArabicDigits(streak)} يوم ذهبي`}</p>
+        <p className="mt-0.5 text-[var(--text-xs)] text-muted">{`زوّدنا عليك ${tierWord}`}</p>
       </div>
     ) : (
       <div className="rounded-[var(--radius-md)] border border-line bg-surface-2 px-3 py-2">
