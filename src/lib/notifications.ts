@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { daySlots, PRAYER_LABELS, type PrayerOptions } from './prayer';
 import {
   DEFAULT_DHIKR_REMINDERS,
@@ -258,10 +258,65 @@ export function buildSchedule(
 
 export const isNative = () => Capacitor.isNativePlatform();
 
-export type NotifResult = 'unsupported' | 'denied' | 'ok' | 'exact-needed';
+export type NotifResult = 'unsupported' | 'denied' | 'error' | 'ok' | 'exact-needed';
 
+/**
+ * The plugin object Capacitor hands back is a thenable that throws the moment it
+ * is awaited ("LocalNotifications.then() is not implemented on android"). Returning
+ * it from an async function makes the promise machinery call that `then`, so every
+ * call below used to fail before it ever reached the phone: the settings switch
+ * flipped and nothing happened, and no reminder was ever planned. Wrapping it in a
+ * plain object keeps the lazy import and never awaits the plugin itself.
+ */
 async function plugin() {
-  return (await import('@capacitor/local-notifications')).LocalNotifications;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  return { ln: LocalNotifications };
+}
+
+/**
+ * The small native bridge that opens the phone's own screens (NoorSettingsPlugin).
+ * Only the app's own settings screen uses it; nothing here reads or writes app data.
+ */
+interface NoorSettingsBridge {
+  openNotificationSettings(): Promise<{ ok: boolean }>;
+}
+let settingsBridge: NoorSettingsBridge | null = null;
+/** Registered on first use, so importing this module never touches a bridge that is not there. */
+const settingsPlugin = () => (settingsBridge ??= registerPlugin<NoorSettingsBridge>('NoorSettings'));
+
+export type PhonePermission = 'granted' | 'denied' | 'unsupported';
+
+/**
+ * Whether the phone lets this app post a notification right now.
+ *
+ * Read-only, and it never prompts. Two things it cannot say: on Android the same
+ * answer ('denied') also comes back before the first request, and a MIUI/HyperOS
+ * switch can be off under an Android permission that is granted. So 'denied' here
+ * means "not allowed right now", never "the person said no".
+ */
+export async function notificationPermission(): Promise<PhonePermission> {
+  if (!isNative()) return 'unsupported';
+  try {
+    const { ln } = await plugin();
+    const status = await ln.checkPermissions();
+    return status.display === 'granted' ? 'granted' : 'denied';
+  } catch {
+    return 'unsupported';
+  }
+}
+
+/**
+ * Opens the phone's notification screen for this app, the one place the switch
+ * above it can actually be turned on once the request is over.
+ */
+export async function openNotificationSettings(): Promise<boolean> {
+  if (!isNative()) return false;
+  try {
+    await settingsPlugin().openNotificationSettings();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** true / false, or 'unknown' when the phone cannot tell (then we plan inexact, never prompt). */
@@ -270,7 +325,7 @@ export type ExactState = 'granted' | 'denied' | 'unknown';
 export async function exactAlarmState(): Promise<ExactState> {
   if (!isNative()) return 'unknown';
   try {
-    const ln = await plugin();
+    const { ln } = await plugin();
     const r = await ln.checkExactNotificationSetting();
     return r.exact_alarm === 'granted' ? 'granted' : 'denied';
   } catch {
@@ -278,25 +333,37 @@ export async function exactAlarmState(): Promise<ExactState> {
   }
 }
 
-/** Asks for the notification permission (user action). Never opens the exact-alarm screen by itself. */
+/**
+ * Asks for the notification permission (user action). Never opens the exact-alarm screen by itself.
+ *
+ * 'denied' is never a silent no: it covers both "the person refused the dialog"
+ * and "no dialog was possible at all" (the answer is already final, or a MIUI
+ * notification switch is off under a granted permission), and only the phone's
+ * own screen can settle either. 'error' means the plugin call itself failed, so
+ * the switch must say something instead of dying under the finger.
+ */
 export async function ensurePermission(): Promise<NotifResult> {
   if (!isNative()) return 'unsupported';
-  const ln = await plugin();
-  let status = await ln.checkPermissions();
-  if (status.display !== 'granted') status = await ln.requestPermissions();
-  if (status.display !== 'granted') return 'denied';
-  return (await exactAlarmState()) === 'denied' ? 'exact-needed' : 'ok';
+  try {
+    const { ln } = await plugin();
+    let status = await ln.checkPermissions();
+    if (status.display !== 'granted') status = await ln.requestPermissions();
+    if (status.display !== 'granted') return 'denied';
+    return (await exactAlarmState()) === 'denied' ? 'exact-needed' : 'ok';
+  } catch {
+    return 'error';
+  }
 }
 
 /** Opens the system "Alarms & reminders" screen. Only called from a button the user taps. */
 export async function openExactAlarmSettings() {
   if (!isNative()) return;
-  const ln = await plugin();
+  const { ln } = await plugin();
   await ln.changeExactNotificationSetting();
 }
 
 async function ensureChannels() {
-  const ln = await plugin();
+  const { ln } = await plugin();
   await ln.createChannel({
     id: CHANNEL_ADHAN,
     name: 'الأذان (نصر الدين طوبار)',
@@ -337,6 +404,8 @@ export interface NotifSyncStatus {
 }
 
 const STATUS_KEY = 'noor-notif-status';
+/** lastSyncError marker: the phone itself blocks this app's notifications. */
+export const BLOCKED_BY_PHONE = 'notifications-blocked';
 const EMPTY_STATUS: NotifSyncStatus = {
   scheduledUntil: 0,
   count: 0,
@@ -413,7 +482,7 @@ async function runSync(
 ): Promise<number> {
   const prev = readSyncStatus();
   try {
-    const ln = await plugin();
+    const { ln } = await plugin();
     const pending = await ln.getPending();
     const pendingIds = new Set(pending.notifications.map((n) => n.id));
 
@@ -467,10 +536,15 @@ async function runSync(
     return plan.length;
   } catch (err) {
     // keep the previous schedule and signatures; surface the error in settings
+    // The plugin refuses to schedule when the phone blocks this app's notifications
+    // (OS-PLUG-LNOT-0005). That is not a broken plan: it is the same switch the
+    // permission request ends at, so it gets its own marker for the settings screen.
+    const code = (err as { code?: string } | null)?.code;
+    const message = err instanceof Error ? err.message : String(err);
     writeSyncStatus({
       ...prev,
       lastSyncAt: Date.now(),
-      lastSyncError: err instanceof Error ? err.message : String(err),
+      lastSyncError: code === 'OS-PLUG-LNOT-0005' ? BLOCKED_BY_PHONE : message,
     });
     throw err;
   }
@@ -527,7 +601,7 @@ export async function sendTestNotification(
   delaySeconds = 15,
 ): Promise<{ ok: boolean; at?: Date; reason?: string }> {
   if (!isNative()) return { ok: false, reason: 'unsupported' };
-  const ln = await plugin();
+  const { ln } = await plugin();
   let perm = await ln.checkPermissions();
   if (perm.display !== 'granted') perm = await ln.requestPermissions();
   if (perm.display !== 'granted') return { ok: false, reason: 'denied' };

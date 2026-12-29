@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Icon } from '../../components/ui/Icon';
 import { useSettings } from '../../app/store';
 import { METHODS } from '../../lib/prayer';
-import { ensurePermission, sendTestNotification } from '../../lib/notifications';
+import { ensurePermission, openNotificationSettings, sendTestNotification } from '../../lib/notifications';
 import { FIRST_RUN_STEPS, STEP_TITLES, nextStep, stepNumber, type FirstRunStep } from '../../lib/onboarding';
 import {
   EMPTY_ANSWERS,
@@ -40,6 +40,8 @@ export function FirstRun() {
   const [remindOn, setRemindOn] = useState(true);
   const [picker, setPicker] = useState(false);
   const [notifMsg, setNotifMsg] = useState('');
+  /** the phone refused, or could not be asked: only its own screen can fix that */
+  const [needSettings, setNeedSettings] = useState(false);
   const [busy, setBusy] = useState(false);
 
   /**
@@ -80,12 +82,18 @@ export function FirstRun() {
   const enableNotif = async () => {
     setBusy(true);
     setNotifMsg('');
+    setNeedSettings(false);
     try {
       const res = await ensurePermission();
       if (res === 'unsupported') {
         setNotifMsg('المتصفح ده مش بيدعم إشعارات النظام. على أندرويد بيشتغل.');
-      } else if (res === 'denied') {
-        setNotifMsg('الإذن ما اتفتحش. تقدر تشغّلها من الإعدادات وقت ما تحب.');
+      } else if (res === 'denied' || res === 'error') {
+        setNotifMsg(
+          res === 'error'
+            ? 'حصلت مشكلة وأنا بطلب الإذن. جرّبه من إعدادات الموبايل.'
+            : 'الموبايل مافتحش إذن الإشعارات. بعد أول رفض مابيسألش تاني، فشغّلها من إعداداته.',
+        );
+        setNeedSettings(true);
       } else {
         const test = await sendTestNotification(notif);
         setNotifMsg(
@@ -218,6 +226,15 @@ export function FirstRun() {
             {busy ? 'بنجهّز…' : 'شغّل التنبيهات وجرّبها'}
           </button>
           {notifMsg && <p className="text-[var(--text-sm)] text-muted">{notifMsg}</p>}
+          {needSettings && (
+            <button
+              type="button"
+              onClick={() => void openNotificationSettings()}
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-accent px-3 text-[var(--text-sm)] text-accent"
+            >
+              افتح إعدادات إشعارات نور
+            </button>
+          )}
           <p className="text-[var(--text-xs)] text-muted">
             مش دلوقتي؟ عادي — القرآن والأذكار شغالين من غير أي إذن.
           </p>
