@@ -6,6 +6,7 @@ import { LiveRegion } from '../ui/LiveRegion';
 import { UpdateBar } from '../ui/UpdateBar';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { ScrollToTop } from './ScrollToTop';
+import { ScreenSkeleton } from './ScreenSkeleton';
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -19,7 +20,7 @@ export function AppShell() {
           screen so moving to another one clears the error.
         */}
         <ErrorBoundary key={pathname}>
-          <Suspense fallback={<p className="p-6 text-center text-[var(--text-sm)] text-muted">بنحمّل…</p>}>
+          <Suspense fallback={<ScreenSkeleton />}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>

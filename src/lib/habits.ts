@@ -264,6 +264,20 @@ export function goldenStreak(
   return streak;
 }
 
+/**
+ * Has a golden day ever happened on this phone?
+ *
+ * A brand-new reader and a reader whose streak broke both read a streak of 0,
+ * and the screen used to tell the new one «السلسلة وقفت» — about a streak that
+ * never existed. This is the question that tells them apart, answered from the
+ * logs the app already keeps.
+ */
+export function everGolden(habits: Habit[], log: HabitLog, prayerLog: PrayerLog): boolean {
+  const days = new Set<string>([...Object.keys(log), ...Object.keys(prayerLog)]);
+  for (const day of days) if (goldenDay(habits, log, prayerLog, day)) return true;
+  return false;
+}
+
 export interface DayProgress {
   /** active habits done today */
   done: number;

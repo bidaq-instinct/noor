@@ -119,7 +119,7 @@ export function HabitsPage() {
             <p className="mt-2 text-[var(--text-xs)] font-semibold text-gold-ink">
               {progress.golden
                 ? 'يوم ذهبي — كل حاجة تمّت'
-                : `تمّ ${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
+                : `فاضل ${toArabicDigits(progress.total - progress.done)} على اليوم الذهبي`}
             </p>
           </div>
           <Link to="/golden" aria-label="اليوم الذهبي" className="relative h-[92px] w-[92px] shrink-0">

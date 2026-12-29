@@ -8,7 +8,7 @@
  * what is waiting.
  */
 import { dateKey } from '../dayKey';
-import { call, apiConfigured } from './client';
+import { call as rawCall, apiConfigured, type CallResult, type Credentials } from './client';
 import { normaliseCode } from './codes';
 import { derivePasswordKey, randomSecret, sha256Hex } from './crypto';
 import { mergeSync, type SyncData } from './merge';
@@ -18,10 +18,40 @@ import type { Account, Link, Relation } from './types';
 
 export type OpResult<T> = { ok: true; data: T } | { ok: false; code: string };
 
+/**
+ * Whether this phone holds anything the server would accept for the account.
+ *
+ * An account with no session and no device secret can never authenticate: the
+ * bearer would be an id and an empty string, the worker answers 401, and every
+ * screen then has to decide what that means. Asked once, here.
+ */
+export const canAuthenticate = (account: { secret?: string; session?: string } | null): boolean =>
+  Boolean(account && (account.session || account.secret));
+
 const credentials = () => {
   const account = useFamily.getState().account;
   return account ? { id: account.id, secret: account.secret, session: account.session } : null;
 };
+
+/**
+ * Every call goes through here, so one rule holds for all of them: a 401 means
+ * the server has forgotten this account, and that is remembered until a call
+ * succeeds. It is not offline, and no screen may say it is.
+ */
+async function call<T>(
+  action: string,
+  payload: Record<string, unknown> = {},
+  auth: Credentials | null = null,
+): Promise<CallResult<T>> {
+  const res = await rawCall<T>(action, payload, auth);
+  const store = useFamily.getState();
+  if (res.ok) {
+    if (store.authLost) store.setAuthLost(false);
+  } else if (res.kind === 'refused' && res.code === 'unauthorized') {
+    store.setAuthLost(true);
+  }
+  return res;
+}
 
 const nowIso = () => new Date().toISOString();
 
@@ -164,7 +194,7 @@ export async function changePassword(current: string, next: string): Promise<OpR
 /** Leaves this phone. The account and its links stay on the server for the next sign-in. */
 export async function signOut(): Promise<OpResult<{ signedOut: true }>> {
   const auth = credentials();
-  if (auth) await call('account.logout', {}, auth);
+  if (auth && canAuthenticate(auth)) await call('account.logout', {}, auth);
   useFamily.getState().clearAccount();
   return { ok: true, data: { signedOut: true } };
 }
@@ -391,7 +421,7 @@ export const cheeredToday = (link: Link, day = dateKey()): boolean => {
 
 /** Sends the number the app already computes. The phone is the source of truth. */
 export function pushStreak(days: number): void {
-  if (!useFamily.getState().account) return;
+  if (!canAuthenticate(useFamily.getState().account)) return;
   useFamily.getState().setOutbox(
     enqueue(useFamily.getState().outbox, 'streak.push', { days: Math.max(0, Math.trunc(days)), seq: Date.now() }),
   );
@@ -410,6 +440,9 @@ export async function flush(): Promise<void> {
     useFamily.getState().setStatus('offline');
     return;
   }
+  // nothing queued can go out for an account the server does not accept, and a
+  // 401 is not a reason to spend the queue's five tries on it
+  if (!canAuthenticate(auth)) return;
   flushing = true;
   try {
     for (let guard = 0; guard < 25; guard++) {
@@ -421,6 +454,11 @@ export async function flush(): Promise<void> {
         useFamily.getState().setOutbox(onSent(outbox, item.key));
         settle(item.action, item.payload, item.key, res.data);
         continue;
+      }
+      if (res.kind === 'refused' && res.code === 'unauthorized') {
+        // the intent is still good; only the sign-in is missing. Keep the queue
+        // and stop, instead of dropping the person's queued work as "refused".
+        break;
       }
       if (res.kind === 'refused') {
         useFamily.getState().setOutbox(onRefused(outbox, item.key));
@@ -476,10 +514,15 @@ export async function syncNow(): Promise<void> {
     state.setStatus('offline');
     return;
   }
+  if (!canAuthenticate(auth)) return;
   state.setStatus('syncing');
   const res = await call<SyncData>('sync', { cursor: state.cursor }, auth);
   if (res.ok) {
     useFamily.setState(mergeSync(useFamily.getState(), res.data, auth.id));
+    useFamily.getState().setStatus('idle');
+  } else if (res.kind === 'refused' && res.code === 'unauthorized') {
+    // the server does not know this account: that is a sign-in problem, not a
+    // missing network, and the screen says so instead of «مستني النت»
     useFamily.getState().setStatus('idle');
   } else {
     useFamily.getState().setStatus('offline');
@@ -489,7 +532,7 @@ export async function syncNow(): Promise<void> {
 /** Opening the family screen: retry what was parked, push, then pull. */
 export async function startSession(streakDays: number): Promise<void> {
   const state = useFamily.getState();
-  if (!state.account) return;
+  if (!canAuthenticate(state.account)) return;
   state.setOutbox(retryParked(state.outbox));
   pushStreak(streakDays);
   await flush();

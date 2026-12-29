@@ -17,6 +17,14 @@ export type FamilyStatus = 'idle' | 'syncing' | 'offline';
 
 interface FamilyStore extends FamilyState {
   status: FamilyStatus;
+  /**
+   * The server answered 401: it does not know this account any more.
+   *
+   * Kept apart from `status` on purpose. A 401 is not a network problem, and the
+   * screen used to say «مستني النت» for it; it is also not something a retry
+   * fixes, so it stays until a call succeeds or the person signs in again.
+   */
+  authLost: boolean;
   /** cheers being sent right now, by key */
   sending: Record<string, true>;
   /** the last thing the server refused, so a row can say why */
@@ -33,6 +41,7 @@ interface FamilyStore extends FamilyState {
   setOutbox: (outbox: OutboxItem[]) => void;
   setCursor: (cursor: Cursor) => void;
   setStatus: (status: FamilyStatus) => void;
+  setAuthLost: (lost: boolean) => void;
   setSending: (key: string, on: boolean) => void;
   refuse: (key: string, code: string) => void;
   clearRefusal: () => void;
@@ -53,12 +62,13 @@ export const useFamily = create<FamilyStore>()(
     (set) => ({
       ...EMPTY,
       status: 'idle',
+      authLost: false,
       sending: {},
       refusal: null,
-      setAccount: (account) => set({ account }),
+      setAccount: (account) => set({ account, authLost: false }),
       patchAccount: (patch) =>
         set((state) => (state.account ? { account: { ...state.account, ...patch } } : {})),
-      clearAccount: () => set({ ...EMPTY, status: 'idle', sending: {}, refusal: null }),
+      clearAccount: () => set({ ...EMPTY, status: 'idle', authLost: false, sending: {}, refusal: null }),
       upsertLink: (link) =>
         set((state) => {
           const at = state.links.findIndex((l) => l.id === link.id);
@@ -79,6 +89,7 @@ export const useFamily = create<FamilyStore>()(
       setOutbox: (outbox) => set({ outbox }),
       setCursor: (cursor) => set({ cursor }),
       setStatus: (status) => set({ status }),
+      setAuthLost: (authLost) => set({ authLost }),
       setSending: (key, on) =>
         set((state) => {
           const sending = { ...state.sending };
@@ -101,6 +112,9 @@ export const useFamily = create<FamilyStore>()(
         outbox: state.outbox,
         cursor: state.cursor,
         lastSyncAt: state.lastSyncAt,
+        // a refusal outlives a reload: reopening the app must not turn a dead
+        // session back into a screen that looks signed in
+        authLost: state.authLost,
       }),
     },
   ),
