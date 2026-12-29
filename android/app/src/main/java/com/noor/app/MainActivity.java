@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // the prayer widget bridge must exist before the web layer loads
         registerPlugin(NoorWidgetPlugin.class);
+        // and the bridge that opens the phone's own notification settings for this app
+        registerPlugin(NoorSettingsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

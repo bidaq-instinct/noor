@@ -8,17 +8,21 @@ import { PrePrayerFastingSection } from './PrePrayerFastingSection';
 import { resync } from '../../lib/resync';
 import { DEFAULT_RAMADAN, IMSAK_MAX, IMSAK_MIN, normaliseRamadan } from '../../lib/ramadan';
 import {
+  BLOCKED_BY_PHONE,
   DEFAULT_KHATMA,
   daysOfCoverage,
   ensurePermission,
   exactAlarmState,
   getSyncStatusSnapshot,
   isNative,
+  notificationPermission,
   openExactAlarmSettings,
+  openNotificationSettings,
   sendTestNotification,
   subscribeSyncStatus,
   type ExactState,
   type NotifResult,
+  type PhonePermission,
 } from '../../lib/notifications';
 
 const KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
@@ -33,15 +37,41 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
   const native = isNative();
   const sync = useSyncExternalStore(subscribeSyncStatus, getSyncStatusSnapshot);
   const [exact, setExact] = useState<ExactState>('unknown');
+  const [perm, setPerm] = useState<PhonePermission>('unsupported');
   const [testMsg, setTestMsg] = useState('');
 
   useEffect(() => {
     if (!native) return;
-    const refresh = () => void exactAlarmState().then(setExact);
+    const refresh = () => {
+      void exactAlarmState().then(setExact);
+      void notificationPermission().then(setPerm);
+    };
     refresh();
     document.addEventListener('visibilitychange', refresh);
     return () => document.removeEventListener('visibilitychange', refresh);
   }, [native]);
+
+  /**
+   * Coming back from the phone's notification screen with the permission now
+   * allowed: the schedule the switch promises has to be written then, not left
+   * for the next time the app happens to be opened.
+   */
+  useEffect(() => {
+    if (native && perm === 'granted' && notif.enabled) void resync().catch(() => undefined);
+  }, [native, perm, notif.enabled]);
+
+  /**
+   * The phone is refusing this app's notifications: the request came back denied
+   * with no way to ask again, or it failed outright, or a saved "on" is sitting
+   * over a phone that blocks it. The switch cannot fix any of those, so the screen
+   * offers the one thing that can - the phone's own notification screen.
+   */
+  const blockedByPhone =
+    native &&
+    (status === 'denied' ||
+      status === 'error' ||
+      sync.lastSyncError === BLOCKED_BY_PHONE ||
+      (perm === 'denied' && notif.enabled));
 
   const runTest = async () => {
     setTestMsg('');
@@ -62,11 +92,26 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
   const coverage = daysOfCoverage(sync);
 
   const toggleAll = async (enabled: boolean) => {
-    if (enabled) {
-      const result = await ensurePermission();
-      setStatus(result);
-      if (result === 'denied' || result === 'unsupported') return;
+    if (!enabled) {
+      setNotif({ enabled: false });
+      setStatus('');
+      return;
     }
+    let result: NotifResult;
+    try {
+      result = await ensurePermission();
+    } catch {
+      // a thrown plugin call used to leave the switch dead with no message at all
+      result = 'error';
+    }
+    setStatus(result);
+    if (result === 'denied' || result === 'unsupported' || result === 'error') {
+      void notificationPermission().then(setPerm);
+      return;
+    }
+    // the phone answered granted: the read-only state has to agree, or the notice
+    // would sit there claiming the app is blocked right after it was allowed
+    setPerm('granted');
     setNotif({ enabled });
   };
 
@@ -101,7 +146,34 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
           </p>
         )}
         <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
-          {row('تفعيل إشعارات الصلاة والأذكار', notif.enabled, toggleAll, !native)}
+          {row(
+            'تفعيل إشعارات الصلاة والأذكار',
+            // the switch shows the phone's answer too: a saved "on" over a phone
+            // that blocks the app would be a switch lying about itself
+            notif.enabled && !(native && perm === 'denied'),
+            toggleAll,
+            !native,
+          )}
+        </ul>
+        {blockedByPhone && (
+          <div className="space-y-1.5 rounded-[var(--radius-md)] bg-gold/10 p-2.5">
+            <p className="text-[var(--text-sm)] leading-relaxed text-muted">
+              {status === 'error'
+                ? 'حصلت مشكلة وأنا بطلب إذن الإشعارات، فالمفتاح ده مش هيعرف يشتغل لوحده.'
+                : 'الموبايل مش سامح لنور بالإشعارات.'}{' '}
+              الموبايل بيسأل مرة واحدة بس، وبعدها مابيرضاش يفتح شاشة السؤال تاني، وشاومي كمان ليها مفتاح
+              إشعارات لوحده للتطبيق. شغّلها من إعدادات الموبايل وارجع للتطبيق.
+            </p>
+            <button
+              type="button"
+              onClick={() => void openNotificationSettings()}
+              className="w-full rounded-[var(--radius-md)] border border-accent px-3 py-2 text-[var(--text-sm)] text-accent"
+            >
+              افتح إعدادات إشعارات نور
+            </button>
+          </div>
+        )}
+        <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
           {row('صوت الأذان (نصر الدين طوبار)', notif.adhanSound, (v) => setNotif({ adhanSound: v }), !native || !notif.enabled)}
           {row('تذكيرات الأذكار', notif.adhkar, (v) => {
             setNotif({ adhkar: v });
@@ -170,9 +242,6 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
           )}
         </ul>
         <PrePrayerFastingSection />
-        {status === 'denied' && (
-          <p className="text-[var(--text-sm)] text-danger">الإذن مرفوض. فعّل الإشعارات للتطبيق من إعدادات الموبايل.</p>
-        )}
         {native && notif.enabled && exact === 'denied' && (
           <div className="space-y-1.5 rounded-[var(--radius-md)] bg-gold/10 p-2.5">
             <p className="text-[var(--text-sm)] leading-relaxed text-muted">
@@ -203,7 +272,7 @@ export function NotificationsSection({ bare = false }: { bare?: boolean } = {}) 
             {sync.count > 0 && coverage < 5 && (
               <p className="text-danger">الجدول قرّب يخلص. افتح التطبيق دلوقتي عشان يتجدد.</p>
             )}
-            {sync.lastSyncError && (
+            {sync.lastSyncError && sync.lastSyncError !== BLOCKED_BY_PHONE && (
               <p className="text-danger">آخر تحديث للجدول فشل. الجدول القديم لسه شغال. جرّب تفتح التطبيق تاني.</p>
             )}
           </div>
