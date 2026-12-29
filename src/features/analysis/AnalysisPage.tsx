@@ -47,6 +47,8 @@ export function AnalysisPage() {
   const usedThisMonth = sabrDayUsedIn(sabrDays, today);
   const bestWeekday = weekdays.reduce((best, day) => (day.goldenDays > best.goldenDays ? day : best), weekdays[0]);
   const maxGolden = Math.max(1, ...weekdays.map((d) => d.goldenDays));
+  // seven zero bars are not a chart: with no golden day yet, the card says so instead
+  const totalGolden = weekdays.reduce((sum, day) => sum + day.goldenDays, 0);
 
   return (
     <div className="fade-up space-y-3">
@@ -182,38 +184,47 @@ export function AnalysisPage() {
 
       <SectionTitle>أقوى يوم في الأسبوع</SectionTitle>
       <Card>
-        <div className="flex items-end justify-between gap-1.5">
-          {weekdays.map((day) => {
-            const isBest = day.index === bestWeekday.index && bestWeekday.goldenDays > 0;
-            const height = day.goldenDays === 0 ? 2 : Math.max(10, Math.round((day.goldenDays / maxGolden) * 64));
-            return (
-              <div key={day.index} className="flex flex-1 flex-col items-center gap-1">
-                <span className={'num text-[var(--text-2xs)] ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')}>
-                  {toArabicDigits(day.goldenDays)}
-                </span>
-                <div className="flex h-[64px] w-full items-end justify-center">
-                  <div
-                    className={'w-3.5 rounded-t-[4px] ' + (isBest ? 'bg-gold' : 'bg-accent/40')}
-                    style={{ height }}
-                    aria-label={`${WEEKDAY[day.index]} ${day.goldenDays}`}
-                  />
-                </div>
-                <span
-                  className={
-                    'whitespace-nowrap text-[var(--text-2xs)] leading-none ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')
-                  }
-                >
-                  {SHORT_WEEKDAY[day.index]}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-[var(--text-2xs)] text-muted">
-          {bestWeekday.goldenDays > 0
-            ? `أكتر أيام ذهبية عندك يوم ${WEEKDAY[bestWeekday.index]} — ${toArabicDigits(bestWeekday.goldenDays)} يوم في آخر 60 يوم`
-            : 'لسه مفيش أيام ذهبية في آخر 60 يوم'}
-        </p>
+        {totalGolden === 0 ? (
+          <div className="py-1">
+            <p className="text-[var(--text-sm)] font-semibold">لسه مفيش أيام ذهبية</p>
+            <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
+              لما تكمّل يوم كامل — صلوات وعادات — هيبدأ يبان هنا أي يوم في الأسبوع إنت أقوى فيه.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-end justify-between gap-1.5">
+              {weekdays.map((day) => {
+                const isBest = day.index === bestWeekday.index && bestWeekday.goldenDays > 0;
+                const height = day.goldenDays === 0 ? 2 : Math.max(10, Math.round((day.goldenDays / maxGolden) * 64));
+                return (
+                  <div key={day.index} className="flex flex-1 flex-col items-center gap-1">
+                    <span className={'num text-[var(--text-2xs)] ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')}>
+                      {toArabicDigits(day.goldenDays)}
+                    </span>
+                    <div className="flex h-[64px] w-full items-end justify-center">
+                      <div
+                        className={'w-3.5 rounded-t-[4px] ' + (isBest ? 'bg-gold' : 'bg-accent/40')}
+                        style={{ height }}
+                        aria-label={`${WEEKDAY[day.index]} ${day.goldenDays}`}
+                      />
+                    </div>
+                    <span
+                      className={
+                        'whitespace-nowrap text-[var(--text-2xs)] leading-none ' + (isBest ? 'font-bold text-gold-ink' : 'text-muted')
+                      }
+                    >
+                      {SHORT_WEEKDAY[day.index]}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[var(--text-2xs)] text-muted">
+              {`أكتر أيام ذهبية عندك يوم ${WEEKDAY[bestWeekday.index]} — ${toArabicDigits(bestWeekday.goldenDays)} يوم في آخر 60 يوم`}
+            </p>
+          </>
+        )}
       </Card>
 
       <SectionTitle>الصلوات</SectionTitle>

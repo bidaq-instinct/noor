@@ -8,7 +8,7 @@ import { doneExtras, doneTasks, extraSignals, taskSignals } from '../../lib/task
 import { adhkarHalves } from '../../lib/adhkarHalves';
 import { extraTaskById, planForDay, planSeedsFor, taskCountFor } from '../../lib/taskTiers';
 import { arabicCount } from '../../lib/arabicCount';
-import { goldenStreak } from '../../lib/habits';
+import { goldenStreak, everGolden } from '../../lib/habits';
 import { addDaysToKey } from '../../lib/dayKey';
 import { nextStructure } from '../../lib/garden';
 import { seedsCount } from '../../lib/arabicCount';
@@ -60,6 +60,8 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
   // the tier is decided by the run of golden days up to yesterday: today's own
   // work can never move the list it is being judged by
   const streak = goldenStreak(habits, habitLog, prayerLog, addDaysToKey(today, -1), sabrDays);
+  // 0 days means two very different things: never started, or a streak that broke
+  const started = everGolden(habits, habitLog, prayerLog);
   const plan = taskPlan[today] ?? planForDay(streak, today, extrasOff);
   useEffect(() => {
     freezeTaskPlan(today, planForDay(streak, today, extrasOff));
@@ -98,7 +100,11 @@ export function DailyTasksCard({ compact = false }: { compact?: boolean }) {
       </div>
     ) : (
       <div className="rounded-[var(--radius-md)] border border-line bg-surface-2 px-3 py-2">
-        <p className="text-[var(--text-xs)] text-muted">السلسلة وقفت — النهارده خفيف</p>
+        <p className="text-[var(--text-xs)] text-muted">
+          {started
+            ? 'السلسلة وقفت — النهارده خفيف'
+            : `أول يوم ليك — النهارده ${dayWord} بس، وأول يوم ذهبي بيبدأ هنا`}
+        </p>
       </div>
     );
 

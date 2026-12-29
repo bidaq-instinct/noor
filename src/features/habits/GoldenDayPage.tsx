@@ -17,6 +17,7 @@ import {
   prayersDone,
 } from '../../lib/habits';
 import { hijriDate } from '../../lib/hijri';
+import { dayCounts } from '../../lib/prayerLog';
 import { DailyTasksCard } from '../tasks/DailyTasksCard';
 
 const MONTHS = [
@@ -52,6 +53,7 @@ export function GoldenDayPage() {
   const today = todayKey();
   const month = today.slice(0, 7);
   const progress = dayProgress(habits, habitLog, prayerLog, today);
+  const prayed = dayCounts(prayerLog, today).prayed;
   const streak = goldenStreak(habits, habitLog, prayerLog, today, sabrDays);
   const due = dueHabits(habits, today);
   const weeks = useMemo(() => monthWeeks(month), [month]);
@@ -114,7 +116,7 @@ export function GoldenDayPage() {
         <p className="mt-1 text-[var(--text-xs)] font-semibold">
           {progress.golden
             ? 'كل حاجة تمّت — النهارده ذهبي'
-            : `تمّ ${toArabicDigits(progress.done)} من ${toArabicDigits(progress.total)} — فاضل ${toArabicDigits(progress.total - progress.done)}`}
+            : `فاضل ${toArabicDigits(progress.total - progress.done)} على اليوم الذهبي`}
         </p>
 
         <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -141,16 +143,21 @@ export function GoldenDayPage() {
           })}
           <div
             data-testid="day-square"
-            data-ticked={prayersDone(prayerLog, today) ? 'yes' : 'no'}
+            data-ticked={prayed > 0 ? 'yes' : 'no'}
             className="flex min-w-0 flex-1 flex-col items-center gap-1"
           >
             <div
               className={
                 'grid h-9 w-full place-items-center rounded-[10px] border ' +
-                (prayersDone(prayerLog, today) ? 'border-gold bg-gold/20 text-gold-ink' : 'border-line text-muted/40')
+                (prayed >= 5
+                  ? 'border-gold bg-gold/20 text-gold-ink'
+                  : prayed > 0
+                    ? 'border-accent/60 bg-accent-soft text-accent'
+                    : 'border-line text-muted')
               }
             >
-              {prayersDone(prayerLog, today) ? <span className="text-[var(--text-xs)]">✓</span> : null}
+              {/* a box with nothing in it read as a bug: the five prayers say where they stand */}
+              <span className="num text-[var(--text-2xs)] font-semibold">{`${prayed}/5`}</span>
             </div>
             <span className="w-full text-center text-[9.5px] leading-tight text-muted">صلوات</span>
           </div>

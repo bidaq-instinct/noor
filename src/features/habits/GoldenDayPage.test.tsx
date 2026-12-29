@@ -52,7 +52,8 @@ describe('اليوم الذهبي says one thing about one day', () => {
 
     // two habits done plus the five prayers: three of four
     expect(screen.getByText(`3 من 4`)).toBeTruthy();
-    expect(screen.getByText(`تمّ 3 من 4 — فاضل 1`)).toBeTruthy();
+    // the ring already says «3 من 4»; the line under it adds only what is left
+    expect(screen.getByText(`فاضل 1 على اليوم الذهبي`)).toBeTruthy();
     expect(squares()).toHaveLength(4);
     expect(ticked()).toBe(3);
   });

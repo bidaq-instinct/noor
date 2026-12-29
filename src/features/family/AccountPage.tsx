@@ -17,6 +17,9 @@ import { refusalText } from './FamilyPage';
 
 type Mode = 'create' | 'restore' | 'recovery';
 
+/** The same shape as the code, so the box does not change size when it is shown. */
+const maskCode = (code: string): string => code.replace(/[^-]/g, '•');
+
 export function AccountPage() {
   const navigate = useNavigate();
   const account = useFamily((s) => s.account);
@@ -29,6 +32,8 @@ export function AccountPage() {
   const [code, setCode] = useState('');
   const [recoveryInput, setRecoveryInput] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
+  /** the code is readable only when asked for: a shoulder is cheaper to block than a password */
+  const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -70,37 +75,70 @@ export function AccountPage() {
   };
 
   if (mode === 'recovery') {
+    const hasCode = recoveryCode.trim().length > 0;
     return (
       <div className="space-y-3 pb-6">
         <PageHeader title="رمز الاستعادة" subtitle="بيظهر مرة واحدة، وبعد كده مفيش" to="/family" />
-        <Card>
-          <p className="text-[var(--text-sm)] leading-relaxed text-muted">
-            لو غيّرت الموبايل، الرمز ده هو اللي بيرجّع حسابك وكل اللي متربط بيك. صوّره أو اكتبه في
-            مكان أمين.
-          </p>
-          <p className="mt-3 select-all rounded-[var(--radius-md)] border border-line bg-surface-2 py-3 text-center text-[var(--text-lg)] font-bold tracking-[0.18em]">
-            {recoveryCode || '••••-••••-••••'}
-          </p>
-          <div className="mt-3 flex gap-2">
+        {hasCode ? (
+          <Card>
+            <p className="text-[var(--text-sm)] leading-relaxed text-muted">
+              لو غيّرت الموبايل، الرمز ده هو اللي بيرجّع حسابك وكل اللي متربط بيك. صوّره أو اكتبه في
+              مكان أمين.
+            </p>
+            <div className="mt-3 flex items-stretch gap-2">
+              <p
+                data-testid="recovery-code"
+                className="min-w-0 flex-1 select-all rounded-[var(--radius-md)] border border-line bg-surface-2 py-3 text-center text-[var(--text-lg)] font-bold tracking-[0.18em]"
+              >
+                {revealed ? recoveryCode : maskCode(recoveryCode)}
+              </p>
+              <button
+                type="button"
+                aria-pressed={revealed}
+                onClick={() => setRevealed((on) => !on)}
+                className="shrink-0 rounded-[var(--radius-md)] border border-line px-3 text-[var(--text-sm)] font-semibold active:bg-surface-2"
+              >
+                {revealed ? 'إخفاء' : 'إظهار'}
+              </button>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => void navigator.clipboard?.writeText(recoveryCode)}
+                className="flex-1 rounded-[var(--radius-md)] border border-line py-2.5 text-[var(--text-sm)] font-semibold active:bg-surface-2"
+              >
+                انسخ
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  useFamily.getState().patchAccount({ recoveryShown: true });
+                  navigate('/family');
+                }}
+                className="flex-1 rounded-[var(--radius-md)] bg-accent py-2.5 text-[var(--text-sm)] font-semibold text-white active:opacity-90"
+              >
+                حفظته
+              </button>
+            </div>
+          </Card>
+        ) : (
+          <Card>
+            {/* no code on this phone: dots here would say the app is hiding one it has */}
+            <p className="text-[var(--text-sm)] font-semibold">الرمز مش محفوظ على الموبايل ده</p>
+            <p className="mt-1.5 text-[var(--text-sm)] leading-relaxed text-muted">
+              رمز الاستعادة بيظهر مرة واحدة، وقت ما الحساب بيتعمل — والتطبيق مش بيحتفظ بيه. لو
+              كتبته ساعتها فهو في مكانك الأمين. الحساب نفسه شغال عادي، والأفراد اللي متربطين بيك
+              زي ما هما.
+            </p>
             <button
               type="button"
-              onClick={() => void navigator.clipboard?.writeText(recoveryCode)}
-              className="flex-1 rounded-[var(--radius-md)] border border-line py-2.5 text-[var(--text-sm)] font-semibold active:bg-surface-2"
+              onClick={() => navigate('/family')}
+              className="mt-3 w-full rounded-[var(--radius-md)] border border-line py-2.5 text-[var(--text-sm)] font-semibold active:bg-surface-2"
             >
-              انسخ
+              تمام
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                useFamily.getState().patchAccount({ recoveryShown: true });
-                navigate('/family');
-              }}
-              className="flex-1 rounded-[var(--radius-md)] bg-accent py-2.5 text-[var(--text-sm)] font-semibold text-white active:opacity-90"
-            >
-              حفظته
-            </button>
-          </div>
-        </Card>
+          </Card>
+        )}
         <p className="px-1 text-[var(--text-2xs)] leading-relaxed text-muted">
           التطبيق مش بيحتفظ بالرمز ده، والسيرفر شايف هاشه بس. لو ضاع الرمز والموبايل، الحساب بيروح
           والربط بيتبني من الأول.

@@ -73,7 +73,8 @@ export function ProfileSwitcher({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p className="mt-1 text-[var(--text-xs)] leading-relaxed text-muted">
-          كل فرد له عاداته وصلواته وأيامه الذهبية. كل حاجة على الجهاز، مفيش حسابات ولا مزامنة.
+          كل فرد له عاداته وصلواته وأيامه الذهبية، وكله على الجهاز. ولو حبيت تربط أهلك، ده في
+          «بيتنا» بحساب اختياري — والسلسلة بس هي اللي بتتشارك.
         </p>
 
         <ul className="mt-3 space-y-1.5">

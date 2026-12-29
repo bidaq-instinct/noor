@@ -16,7 +16,7 @@ import { todayKey, useSettings } from '../../app/store';
 import { goldenStreak } from '../../lib/habits';
 import { dateKey } from '../../lib/dayKey';
 import { useFamily } from '../../lib/family/store';
-import { cheer, cheeredToday, flush, startSession, syncNow } from '../../lib/family/ops';
+import { canAuthenticate, cheer, cheeredToday, flush, startSession, syncNow } from '../../lib/family/ops';
 import { relationLabel, type Link as FamilyLink } from '../../lib/family/types';
 import { streakText } from '../../lib/family/streak';
 import { Avatar, StreakBadge } from './bits';
@@ -34,6 +34,7 @@ export function FamilyPage() {
   const account = useFamily((s) => s.account);
   const links = useFamily((s) => s.links);
   const status = useFamily((s) => s.status);
+  const authLost = useFamily((s) => s.authLost);
   const outbox = useFamily((s) => s.outbox);
   const refusal = useFamily((s) => s.refusal);
   const sending = useFamily((s) => s.sending);
@@ -68,7 +69,14 @@ export function FamilyPage() {
   const live = links.filter((l) => l.status === 'accepted');
   const incoming = links.filter((l) => l.status === 'pending' && l.incoming);
   const outgoing = links.filter((l) => l.status === 'pending' && !l.incoming);
-  const waiting = status === 'offline' || outbox.length > 0;
+  /**
+   * The account on this phone cannot talk to the server: either the server said
+   * 401, or there is no credential here at all. Both are a sign-in problem, and
+   * neither may be drawn as «مستني النت».
+   */
+  const signedOut = Boolean(account) && (authLost || !canAuthenticate(account));
+  // and with no account there is nothing waiting: no queue, no sync, no line
+  const waiting = Boolean(account) && !signedOut && (status === 'offline' || outbox.length > 0);
   const today = dateKey();
   const cheers = useFamily((s) => s.cheers);
   const received = cheers.filter((c) => !c.mine && c.day === today);
@@ -111,8 +119,14 @@ export function FamilyPage() {
               onClick={() => navigate('/family/signup')}
               className="mt-3 w-full rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] font-semibold text-white active:opacity-90"
             >
-              ابدأ
+              اعمل حساب
             </button>
+            <Link
+              to="/family/signin"
+              className="mt-1 flex min-h-[44px] items-center justify-center text-[var(--text-sm)] text-accent underline"
+            >
+              عندي حساب على موبايل تاني — سجّل دخول
+            </Link>
           </Card>
           <p className="px-1 text-[var(--text-2xs)] leading-relaxed text-muted">
             مفيش إيميل ولا باسورد ولا رقم. حسابك على الموبايل ده، ومحتاج نت أول مرة بس.
@@ -120,6 +134,35 @@ export function FamilyPage() {
         </>
       ) : (
         <>
+          {signedOut ? (
+            <Card className="border-danger/40 bg-danger/5">
+              <p className="text-[var(--text-base)] font-semibold text-danger">الحساب مش متأكد</p>
+              <p className="mt-1 text-[var(--text-sm)] leading-relaxed text-muted">
+                السيرفر مش عارف الحساب اللي على الموبايل ده. مش مشكلة نت — محتاج تدخل تاني، والأفراد
+                اللي متربطين بيك هيرجعوا زي ما هما.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/family/signin')}
+                className="mt-3 w-full rounded-[var(--radius-md)] bg-accent py-3 text-[var(--text-base)] font-semibold text-white active:opacity-90"
+              >
+                سجّل دخول
+              </button>
+              <Link
+                to="/family/account?mode=restore"
+                className="mt-1 flex min-h-[44px] items-center justify-center text-[var(--text-sm)] text-accent underline"
+              >
+                معايا الكود ورمز الاستعادة
+              </Link>
+              <Link
+                to="/family/signup"
+                className="flex min-h-[44px] items-center justify-center text-[var(--text-sm)] text-muted underline"
+              >
+                أو ابدأ حساب جديد من الأول
+              </Link>
+            </Card>
+          ) : null}
+
           {waiting ? (
             <p className="flex items-center gap-1.5 px-1 text-[var(--text-xs)] text-muted">
               <Icon name="refresh" size={13} />
@@ -129,7 +172,7 @@ export function FamilyPage() {
             </p>
           ) : null}
 
-          {refusal ? (
+          {refusal && refusal.code !== 'unauthorized' ? (
             <p className="px-1 text-[var(--text-xs)] text-danger">{refusalText(refusal.code)}</p>
           ) : null}
 
@@ -308,8 +351,7 @@ export function refusalText(code: string): string {
     case 'rate_limited':
       return 'جرّب بعد شوية.';
     case 'unauthorized':
-      return 'الحساب مش متأكد. تقدر ترجّعه برمز الاستعادة.';
-    case 'offline':
+      return 'الحساب مش متأكد. تقدر ترجّعه برمز الاستعادة.';    case 'offline':
       return 'محتاج نت عشان ده يكمل.';
     default:
       return 'حصلت مشكلة. جرّب تاني.';

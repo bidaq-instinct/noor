@@ -55,7 +55,7 @@ export function KhatmaPage() {
         <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
           <p className="text-[var(--text-sm)] font-semibold">مدة على مزاجك</p>
           <p className="mt-0.5 text-[var(--text-xs)] text-muted">
-            من يوم واحد لحد ٦٠٤ يوم — الورد بيتوزّع على الأيام اللي فاضلة.
+            من يوم واحد لحد {toArabicDigits(TOTAL_PAGES)} يوم — الورد بيتوزّع على الأيام اللي فاضلة.
           </p>
           <div className="mx-auto mt-3 flex w-fit items-center justify-center gap-3 rounded-full border border-line bg-bg p-1.5">
             <button
@@ -237,7 +237,7 @@ export function KhatmaPage() {
       </div>
 
       <div className="rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-card)]">
-        <p className="text-[var(--text-sm)] font-semibold">آخر ٧ أيام</p>
+        <p className="text-[var(--text-sm)] font-semibold">آخر 7 أيام</p>
         <div className="mt-2 flex items-end justify-between gap-1.5">
           {last7.map((day) => {
             const value = khatma.log[day] ?? 0;

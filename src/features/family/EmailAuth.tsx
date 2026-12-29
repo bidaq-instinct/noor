@@ -13,6 +13,7 @@ import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { useFamily } from '../../lib/family/store';
 import {
+  canAuthenticate,
   confirmEmail,
   requestPasswordReset,
   resetPassword,
@@ -61,6 +62,7 @@ const note = (code: string, fallback: string): string => (code === 'offline' ? '
 export function SignUpPage() {
   const navigate = useNavigate();
   const account = useFamily((s) => s.account);
+  const authLost = useFamily((s) => s.authLost);
   const [name, setName] = useState(account?.name ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -68,9 +70,16 @@ export function SignUpPage() {
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ recovery: string; mail: string } | null>(null);
 
+  /**
+   * Only an account that was already on this phone when the form opened bounces
+   * a new sign-up. Asking «is there an account now?» was wrong twice: a dead
+   * account made the form unreachable, and the account this form just created
+   * bounced the person past the recovery code before they could read it.
+   */
+  const hadAccount = useRef(Boolean(account && canAuthenticate(account)));
   useEffect(() => {
-    if (account && !done) navigate('/family', { replace: true });
-  }, [account, done, navigate]);
+    if (hadAccount.current && !authLost) navigate('/family', { replace: true });
+  }, [authLost, navigate]);
 
   const submit = async () => {
     setError('');
@@ -135,10 +144,10 @@ export function SignUpPage() {
           {busy ? 'بنجهّز الحساب…' : 'أنشئ حسابي'}
         </button>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--text-sm)]">
-          <Link to="/family/signin" className="text-accent underline">
+          <Link to="/family/signin" className="flex min-h-[44px] items-center text-accent underline">
             عندي حساب — سجّل دخول
           </Link>
-          <Link to="/family/account?mode=create" className="text-muted underline">
+          <Link to="/family/account?mode=create" className="flex min-h-[44px] items-center text-muted underline">
             من غير إيميل
           </Link>
         </div>
@@ -183,14 +192,17 @@ export function SignInPage() {
           {busy ? 'بندخّلك…' : 'دخول'}
         </button>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--text-sm)]">
-          <Link to="/family/reset" className="text-accent underline">
+          <Link to="/family/reset" className="flex min-h-[44px] items-center text-accent underline">
             نسيت كلمة السر؟
           </Link>
-          <Link to="/family/signup" className="text-muted underline">
+          <Link to="/family/signup" className="flex min-h-[44px] items-center text-muted underline">
             حساب جديد
           </Link>
         </div>
-        <Link to="/family/account?mode=restore" className="block text-[var(--text-sm)] text-muted underline">
+        <Link
+          to="/family/account?mode=restore"
+          className="flex min-h-[44px] items-center text-[var(--text-sm)] text-muted underline"
+        >
           معايا كود ورمز استعادة بدل الإيميل
         </Link>
       </Card>
